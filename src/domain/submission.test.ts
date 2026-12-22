@@ -5,6 +5,7 @@ import {
   songChanged,
   songToForm,
   submissionStatus,
+  submissionSummary,
   type Song,
   type SongForm,
 } from '@/domain/submission'
@@ -153,5 +154,24 @@ describe('songChanged', () => {
     expect(songChanged(song, { ...song, notes: 'x', tags: ['y'], year: 2000, foundHow: 'z' })).toBe(
       false,
     )
+  })
+})
+
+describe('submissionSummary', () => {
+  it('lists every member in turn order with their state', () => {
+    expect(
+      submissionSummary(['alice', 'bob', 'cara'], { cara: { late: true }, alice: { late: false } }),
+    ).toEqual([
+      { uid: 'alice', state: 'on-time' },
+      { uid: 'bob', state: 'pending' },
+      { uid: 'cara', state: 'late' },
+    ])
+  })
+
+  it('keeps a submitter who is no longer a member, at the end', () => {
+    expect(submissionSummary(['alice'], { dan: { late: false } })).toEqual([
+      { uid: 'alice', state: 'pending' },
+      { uid: 'dan', state: 'on-time' },
+    ])
   })
 })

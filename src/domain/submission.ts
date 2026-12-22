@@ -121,3 +121,23 @@ export function songChanged(before: Song, after: Song): boolean {
     before.link !== after.link || before.title !== after.title || before.artist !== after.artist
   )
 }
+
+export interface MemberSubmission {
+  uid: string
+  state: Exclude<SubmissionStatus, 'missed'>
+}
+
+/**
+ * Each member's state in the current round, in turn order. Anyone with a status entry who is no
+ * longer a member still shows, after the rest.
+ */
+export function submissionSummary(
+  memberIds: string[],
+  statusByUid: Record<string, { late: boolean }>,
+): MemberSubmission[] {
+  const uids = [...memberIds, ...Object.keys(statusByUid).filter((u) => !memberIds.includes(u))]
+  return uids.map((uid) => {
+    const status = statusByUid[uid]
+    return { uid, state: !status ? 'pending' : status.late ? 'late' : 'on-time' }
+  })
+}

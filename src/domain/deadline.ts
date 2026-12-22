@@ -35,3 +35,22 @@ export function deadlineOptions(
   const farEnough = thisSunday.getTime() - spunAt.getTime() >= minDays * DAY_MS
   return { thisSunday, sundayAfter, default: farEnough ? thisSunday : sundayAfter }
 }
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+
+/**
+ * How long until the deadline, roughly: "2 days 4 h", "3 h 20 min", "5 min". Null once it has
+ * passed. Rounds down, except that the last minute still reads "1 min".
+ */
+export function timeLeft(deadline: Date, now: Date): string | null {
+  const ms = deadline.getTime() - now.getTime()
+  if (ms <= 0) return null
+  const days = Math.floor(ms / DAY)
+  const hours = Math.floor((ms % DAY) / HOUR)
+  const minutes = Math.floor((ms % HOUR) / MINUTE)
+  if (days > 0) return `${days} ${days === 1 ? 'day' : 'days'}${hours ? ` ${hours} h` : ''}`
+  if (hours > 0) return `${hours} h${minutes ? ` ${minutes} min` : ''}`
+  return `${Math.max(minutes, 1)} min`
+}

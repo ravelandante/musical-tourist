@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deadlineOptions } from '@/domain/deadline'
+import { deadlineOptions, timeLeft } from '@/domain/deadline'
 
 const JHB = 'Africa/Johannesburg' // UTC+2, no DST
 
@@ -60,5 +60,29 @@ describe('deadlineOptions', () => {
     // Europe/London springs forward on Sun 28 Mar 2027 at 01:00 UTC.
     const o = deadlineOptions(new Date('2027-03-25T12:00Z'), 'Europe/London')
     expect(o.thisSunday).toEqual(new Date('2027-03-28T16:00+01:00'))
+  })
+})
+
+describe('timeLeft', () => {
+  const deadline = sast('2027-01-10T16:00')
+
+  it('shows days and hours', () => {
+    expect(timeLeft(deadline, sast('2027-01-08T11:30'))).toBe('2 days 4 h')
+    expect(timeLeft(deadline, sast('2027-01-09T16:00'))).toBe('1 day')
+  })
+
+  it('shows hours and minutes on the last day', () => {
+    expect(timeLeft(deadline, sast('2027-01-10T12:40'))).toBe('3 h 20 min')
+    expect(timeLeft(deadline, sast('2027-01-10T13:00'))).toBe('3 h')
+  })
+
+  it('shows minutes in the last hour, never 0', () => {
+    expect(timeLeft(deadline, sast('2027-01-10T15:55'))).toBe('5 min')
+    expect(timeLeft(deadline, new Date(deadline.getTime() - 10_000))).toBe('1 min')
+  })
+
+  it('is null at and after the deadline', () => {
+    expect(timeLeft(deadline, deadline)).toBeNull()
+    expect(timeLeft(deadline, sast('2027-01-11T09:00'))).toBeNull()
   })
 })
