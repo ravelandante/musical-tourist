@@ -1,0 +1,48 @@
+/**
+ * The round's activity log: one entry per action. Everyone in the group can read it, so a
+ * payload never carries a song or a score.
+ */
+export interface ActivityPayloads {
+  spin: { country: string }
+  reroll: { from: string; to: string }
+  submit: { late: boolean }
+  /** An edit after the deadline that changed the song, so it now counts as late. */
+  'late-edit': Record<string, never>
+  flip: { ownerId: string }
+  /** The member's first save of their ratings (later edits aren't logged). */
+  rate: Record<string, never>
+}
+
+export type ActivityType = keyof ActivityPayloads
+
+export type Activity = {
+  [T in ActivityType]: { type: T; actorId: string; at: Date; payload: ActivityPayloads[T] }
+}[ActivityType]
+
+/**
+ * One line of the log, without the time, e.g. "Alex re-rolled 🇵🇪 Peru → 🇲🇳 Mongolia".
+ * `name` and `country` turn a member id and an ISO code into labels.
+ */
+export function describeActivity(
+  entry: Activity,
+  name: (uid: string) => string,
+  country: (code: string) => string,
+): string {
+  const who = name(entry.actorId)
+  switch (entry.type) {
+    case 'spin':
+      return `${who} spun ${country(entry.payload.country)}`
+    case 'reroll':
+      return `${who} re-rolled ${country(entry.payload.from)} → ${country(entry.payload.to)}`
+    case 'submit':
+      return entry.payload.late ? `${who} submitted late` : `${who} submitted`
+    case 'late-edit':
+      return `${who} changed their song after the deadline`
+    case 'flip':
+      return entry.payload.ownerId === entry.actorId
+        ? `${who} flipped their own card`
+        : `${who} flipped ${name(entry.payload.ownerId)}’s card`
+    case 'rate':
+      return `${who} rated`
+  }
+}

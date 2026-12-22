@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { describeActivity, type Activity } from './activity'
+
+const NAMES: Record<string, string> = { alex: 'Alex', sam: 'Sam' }
+const name = (uid: string) => NAMES[uid] ?? 'Someone'
+const country = (code: string) => `[${code}]`
+const at = new Date('2027-01-03T14:02:00Z')
+
+const line = (entry: Omit<Activity, 'at'>) =>
+  describeActivity({ ...entry, at } as Activity, name, country)
+
+describe('describeActivity', () => {
+  it('describes a spin and a re-roll with country labels', () => {
+    expect(line({ type: 'spin', actorId: 'alex', payload: { country: 'PE' } })).toBe(
+      'Alex spun [PE]',
+    )
+    expect(line({ type: 'reroll', actorId: 'alex', payload: { from: 'PE', to: 'MN' } })).toBe(
+      'Alex re-rolled [PE] → [MN]',
+    )
+  })
+
+  it('tells on-time and late submissions apart', () => {
+    expect(line({ type: 'submit', actorId: 'sam', payload: { late: false } })).toBe('Sam submitted')
+    expect(line({ type: 'submit', actorId: 'sam', payload: { late: true } })).toBe(
+      'Sam submitted late',
+    )
+    expect(line({ type: 'late-edit', actorId: 'sam', payload: {} })).toBe(
+      'Sam changed their song after the deadline',
+    )
+  })
+
+  it('names whose card was flipped', () => {
+    expect(line({ type: 'flip', actorId: 'alex', payload: { ownerId: 'sam' } })).toBe(
+      'Alex flipped Sam’s card',
+    )
+    expect(line({ type: 'flip', actorId: 'sam', payload: { ownerId: 'sam' } })).toBe(
+      'Sam flipped their own card',
+    )
+  })
+
+  it('describes a rating', () => {
+    expect(line({ type: 'rate', actorId: 'sam', payload: {} })).toBe('Sam rated')
+  })
+
+  it('falls back to the name lookup for unknown members', () => {
+    expect(line({ type: 'rate', actorId: 'gone', payload: {} })).toBe('Someone rated')
+  })
+})
