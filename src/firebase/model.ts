@@ -78,3 +78,4 @@ export const ratingRef = (roundId: string, uid: string) =>
   doc(db, 'groups', groupId, 'rounds', roundId, 'ratings', uid)
 export const ratingsRef = (roundId: string) =>
   collection(db, 'groups', groupId, 'rounds', roundId, 'ratings')
+export const roundsRef = () => collection(db, 'groups', groupId, 'rounds')
