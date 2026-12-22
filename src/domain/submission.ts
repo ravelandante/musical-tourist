@@ -66,13 +66,18 @@ export function songToForm(song: Song): SongForm {
   }
 }
 
+/** A typed link as it will be saved: trimmed, with https:// added if there's no scheme. */
+export function normaliseLink(text: string): string {
+  const link = text.trim()
+  return link && !/^[a-z][a-z0-9+.-]*:/i.test(link) ? `https://${link}` : link
+}
+
 /** Cleans up the form and checks it against the same limits as the rules. */
 export function parseSongForm(form: SongForm, now: Date): ParsedSong {
   const errors: Partial<Record<keyof Song, string>> = {}
   const tooLong = (max: number) => `Keep it under ${max} characters`
 
-  let link = form.link.trim()
-  if (link && !/^[a-z][a-z0-9+.-]*:/i.test(link)) link = `https://${link}`
+  const link = normaliseLink(form.link)
   if (!link) errors.link = 'Paste a link to the song'
   else if (!/^https:\/\/\S+$/.test(link)) errors.link = 'Use an https:// link'
   else if (link.length > SONG_LIMITS.link) errors.link = tooLong(SONG_LIMITS.link)

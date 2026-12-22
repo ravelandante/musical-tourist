@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   EMPTY_SONG_FORM,
+  normaliseLink,
   parseSongForm,
   roundOutcome,
   songChanged,
@@ -58,6 +59,17 @@ const errorsOf = (form: Partial<SongForm>) => {
   const result = parse(form)
   return result.ok ? {} : result.errors
 }
+
+describe('normaliseLink', () => {
+  it('trims and adds https:// when there is no scheme', () => {
+    expect(normaliseLink('  youtu.be/abc ')).toBe('https://youtu.be/abc')
+  })
+
+  it('keeps a link that has a scheme, and an empty one', () => {
+    expect(normaliseLink('http://example.com')).toBe('http://example.com')
+    expect(normaliseLink('   ')).toBe('')
+  })
+})
 
 describe('parseSongForm', () => {
   it('accepts the required fields alone', () => {

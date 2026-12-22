@@ -171,7 +171,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - One action card for the current phase and your place in it (submit, waiting, flip, rate, spin or waiting for a spin). The re-roll offer sits inside it. It cross-fades between phases.
     - A finished round's ticket gets a "visited" stamp and the card switches to the spin.
     - "Last round" and the turn order list leave Home. The activity log becomes a collapsed round log at the foot of the page.
-36. **Submit form:**
+36. ✅ **Submit form:**
     - The link first, with the embed previewed as soon as it's valid. Then title and artist. Notes stay visible.
     - Tags, year and "how I found it" go under "Add details (optional)".
     - Once submitted, your song shows as a checked-in luggage tag: title, artist, embed, on time or late, and Edit.

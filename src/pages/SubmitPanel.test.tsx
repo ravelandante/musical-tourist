@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Timestamp } from 'firebase/firestore'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -65,6 +65,7 @@ describe('SubmitPanel', () => {
     await userEvent.type(screen.getByLabelText('Link'), 'youtu.be/abc')
     await userEvent.type(screen.getByLabelText('Title'), ' Pata Pata ')
     await userEvent.type(screen.getByLabelText('Artist'), 'Miriam Makeba')
+    await userEvent.click(screen.getByText('Add details (optional)'))
     await userEvent.type(screen.getByLabelText('Genre tags (optional)'), 'mbaqanga, jazz')
     await userEvent.type(screen.getByLabelText('Release year (optional)'), '1967')
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
@@ -87,6 +88,35 @@ describe('SubmitPanel', () => {
     expect(screen.getByText('Add the title')).toBeInTheDocument()
   })
 
+  it('previews the player once the link can show one', async () => {
+    renderPanel()
+    const link = screen.getByLabelText('Link')
+    await userEvent.type(link, 'soundcloud.com/artist')
+    expect(screen.queryByTitle(/on SoundCloud$/)).not.toBeInTheDocument()
+    await userEvent.type(link, '/track')
+    expect(await screen.findByTitle('Your song on SoundCloud')).toBeInTheDocument()
+    await userEvent.clear(link)
+    expect(screen.queryByTitle(/on SoundCloud$/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the optional details closed until asked for', async () => {
+    renderPanel()
+    expect(screen.getByLabelText('Notes / talking points (optional)')).toBeVisible()
+    expect(screen.getByLabelText('Release year (optional)')).not.toBeVisible()
+    await userEvent.click(screen.getByText('Add details (optional)'))
+    expect(screen.getByLabelText('Release year (optional)')).toBeVisible()
+  })
+
+  it('opens the details when one of them has an error', async () => {
+    renderPanel()
+    await userEvent.click(screen.getByText('Add details (optional)'))
+    await userEvent.type(screen.getByLabelText('Release year (optional)'), '67')
+    await userEvent.click(screen.getByText('Add details (optional)'))
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(screen.getByLabelText('Release year (optional)')).toBeVisible()
+    expect(screen.getByLabelText('Release year (optional)')).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('warns that a submission after the deadline is late', () => {
     vi.setSystemTime(new Date(DEADLINE.getTime() + 60_000))
     renderPanel()
@@ -96,7 +126,9 @@ describe('SubmitPanel', () => {
   it('shows what was submitted, and whether it was on time', () => {
     mine.current = SUBMISSION
     renderPanel(submitted())
-    expect(screen.getByText('Pata Pata')).toBeInTheDocument()
+    const tag = screen.getByRole('region', { name: 'Your song · checked in' })
+    expect(within(tag).getByText('Pata Pata')).toBeInTheDocument()
+    expect(within(tag).getByText('Miriam Makeba')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open on YouTube ↗' })).toHaveAttribute(
       'href',
       'https://youtu.be/abc',
@@ -123,6 +155,7 @@ describe('SubmitPanel', () => {
     mine.current = SUBMISSION
     renderPanel(submitted())
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByLabelText('Genre tags (optional)')).toBeVisible()
     expect(screen.getByLabelText('Genre tags (optional)')).toHaveValue('mbaqanga')
     await userEvent.type(
       screen.getByLabelText('Notes / talking points (optional)'),
@@ -147,6 +180,7 @@ describe('SubmitPanel', () => {
   it('offers no edit once the card is flipped', () => {
     mine.current = { ...SUBMISSION, flippedAt: Timestamp.now() }
     renderPanel(submitted())
+    expect(screen.getByRole('status')).toHaveTextContent('Submitted on time · flipped')
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
   })
 

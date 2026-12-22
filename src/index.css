@@ -378,6 +378,120 @@ label {
   width: 100%;
 }
 
+/* The player previewed under the link, as soon as the link can show one. */
+.song-form-preview {
+  animation: map-fade-in 0.25s ease-out;
+}
+
+.song-form-preview .embed {
+  margin: 0;
+}
+
+.song-form-details {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.5rem;
+}
+
+.song-form-details > summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.song-form-details-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* Your submitted song as a checked-in luggage tag: a paper tag, rounded at its eyelet end, with
+   the eyelet punched through it and a loop of string. */
+.luggage-tag {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0.5rem 0.75rem;
+  padding: 0.9rem 1rem 1rem 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: 2.25rem 0.6rem 0.6rem 2.25rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+
+/* The string, looped through the eyelet and off the tag's end. */
+.luggage-tag::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.1rem);
+  left: -0.75rem;
+  width: 1.9rem;
+  height: 2.2rem;
+  border: 2px solid var(--ink-faint);
+  border-right: 0;
+  border-radius: 50% 0 0 50%;
+  pointer-events: none;
+}
+
+/* The eyelet. */
+.luggage-tag::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  translate: 0 -50%;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.luggage-tag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.luggage-tag-status {
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem;
+  color: var(--stamp-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  rotate: -2deg;
+}
+
+.luggage-tag-status[data-late] {
+  color: var(--danger);
+}
+
+.luggage-tag-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.luggage-tag-artist {
+  margin: 0 0 0.35rem;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song-form-preview {
+    animation: none;
+  }
+}
+
 input,
 textarea,
 select,

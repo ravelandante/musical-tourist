@@ -1,7 +1,9 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import {
   EMPTY_SONG_FORM,
+  embedFor,
   isShortLink,
+  normaliseLink,
   parseSongForm,
   songToForm,
   type Song,
@@ -14,15 +16,32 @@ import { Embed } from './Embed'
 
 type Errors = Partial<Record<keyof Song, string>>
 
-const FIELDS: { name: keyof SongForm; label: string; hint?: string; multiline?: boolean }[] = [
-  { name: 'link', label: 'Link', hint: 'Spotify, YouTube, Bandcamp, Apple Music or SoundCloud' },
+interface FieldSpec {
+  name: keyof SongForm
+  label: string
+  hint?: string
+  multiline?: boolean
+}
+
+const LINK: FieldSpec = {
+  name: 'link',
+  label: 'Link',
+  hint: 'Spotify, YouTube, Bandcamp, Apple Music or SoundCloud',
+}
+const MAIN_FIELDS: FieldSpec[] = [
   { name: 'title', label: 'Title' },
   { name: 'artist', label: 'Artist' },
   { name: 'notes', label: 'Notes / talking points (optional)', multiline: true },
+]
+/** Tucked under "Add details (optional)". */
+const DETAIL_FIELDS: FieldSpec[] = [
   { name: 'tags', label: 'Genre tags (optional)', hint: 'Separate with commas' },
   { name: 'year', label: 'Release year (optional)' },
   { name: 'foundHow', label: 'How I found it (optional)' },
 ]
+
+/** How long the link has to sit still before its player is previewed. */
+const PREVIEW_DELAY_MS = 400
 
 /** The member's own song for the current round: the submit form, or what they submitted. */
 export function SubmitPanel({
@@ -41,18 +60,26 @@ export function SubmitPanel({
 
   const status = round.submissionStatus[uid]
   if (submission && !editing) {
+    const late = status?.late ?? false
     return (
-      <section aria-labelledby="my-song-heading">
-        <h3 id="my-song-heading">Your song</h3>
-        <p>
-          <strong>{submission.title}</strong> by {submission.artist}
-        </p>
+      <section className="luggage-tag" aria-labelledby="my-song-heading">
+        <div className="luggage-tag-head">
+          <h3 id="my-song-heading" className="ticket-label">
+            Your song · checked in
+          </h3>
+          <p role="status" className="luggage-tag-status" data-late={late || undefined}>
+            Submitted {late ? 'late' : 'on time'}
+            {submission.flippedAt && ' · flipped'}
+          </p>
+        </div>
+        <p className="luggage-tag-title">{submission.title}</p>
+        <p className="luggage-tag-artist">{submission.artist}</p>
         <Embed link={submission.link} label={`${submission.title} by ${submission.artist}`} />
-        <p role="status">
-          Submitted {status?.late ? <strong>late</strong> : 'on time'}
-          {submission.flippedAt && ' · flipped'}
-        </p>
-        {!submission.flippedAt && <button onClick={() => setEditing(true)}>Edit</button>}
+        {!submission.flippedAt && (
+          <div>
+            <button onClick={() => setEditing(true)}>Edit</button>
+          </div>
+        )}
       </section>
     )
   }
@@ -87,6 +114,10 @@ function SongFormView({
   const [errors, setErrors] = useState<Errors>({})
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState('')
+  const [detailsOpen, setDetailsOpen] = useState(
+    () => !!existing && (existing.tags.length > 0 || existing.year !== null || !!existing.foundHow),
+  )
+  const preview = usePreviewLink(form.link)
 
   const id = useId()
   const deadlineMs = round.deadline.toMillis()
@@ -108,6 +139,7 @@ function SongFormView({
     const parsed = parseSongForm(form, new Date())
     if (!parsed.ok) {
       setErrors(parsed.errors)
+      if (DETAIL_FIELDS.some(({ name }) => parsed.errors[name])) setDetailsOpen(true)
       return
     }
     setErrors({})
@@ -123,6 +155,51 @@ function SongFormView({
     }
   }
 
+  function renderField({ name, label, hint: baseHint, multiline }: FieldSpec) {
+    const hint =
+      name === 'link' && isShortLink(form.link)
+        ? "Short share links can't show a player: paste the full link instead"
+        : baseHint
+    const error = errors[name]
+    const fieldId = `${id}-${name}`
+    const describedBy = [hint && `${fieldId}-hint`, error && `${fieldId}-error`]
+      .filter(Boolean)
+      .join(' ')
+    const props = {
+      id: fieldId,
+      name,
+      value: form[name],
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': describedBy || undefined,
+      onChange: (e: { target: { value: string } }) =>
+        setForm((f) => ({ ...f, [name]: e.target.value })),
+    }
+    return (
+      <div key={name} className="field">
+        <label htmlFor={fieldId}>{label}</label>
+        {hint && (
+          <span id={`${fieldId}-hint`} className="note">
+            {hint}
+          </span>
+        )}
+        {multiline ? (
+          <textarea rows={3} {...props} />
+        ) : (
+          <input
+            {...props}
+            type={name === 'link' ? 'url' : 'text'}
+            inputMode={name === 'year' ? 'numeric' : undefined}
+          />
+        )}
+        {error && (
+          <span id={`${fieldId}-error`} className="error">
+            {error}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   return (
     <form className="song-form" onSubmit={onSubmit} noValidate aria-labelledby="song-form-heading">
       <h3 id="song-form-heading">{existing ? 'Edit your song' : 'Submit your song'}</h3>
@@ -134,50 +211,21 @@ function SongFormView({
           The deadline has passed: changing the link, title or artist will make it late.
         </p>
       )}
-      {FIELDS.map(({ name, label, hint: baseHint, multiline }) => {
-        const hint =
-          name === 'link' && isShortLink(form.link)
-            ? "Short share links can't show a player: paste the full link instead"
-            : baseHint
-        const error = errors[name]
-        const fieldId = `${id}-${name}`
-        const describedBy = [hint && `${fieldId}-hint`, error && `${fieldId}-error`]
-          .filter(Boolean)
-          .join(' ')
-        const props = {
-          id: fieldId,
-          name,
-          value: form[name],
-          'aria-invalid': error ? true : undefined,
-          'aria-describedby': describedBy || undefined,
-          onChange: (e: { target: { value: string } }) =>
-            setForm((f) => ({ ...f, [name]: e.target.value })),
-        }
-        return (
-          <div key={name} className="field">
-            <label htmlFor={fieldId}>{label}</label>
-            {hint && (
-              <span id={`${fieldId}-hint`} className="note">
-                {hint}
-              </span>
-            )}
-            {multiline ? (
-              <textarea rows={3} {...props} />
-            ) : (
-              <input
-                {...props}
-                type={name === 'link' ? 'url' : 'text'}
-                inputMode={name === 'year' ? 'numeric' : undefined}
-              />
-            )}
-            {error && (
-              <span id={`${fieldId}-error`} className="error">
-                {error}
-              </span>
-            )}
-          </div>
-        )
-      })}
+      {renderField(LINK)}
+      {preview && (
+        <div className="song-form-preview">
+          <Embed link={preview} label="Your song" />
+        </div>
+      )}
+      {MAIN_FIELDS.map(renderField)}
+      <details
+        className="song-form-details"
+        open={detailsOpen}
+        onToggle={(e) => setDetailsOpen(e.currentTarget.open)}
+      >
+        <summary>Add details (optional)</summary>
+        <div className="song-form-details-body">{DETAIL_FIELDS.map(renderField)}</div>
+      </details>
       <div>
         <button type="submit" disabled={saving}>
           {saving ? 'Saving…' : existing ? 'Save changes' : 'Submit'}
@@ -191,4 +239,19 @@ function SongFormView({
       {failure && <p role="alert">{failure}</p>}
     </form>
   )
+}
+
+/**
+ * The link to preview a player for: the typed link once it has settled and can be embedded, so a
+ * half-typed link doesn't load a stream of players.
+ */
+function usePreviewLink(text: string): string | null {
+  const link = normaliseLink(text)
+  const playable = embedFor(link) ? link : null
+  const [settled, setSettled] = useState(playable)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(playable), PREVIEW_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [playable])
+  return playable && settled === playable ? playable : null
 }
