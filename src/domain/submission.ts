@@ -141,3 +141,29 @@ export function submissionSummary(
     return { uid, state: !status ? 'pending' : status.late ? 'late' : 'on-time' }
   })
 }
+
+export interface MemberOutcome {
+  uid: string
+  state: Exclude<SubmissionStatus, 'pending'>
+}
+
+/**
+ * How each member did in a closed round (one the next spin has moved on from), in turn order:
+ * on time, late, or missed if they had nothing in. The late flag is the server's, and the rules
+ * take no submissions after the next spin, so the stored status is final.
+ *
+ * Only members who had joined by the spin can miss it: someone who joined halfway through is
+ * left out unless they submitted. A member whose join time isn't known counts as joined.
+ */
+export function roundOutcome(
+  memberIds: string[],
+  statusByUid: Record<string, { late: boolean }>,
+  spunAt: Date,
+  joinedAt: (uid: string) => Date | null | undefined,
+): MemberOutcome[] {
+  return submissionSummary(memberIds, statusByUid).flatMap(({ uid, state }): MemberOutcome[] => {
+    if (state !== 'pending') return [{ uid, state }]
+    const joined = joinedAt(uid)
+    return joined && joined.getTime() > spunAt.getTime() ? [] : [{ uid, state: 'missed' as const }]
+  })
+}

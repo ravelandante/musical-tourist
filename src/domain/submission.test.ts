@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   EMPTY_SONG_FORM,
   parseSongForm,
+  roundOutcome,
   songChanged,
   songToForm,
   submissionStatus,
@@ -172,6 +173,64 @@ describe('submissionSummary', () => {
     expect(submissionSummary(['alice'], { dan: { late: false } })).toEqual([
       { uid: 'alice', state: 'pending' },
       { uid: 'dan', state: 'on-time' },
+    ])
+  })
+})
+
+describe('roundOutcome', () => {
+  const spunAt = at('2027-01-03T18:00')
+  const before = at('2026-12-20T12:00')
+  const joinedAt = (dates: Record<string, Date | null>) => (uid: string) => dates[uid]
+
+  it('marks members with nothing in as missed', () => {
+    expect(
+      roundOutcome(
+        ['alice', 'bob', 'cara'],
+        { alice: { late: false }, cara: { late: true } },
+        spunAt,
+        joinedAt({ alice: before, bob: before, cara: before }),
+      ),
+    ).toEqual([
+      { uid: 'alice', state: 'on-time' },
+      { uid: 'bob', state: 'missed' },
+      { uid: 'cara', state: 'late' },
+    ])
+  })
+
+  it('leaves out someone who joined after the spin and sent nothing', () => {
+    expect(
+      roundOutcome(
+        ['alice', 'bob'],
+        {},
+        spunAt,
+        joinedAt({ alice: before, bob: at('2027-01-05T09:00') }),
+      ),
+    ).toEqual([{ uid: 'alice', state: 'missed' }])
+  })
+
+  it('keeps someone who joined after the spin and still submitted', () => {
+    expect(
+      roundOutcome(
+        ['bob'],
+        { bob: { late: false } },
+        spunAt,
+        joinedAt({ bob: at('2027-01-05T09:00') }),
+      ),
+    ).toEqual([{ uid: 'bob', state: 'on-time' }])
+  })
+
+  it('counts a member with no known join time as joined', () => {
+    expect(roundOutcome(['alice'], {}, spunAt, joinedAt({ alice: null }))).toEqual([
+      { uid: 'alice', state: 'missed' },
+    ])
+    expect(roundOutcome(['alice'], {}, spunAt, () => undefined)).toEqual([
+      { uid: 'alice', state: 'missed' },
+    ])
+  })
+
+  it('keeps a submitter who is no longer a member', () => {
+    expect(roundOutcome([], { dan: { late: true } }, spunAt, () => undefined)).toEqual([
+      { uid: 'dan', state: 'late' },
     ])
   })
 })
