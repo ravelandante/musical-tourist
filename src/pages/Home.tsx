@@ -4,6 +4,7 @@ import { isRoundDone } from '@/domain'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useRound } from '@/session/useRound'
+import { RatingPanel } from './RatingPanel'
 import { RerollPanel } from './RerollPanel'
 import { RevealPanel } from './RevealPanel'
 import { RoundStatus } from './RoundStatus'
@@ -53,6 +54,15 @@ export function Home() {
                     round={round}
                     memberIds={group.memberIds}
                     members={members}
+                  />
+                  <RatingPanel
+                    uid={user.uid}
+                    roundId={group.state.currentRoundId}
+                    round={round}
+                    isCurrentRound
+                    memberIds={group.memberIds}
+                    members={members}
+                    configCategories={group.config.ratingCategories}
                   />
                 </>
               )}
