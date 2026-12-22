@@ -6,6 +6,7 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { countryLabel } from './format'
 import { RoundDetail } from './RoundSongs'
+import { Stamp } from './Stamp'
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 
@@ -46,10 +47,13 @@ export function CountryPanel(props: {
       {past.length === 0 && !current && <p className="note">Not visited yet.</p>}
       {past.map(([id, round]) => (
         <article key={id} className="archive-round" aria-label={`Round ${round.number}`}>
-          <h3>
-            Round {round.number} · spun by {members?.get(round.spinnerId)?.displayName ?? '…'} ·{' '}
-            {round.spunAt.toDate().toLocaleDateString(undefined, DATE)}
-          </h3>
+          <div className="archive-round-head">
+            <h3>
+              Round {round.number} · spun by {members?.get(round.spinnerId)?.displayName ?? '…'} ·{' '}
+              {round.spunAt.toDate().toLocaleDateString(undefined, DATE)}
+            </h3>
+            <Stamp country={code} roundNumber={round.number} date={round.spunAt.toDate()} />
+          </div>
           <RoundDetail roundId={id} round={round} memberIds={group.memberIds} members={members} />
         </article>
       ))}

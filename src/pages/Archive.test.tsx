@@ -108,7 +108,9 @@ describe('Archive', () => {
       ['1', round(1)],
     ]
     renderArchive()
-    const lines = screen.getAllByRole('group').map((d) => d.querySelector('summary')?.textContent)
+    const lines = screen
+      .getAllByRole('group')
+      .map((d) => d.querySelector('summary > span')?.textContent)
     expect(lines[0]).toMatch(/^Round 2 · 🇵🇪 Peru · spun by Bob · /)
     expect(lines[1]).toMatch(/^Round 1 · 🇫🇷 France · spun by Alice · /)
     expect(state.songRequests).toEqual([])

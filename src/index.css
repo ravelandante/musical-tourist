@@ -19,6 +19,10 @@
   --backdrop: rgb(30 20 15 / 0.6);
   --airmail-red: #b8343c;
   --airmail-blue: #24497e;
+  --stamp-0: #a3302a;
+  --stamp-1: #24497e;
+  --stamp-2: #2f6b45;
+  --stamp-3: #6a3a85;
   --card-back-1: #efe5d0;
   --card-back-2: #e7dbc2;
   --shadow: 0 1px 2px rgb(60 40 20 / 0.12), 0 4px 12px rgb(60 40 20 / 0.08);
@@ -696,9 +700,70 @@ button.link {
   gap: 0.5rem;
 }
 
+.archive > li {
+  border-bottom: 1px dashed var(--line);
+}
+
 .archive summary {
   cursor: pointer;
   padding: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  list-style: none;
+}
+
+.archive summary::-webkit-details-marker {
+  display: none;
+}
+
+.archive summary::after {
+  content: '▾';
+  margin-left: auto;
+  color: var(--ink-muted);
+  transition: rotate 0.2s;
+}
+
+.archive details[open] > summary::after {
+  rotate: 180deg;
+}
+
+/* Passport stamps, in one of four inks. */
+.stamp {
+  flex: none;
+  width: 6.5rem;
+  height: auto;
+  color: var(--stamp-0);
+  opacity: 0.88;
+  overflow: visible;
+}
+
+.stamp[data-ink='1'] {
+  color: var(--stamp-1);
+}
+
+.stamp[data-ink='2'] {
+  color: var(--stamp-2);
+}
+
+.stamp[data-ink='3'] {
+  color: var(--stamp-3);
+}
+
+.stamp text {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.stamp .stamp-name {
+  font-weight: 800;
+}
+
+.archive-round-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .archive-round {

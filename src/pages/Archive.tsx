@@ -5,6 +5,7 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { countryLabel } from './format'
 import { RoundDetail, type Members } from './RoundSongs'
+import { Stamp } from './Stamp'
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 
@@ -53,8 +54,11 @@ export function ArchiveRound(props: {
   return (
     <details onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
-        Round {round.number} · {countryLabel(round.country)} · spun by {spinner} ·{' '}
-        {round.spunAt.toDate().toLocaleDateString(undefined, DATE)}
+        <Stamp country={round.country} roundNumber={round.number} date={round.spunAt.toDate()} />
+        <span>
+          Round {round.number} · {countryLabel(round.country)} · spun by {spinner} ·{' '}
+          {round.spunAt.toDate().toLocaleDateString(undefined, DATE)}
+        </span>
       </summary>
       {open && <RoundDetail {...props} />}
     </details>
