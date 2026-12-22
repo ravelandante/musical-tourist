@@ -9,6 +9,7 @@ import { useRound } from '@/session/useRound'
 import { formatTime } from './format'
 import { RerollPanel } from './RerollPanel'
 import { SpinPanel } from './SpinPanel'
+import { SubmitPanel } from './SubmitPanel'
 
 /** Rough until the This Round page (roadmap step 11). */
 export function Home() {
@@ -33,6 +34,9 @@ export function Home() {
             <CurrentRound round={round} spinner={name(round.spinnerId)} tz={group.timezone}>
               {round.spinnerId === user.uid && (
                 <RerollPanel uid={user.uid} round={round} config={group.config} />
+              )}
+              {group.state.currentRoundId && (
+                <SubmitPanel uid={user.uid} roundId={group.state.currentRoundId} round={round} />
               )}
             </CurrentRound>
           )}

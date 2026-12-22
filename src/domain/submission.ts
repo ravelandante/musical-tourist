@@ -18,3 +18,106 @@ export function submissionStatus(
   }
   return nextSpinAt ? 'missed' : 'pending'
 }
+
+/** A submitted song, as stored in `rounds/{r}/submissions/{uid}` (minus the markers). */
+export interface Song {
+  link: string
+  title: string
+  artist: string
+  notes: string
+  tags: string[]
+  year: number | null
+  foundHow: string
+}
+
+/** The submit form's raw text. Tags are comma-separated. */
+export type SongForm = Record<keyof Song, string>
+
+/** Keep in sync with validSong() in firestore.rules. */
+export const SONG_LIMITS = {
+  link: 500,
+  title: 200,
+  artist: 200,
+  notes: 2000,
+  tags: 10,
+  tag: 40,
+  foundHow: 500,
+  minYear: 1000,
+} as const
+
+export type ParsedSong =
+  { ok: true; song: Song } | { ok: false; errors: Partial<Record<keyof Song, string>> }
+
+export const EMPTY_SONG_FORM: SongForm = {
+  link: '',
+  title: '',
+  artist: '',
+  notes: '',
+  tags: '',
+  year: '',
+  foundHow: '',
+}
+
+export function songToForm(song: Song): SongForm {
+  return {
+    ...song,
+    tags: song.tags.join(', '),
+    year: song.year === null ? '' : String(song.year),
+  }
+}
+
+/** Cleans up the form and checks it against the same limits as the rules. */
+export function parseSongForm(form: SongForm, now: Date): ParsedSong {
+  const errors: Partial<Record<keyof Song, string>> = {}
+  const tooLong = (max: number) => `Keep it under ${max} characters`
+
+  let link = form.link.trim()
+  if (link && !/^[a-z][a-z0-9+.-]*:/i.test(link)) link = `https://${link}`
+  if (!link) errors.link = 'Paste a link to the song'
+  else if (!/^https:\/\/\S+$/.test(link)) errors.link = 'Use an https:// link'
+  else if (link.length > SONG_LIMITS.link) errors.link = tooLong(SONG_LIMITS.link)
+
+  const title = form.title.trim()
+  if (!title) errors.title = 'Add the title'
+  else if (title.length > SONG_LIMITS.title) errors.title = tooLong(SONG_LIMITS.title)
+
+  const artist = form.artist.trim()
+  if (!artist) errors.artist = 'Add the artist'
+  else if (artist.length > SONG_LIMITS.artist) errors.artist = tooLong(SONG_LIMITS.artist)
+
+  const notes = form.notes.trim()
+  if (notes.length > SONG_LIMITS.notes) errors.notes = tooLong(SONG_LIMITS.notes)
+
+  const seen = new Set<string>()
+  const tags: string[] = []
+  for (const raw of form.tags.split(',')) {
+    const tag = raw.trim()
+    if (tag && !seen.has(tag.toLowerCase())) {
+      seen.add(tag.toLowerCase())
+      tags.push(tag)
+    }
+  }
+  if (tags.length > SONG_LIMITS.tags) errors.tags = `Up to ${SONG_LIMITS.tags} tags`
+  else if (tags.some((t) => t.length > SONG_LIMITS.tag))
+    errors.tags = `Keep each tag under ${SONG_LIMITS.tag} characters`
+
+  // The rules compare against the server's year in UTC.
+  const maxYear = now.getUTCFullYear() + 1
+  const yearText = form.year.trim()
+  const year = yearText ? Number(yearText) : null
+  if (year !== null && (!/^\d{4}$/.test(yearText) || year < SONG_LIMITS.minYear || year > maxYear))
+    errors.year = `A year from ${SONG_LIMITS.minYear} to ${maxYear}`
+
+  const foundHow = form.foundHow.trim()
+  if (foundHow.length > SONG_LIMITS.foundHow) errors.foundHow = tooLong(SONG_LIMITS.foundHow)
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors }
+  return { ok: true, song: { link, title, artist, notes, tags, year, foundHow } }
+}
+
+/** Whether an edit changes the song itself, which after the deadline makes it late. */
+export function songChanged(before: Song, after: Song): boolean {
+  return (
+    before.link !== after.link || before.title !== after.title || before.artist !== after.artist
+  )
+}

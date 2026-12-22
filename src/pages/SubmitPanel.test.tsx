@@ -1,0 +1,151 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Timestamp } from 'firebase/firestore'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Round, Submission } from '@/firebase/model'
+import { SubmitPanel } from './SubmitPanel'
+
+const saveSubmission = vi.hoisted(() => vi.fn())
+const mine = vi.hoisted(() => ({ current: null as Submission | null | undefined }))
+vi.mock('@/firebase/submit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/firebase/submit')>()),
+  saveSubmission,
+}))
+vi.mock('@/firebase', () => ({ db: {}, groupId: 'test' }))
+vi.mock('@/session/useMySubmission', () => ({ useMySubmission: () => mine.current }))
+
+const DEADLINE = new Date('2027-01-10T14:00:00Z')
+
+function round(overrides: Partial<Round> = {}): Round {
+  return {
+    number: 1,
+    season: 2027,
+    spinnerId: 'alice',
+    turnIndex: 0,
+    spunAt: Timestamp.fromDate(new Date('2027-01-03T16:00:00Z')),
+    deadline: Timestamp.fromDate(DEADLINE),
+    country: 'ZA',
+    rerolls: [],
+    submissionStatus: {},
+    flipped: {},
+    ratedBy: {},
+    ratingsRevealed: false,
+    ...overrides,
+  }
+}
+
+const SUBMISSION: Submission = {
+  link: 'https://youtu.be/abc',
+  title: 'Pata Pata',
+  artist: 'Miriam Makeba',
+  notes: '',
+  tags: ['mbaqanga'],
+  year: 1967,
+  foundHow: '',
+  edited: false,
+}
+const submitted = (late = false) =>
+  round({ submissionStatus: { bob: { at: Timestamp.now(), late } } })
+
+const renderPanel = (r = round()) => render(<SubmitPanel uid="bob" roundId="1" round={r} />)
+
+describe('SubmitPanel', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-05T12:00:00Z'))
+    mine.current = null
+    saveSubmission.mockReset().mockResolvedValue({ created: true, late: false })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('submits a parsed song', async () => {
+    renderPanel()
+    await userEvent.type(screen.getByLabelText('Link'), 'youtu.be/abc')
+    await userEvent.type(screen.getByLabelText('Title'), ' Pata Pata ')
+    await userEvent.type(screen.getByLabelText('Artist'), 'Miriam Makeba')
+    await userEvent.type(screen.getByLabelText('Genre tags (optional)'), 'mbaqanga, jazz')
+    await userEvent.type(screen.getByLabelText('Release year (optional)'), '1967')
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(saveSubmission).toHaveBeenCalledWith('bob', '1', {
+      link: 'https://youtu.be/abc',
+      title: 'Pata Pata',
+      artist: 'Miriam Makeba',
+      notes: '',
+      tags: ['mbaqanga', 'jazz'],
+      year: 1967,
+      foundHow: '',
+    })
+  })
+
+  it('shows errors instead of saving an incomplete song', async () => {
+    renderPanel()
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(saveSubmission).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Title')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('Add the title')).toBeInTheDocument()
+  })
+
+  it('warns that a submission after the deadline is late', () => {
+    vi.setSystemTime(new Date(DEADLINE.getTime() + 60_000))
+    renderPanel()
+    expect(screen.getByText(/will count as late/)).toBeInTheDocument()
+  })
+
+  it('shows what was submitted, and whether it was on time', () => {
+    mine.current = SUBMISSION
+    renderPanel(submitted())
+    expect(screen.getByRole('link', { name: 'Pata Pata' })).toHaveAttribute(
+      'href',
+      'https://youtu.be/abc',
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Submitted on time')
+  })
+
+  it('shows a late submission as late', () => {
+    mine.current = SUBMISSION
+    renderPanel(submitted(true))
+    expect(screen.getByRole('status')).toHaveTextContent('Submitted late')
+  })
+
+  it('edits with the form filled in', async () => {
+    mine.current = SUBMISSION
+    renderPanel(submitted())
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByLabelText('Genre tags (optional)')).toHaveValue('mbaqanga')
+    await userEvent.type(
+      screen.getByLabelText('Notes / talking points (optional)'),
+      'Sung in Xhosa',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(saveSubmission).toHaveBeenCalledWith(
+      'bob',
+      '1',
+      expect.objectContaining({ notes: 'Sung in Xhosa', year: 1967 }),
+    )
+  })
+
+  it('warns that changing the song after the deadline makes it late', async () => {
+    vi.setSystemTime(new Date(DEADLINE.getTime() + 60_000))
+    mine.current = SUBMISSION
+    renderPanel(submitted())
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByText(/changing the link, title or artist will make it late/)).toBeVisible()
+  })
+
+  it('offers no edit once the card is flipped', () => {
+    mine.current = { ...SUBMISSION, flippedAt: Timestamp.now() }
+    renderPanel(submitted())
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+
+  it('shows why a save failed', async () => {
+    saveSubmission.mockRejectedValueOnce(new Error('denied'))
+    mine.current = SUBMISSION
+    renderPanel(submitted())
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Saving failed')
+  })
+})

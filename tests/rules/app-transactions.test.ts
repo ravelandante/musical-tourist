@@ -1,4 +1,4 @@
-// Runs the app's own spin() and reroll() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll() and saveSubmission() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore'
@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { deadlineOptions } from '@/domain'
 import { reroll } from '@/firebase/reroll'
 import { spin } from '@/firebase/spin'
+import { saveSubmission } from '@/firebase/submit'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
 
 const current = vi.hoisted(() => ({ db: null as Firestore | null }))
@@ -95,5 +96,66 @@ describe("the app's reroll()", () => {
     await spin('alice', deadlineOptions(new Date(), tz).default)
     current.db = dbAs(env, 'bob')
     await expect(reroll('bob')).rejects.toThrow('Only the spinner can re-roll')
+  })
+})
+
+describe("the app's saveSubmission()", () => {
+  const song = {
+    link: 'https://youtu.be/abc',
+    title: 'Pata Pata',
+    artist: 'Miriam Makeba',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+  const status = async () =>
+    (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()?.submissionStatus.bob
+
+  async function passDeadline() {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}/rounds/1`)
+        .update({ deadline: Timestamp.fromMillis(Date.now() - 60_000) })
+    })
+  }
+
+  beforeEach(async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    current.db = dbAs(env, 'bob')
+  })
+
+  it('submits on time, then edits without changing the status', async () => {
+    expect(await saveSubmission('bob', '1', song)).toEqual({ created: true, late: false })
+    const first = await status()
+    expect(first.late).toBe(false)
+
+    await passDeadline()
+    expect(await saveSubmission('bob', '1', { ...song, notes: 'Sung in Xhosa' })).toEqual({
+      created: false,
+      late: false,
+    })
+    expect(await status()).toEqual(first)
+  })
+
+  it('marks the song late when it changes after the deadline', async () => {
+    await saveSubmission('bob', '1', song)
+    await passDeadline()
+    expect(await saveSubmission('bob', '1', { ...song, title: 'Malaika' })).toEqual({
+      created: false,
+      late: true,
+    })
+    expect((await status()).late).toBe(true)
+  })
+
+  it('submits late after the deadline', async () => {
+    await passDeadline()
+    expect(await saveSubmission('bob', '1', song)).toEqual({ created: true, late: true })
+  })
+
+  it('refuses a round that is no longer current', async () => {
+    await expect(saveSubmission('bob', '0', song)).rejects.toThrow('This round has closed')
   })
 })

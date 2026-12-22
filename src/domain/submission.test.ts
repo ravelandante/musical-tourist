@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { submissionStatus } from '@/domain/submission'
+import {
+  EMPTY_SONG_FORM,
+  parseSongForm,
+  songChanged,
+  songToForm,
+  submissionStatus,
+  type Song,
+  type SongForm,
+} from '@/domain/submission'
 
 const deadline = new Date('2027-01-10T16:00+02:00')
 const nextSpin = new Date('2027-01-17T18:00+02:00')
@@ -33,5 +41,117 @@ describe('submissionStatus', () => {
 
   it('keeps an on-time submission on time after the next spin', () => {
     expect(submissionStatus(at('2027-01-08T12:00'), deadline, nextSpin)).toBe('on-time')
+  })
+})
+
+const NOW = new Date('2027-01-05T12:00:00Z')
+const FORM: SongForm = {
+  ...EMPTY_SONG_FORM,
+  link: 'https://open.spotify.com/track/abc',
+  title: 'Pata Pata',
+  artist: 'Miriam Makeba',
+}
+const parse = (form: Partial<SongForm>) => parseSongForm({ ...FORM, ...form }, NOW)
+const errorsOf = (form: Partial<SongForm>) => {
+  const result = parse(form)
+  return result.ok ? {} : result.errors
+}
+
+describe('parseSongForm', () => {
+  it('accepts the required fields alone', () => {
+    expect(parse({})).toEqual({
+      ok: true,
+      song: {
+        link: 'https://open.spotify.com/track/abc',
+        title: 'Pata Pata',
+        artist: 'Miriam Makeba',
+        notes: '',
+        tags: [],
+        year: null,
+        foundHow: '',
+      },
+    })
+  })
+
+  it('trims every field', () => {
+    const result = parse({ title: '  Pata Pata ', notes: ' hi \n', foundHow: ' radio ' })
+    expect(result.ok && result.song).toMatchObject({
+      title: 'Pata Pata',
+      notes: 'hi',
+      foundHow: 'radio',
+    })
+  })
+
+  it('requires a link, title and artist', () => {
+    expect(Object.keys(errorsOf({ link: ' ', title: '', artist: '  ' }))).toEqual([
+      'link',
+      'title',
+      'artist',
+    ])
+  })
+
+  it('adds https:// to a bare link', () => {
+    const result = parse({ link: 'youtu.be/xyz' })
+    expect(result.ok && result.song.link).toBe('https://youtu.be/xyz')
+  })
+
+  it('refuses http and other schemes', () => {
+    expect(errorsOf({ link: 'http://example.com' }).link).toMatch(/https/)
+    expect(errorsOf({ link: 'spotify:track:abc' }).link).toMatch(/https/)
+    expect(errorsOf({ link: 'https://example.com/a song' }).link).toMatch(/https/)
+  })
+
+  it('splits tags on commas, dropping blanks and repeats', () => {
+    const result = parse({ tags: 'Jazz, mbaqanga,, jazz , ' })
+    expect(result.ok && result.song.tags).toEqual(['Jazz', 'mbaqanga'])
+  })
+
+  it('limits the number and length of tags', () => {
+    expect(errorsOf({ tags: 'a,b,c,d,e,f,g,h,i,j,k' }).tags).toMatch(/Up to 10/)
+    expect(errorsOf({ tags: 'x'.repeat(41) }).tags).toMatch(/40/)
+  })
+
+  it('parses the year, up to next year', () => {
+    expect(parse({ year: ' 1967 ' })).toMatchObject({ ok: true, song: { year: 1967 } })
+    expect(parse({ year: '2028' }).ok).toBe(true)
+    expect(errorsOf({ year: '2029' }).year).toBeDefined()
+    expect(errorsOf({ year: '999' }).year).toBeDefined()
+    expect(errorsOf({ year: '19.5' }).year).toBeDefined()
+    expect(errorsOf({ year: 'sixties' }).year).toBeDefined()
+  })
+
+  it('limits the lengths of the text fields', () => {
+    expect(
+      Object.keys(
+        errorsOf({
+          title: 'a'.repeat(201),
+          artist: 'a'.repeat(201),
+          notes: 'a'.repeat(2001),
+          foundHow: 'a'.repeat(501),
+          link: `https://x.com/${'a'.repeat(500)}`,
+        }),
+      ).sort(),
+    ).toEqual(['artist', 'foundHow', 'link', 'notes', 'title'])
+  })
+
+  it('round-trips a song through the form', () => {
+    const song = { ...(parse({ tags: 'a, b', year: '1967', notes: 'hi' }) as { song: Song }).song }
+    expect(parseSongForm(songToForm(song), NOW)).toEqual({ ok: true, song })
+  })
+})
+
+describe('songChanged', () => {
+  const song = (parse({}) as { song: Song }).song
+
+  it('is true when the link, title or artist changes', () => {
+    expect(songChanged(song, { ...song, link: 'https://youtu.be/x' })).toBe(true)
+    expect(songChanged(song, { ...song, title: 'Other' })).toBe(true)
+    expect(songChanged(song, { ...song, artist: 'Other' })).toBe(true)
+  })
+
+  it('is false for notes, tags, year and how it was found', () => {
+    expect(songChanged(song, { ...song, notes: 'x', tags: ['y'], year: 2000, foundHow: 'z' })).toBe(
+      false,
+    )
   })
 })

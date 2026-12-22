@@ -25,7 +25,23 @@ label {
   gap: 0.25rem;
 }
 
+.song-form {
+  justify-items: stretch;
+}
+
+.song-form .field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.song-form input,
+.song-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 input,
+textarea,
 button {
   font: inherit;
   padding: 0.4rem 0.6rem;
@@ -110,5 +126,10 @@ button {
 
 .note {
   color: #555;
+  font-size: 0.9em;
+}
+
+.error {
+  color: #b03a2e;
   font-size: 0.9em;
 }

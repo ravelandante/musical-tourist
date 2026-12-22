@@ -1,5 +1,5 @@
 import { collection, doc, type Timestamp } from 'firebase/firestore'
-import type { GroupConfig, MemberSeason } from '@/domain'
+import type { GroupConfig, MemberSeason, Song } from '@/domain'
 import { db, groupId } from './index'
 
 /** `groups/{groupId}`, as far as the app uses it so far. */
@@ -56,6 +56,13 @@ export interface Round {
   ratingsRevealed: boolean
 }
 
+/** `groups/{g}/rounds/{r}/submissions/{uid}`: readable by its owner until flipped. */
+export interface Submission extends Song {
+  /** Set when the link is fixed after the flip (roadmap step 27). */
+  edited: boolean
+  flippedAt?: Timestamp
+}
+
 export type { MemberSeason }
 
 export const groupRef = () => doc(db, 'groups', groupId)
@@ -65,3 +72,5 @@ export const inviteRef = (token: string) => doc(db, 'groups', groupId, 'invites'
 export const roundRef = (roundId: string) => doc(db, 'groups', groupId, 'rounds', roundId)
 export const memberSeasonRef = (season: number, uid: string) =>
   doc(db, 'groups', groupId, 'seasons', String(season), 'memberSeason', uid)
+export const submissionRef = (roundId: string, uid: string) =>
+  doc(db, 'groups', groupId, 'rounds', roundId, 'submissions', uid)
