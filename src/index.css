@@ -133,3 +133,24 @@ button {
   color: #b03a2e;
   font-size: 0.9em;
 }
+
+.submitted {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.submitted li {
+  display: flex;
+  align-items: center;
+}
+
+.submitted .state {
+  margin-left: auto;
+  font-size: 0.9em;
+}
+
+.submitted [data-state='pending'] .state {
+  color: #555;
+}

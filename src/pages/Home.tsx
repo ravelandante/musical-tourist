@@ -1,17 +1,15 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { countriesByCode } from '@/data/countries'
 import { isRoundDone } from '@/domain'
-import type { Round } from '@/firebase/model'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useRound } from '@/session/useRound'
-import { formatTime } from './format'
 import { RerollPanel } from './RerollPanel'
+import { RoundStatus } from './RoundStatus'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
 
-/** Rough until the This Round page (roadmap step 11). */
+/** This Round: the current round, your song, and the next spin when it's time. */
 export function Home() {
   const { user, group } = useMember()
   const members = useMembers()
@@ -31,14 +29,28 @@ export function Home() {
       ) : (
         <>
           {round && (
-            <CurrentRound round={round} spinner={name(round.spinnerId)} tz={group.timezone}>
-              {round.spinnerId === user.uid && (
-                <RerollPanel uid={user.uid} round={round} config={group.config} />
-              )}
+            <section aria-labelledby="round-heading">
+              <h2 id="round-heading">
+                Round {round.number}: {countryLabel(round.country)}
+              </h2>
+              <p className="note">
+                Spun by {name(round.spinnerId)}
+                {round.rerolls.length > 0 &&
+                  `, re-rolled from ${round.rerolls.map(countryLabel).join(', ')}`}
+              </p>
+              <RoundStatus
+                round={round}
+                memberIds={group.memberIds}
+                members={members}
+                tz={group.timezone}
+              />
               {group.state.currentRoundId && (
                 <SubmitPanel uid={user.uid} roundId={group.state.currentRoundId} round={round} />
               )}
-            </CurrentRound>
+              {round.spinnerId === user.uid && (
+                <RerollPanel uid={user.uid} round={round} config={group.config} />
+              )}
+            </section>
           )}
           {canMoveOn &&
             (nextSpinner === user.uid ? (
@@ -70,31 +82,4 @@ export function Home() {
 const countryLabel = (code: string) => {
   const country = countriesByCode.get(code)
   return country ? `${country.flag} ${country.name}` : code
-}
-
-function CurrentRound({
-  round,
-  spinner,
-  tz,
-  children,
-}: {
-  round: Round
-  spinner: string
-  tz: string
-  children?: ReactNode
-}) {
-  return (
-    <section aria-labelledby="round-heading">
-      <h2 id="round-heading">
-        Round {round.number}: {countryLabel(round.country)}
-      </h2>
-      <p>
-        Spun by {spinner}. Deadline: <strong>{formatTime(round.deadline.toDate(), tz)}</strong>
-      </p>
-      {round.rerolls.length > 0 && (
-        <p className="note">Re-rolled from {round.rerolls.map(countryLabel).join(', ')}</p>
-      )}
-      {children}
-    </section>
-  )
 }
