@@ -196,3 +196,15 @@ button {
 .card a {
   overflow-wrap: anywhere;
 }
+
+.embed {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+
+.embed iframe {
+  width: 100%;
+  border: 0;
+  border-radius: 0.75rem;
+}

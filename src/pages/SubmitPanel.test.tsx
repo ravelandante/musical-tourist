@@ -96,11 +96,21 @@ describe('SubmitPanel', () => {
   it('shows what was submitted, and whether it was on time', () => {
     mine.current = SUBMISSION
     renderPanel(submitted())
-    expect(screen.getByRole('link', { name: 'Pata Pata' })).toHaveAttribute(
+    expect(screen.getByText('Pata Pata')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open on YouTube ↗' })).toHaveAttribute(
       'href',
       'https://youtu.be/abc',
     )
     expect(screen.getByRole('status')).toHaveTextContent('Submitted on time')
+  })
+
+  it('warns that a short share link will get no player', async () => {
+    renderPanel()
+    const link = screen.getByLabelText('Link')
+    await userEvent.type(link, 'spotify.link/abc')
+    expect(link).toHaveAccessibleDescription(
+      "Short share links can't show a player: paste the full link instead",
+    )
   })
 
   it('shows a late submission as late', () => {

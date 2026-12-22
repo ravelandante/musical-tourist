@@ -1,8 +1,16 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
-import { EMPTY_SONG_FORM, parseSongForm, songToForm, type Song, type SongForm } from '@/domain'
+import {
+  EMPTY_SONG_FORM,
+  isShortLink,
+  parseSongForm,
+  songToForm,
+  type Song,
+  type SongForm,
+} from '@/domain'
 import type { Round, Submission } from '@/firebase/model'
 import { saveSubmission, SubmitError } from '@/firebase/submit'
 import { useMySubmission } from '@/session/useMySubmission'
+import { Embed } from './Embed'
 
 type Errors = Partial<Record<keyof Song, string>>
 
@@ -37,11 +45,9 @@ export function SubmitPanel({
       <section aria-labelledby="my-song-heading">
         <h3 id="my-song-heading">Your song</h3>
         <p>
-          <a href={submission.link} target="_blank" rel="noreferrer">
-            {submission.title}
-          </a>{' '}
-          by {submission.artist}
+          <strong>{submission.title}</strong> by {submission.artist}
         </p>
+        <Embed link={submission.link} label={`${submission.title} by ${submission.artist}`} />
         <p role="status">
           Submitted {status?.late ? <strong>late</strong> : 'on time'}
           {submission.flippedAt && ' · flipped'}
@@ -128,7 +134,11 @@ function SongFormView({
           The deadline has passed: changing the link, title or artist will make it late.
         </p>
       )}
-      {FIELDS.map(({ name, label, hint, multiline }) => {
+      {FIELDS.map(({ name, label, hint: baseHint, multiline }) => {
+        const hint =
+          name === 'link' && isShortLink(form.link)
+            ? "Short share links can't show a player: paste the full link instead"
+            : baseHint
         const error = errors[name]
         const fieldId = `${id}-${name}`
         const describedBy = [hint && `${fieldId}-hint`, error && `${fieldId}-error`]

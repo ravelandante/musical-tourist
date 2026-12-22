@@ -105,7 +105,10 @@ describe('RevealPanel', () => {
     const alice = screen.getByRole('article', { name: "Alice's card" })
     expect(within(alice).queryByRole('button')).not.toBeInTheDocument()
     expect(alice).toHaveTextContent('Pata Pata by Miriam Makeba (1967)')
-    expect(within(alice).getByRole('link')).toHaveAttribute('href', 'https://youtu.be/abc')
+    expect(within(alice).getByRole('link', { name: 'Open on YouTube ↗' })).toHaveAttribute(
+      'href',
+      'https://youtu.be/abc',
+    )
     expect(alice).toHaveTextContent('Sung in Xhosa')
     expect(alice).toHaveTextContent('mbaqanga · jazz')
     expect(alice).toHaveTextContent('Found via: A record shop')
