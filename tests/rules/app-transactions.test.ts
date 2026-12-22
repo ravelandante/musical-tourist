@@ -1,10 +1,11 @@
-// Runs the app's own spin(), reroll(), saveSubmission() and flipCard() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), flipCard() and saveRatings() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
 import { flipCard } from '@/firebase/flip'
+import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
 import { spin } from '@/firebase/spin'
 import { saveSubmission } from '@/firebase/submit'
@@ -196,5 +197,59 @@ describe("the app's flipCard()", () => {
 
   it('refuses a round that is no longer current', async () => {
     await expect(flipCard('0', 'bob')).rejects.toThrow('This round has closed')
+  })
+})
+
+describe("the app's saveRatings()", () => {
+  const song = {
+    link: 'https://youtu.be/abc',
+    title: 'Pata Pata',
+    artist: 'Miriam Makeba',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+  const stars = { vibe: 4, discovery: 5, place: 3, replay: 2 }
+  const round = async () => (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
+
+  beforeEach(async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    await saveSubmission('alice', '1', song)
+    current.db = dbAs(env, 'bob')
+    await saveSubmission('bob', '1', song)
+    await flipCard('1', 'alice')
+    await flipCard('1', 'bob')
+  })
+
+  it('passes the rules, and the second rater reveals', async () => {
+    current.db = dbAs(env, 'alice')
+    await saveRatings('1', 'alice', { bob: stars })
+    expect(await round()).toMatchObject({ ratedBy: { alice: true }, ratingsRevealed: false })
+
+    current.db = dbAs(env, 'bob')
+    await saveRatings('1', 'bob', { alice: stars })
+    expect(await round()).toMatchObject({
+      ratedBy: { alice: true, bob: true },
+      ratingsRevealed: true,
+    })
+    const alices = (await getDoc(doc(current.db, `groups/${G}/rounds/1/ratings/alice`))).data()
+    expect(alices?.scores).toEqual({ bob: stars })
+  })
+
+  it('lets a rating be edited', async () => {
+    current.db = dbAs(env, 'alice')
+    await saveRatings('1', 'alice', { bob: stars })
+    await saveRatings('1', 'alice', { bob: { ...stars, vibe: 1 } })
+    const mine = (await getDoc(doc(current.db, `groups/${G}/rounds/1/ratings/alice`))).data()
+    expect(mine?.scores.bob.vibe).toBe(1)
+  })
+
+  it('refuses incomplete scores before writing', async () => {
+    current.db = dbAs(env, 'alice')
+    await expect(saveRatings('1', 'alice', { bob: { vibe: 4 } })).rejects.toThrow(
+      'Give every song a score',
+    )
   })
 })

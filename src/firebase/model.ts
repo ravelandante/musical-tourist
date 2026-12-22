@@ -1,5 +1,5 @@
 import { collection, doc, type Timestamp } from 'firebase/firestore'
-import type { GroupConfig, MemberSeason, Song } from '@/domain'
+import type { GroupConfig, MemberSeason, Rating, Song } from '@/domain'
 import { db, groupId } from './index'
 
 /** `groups/{groupId}`, as far as the app uses it so far. */
@@ -63,7 +63,7 @@ export interface Submission extends Song {
   flippedAt?: Timestamp
 }
 
-export type { MemberSeason }
+export type { MemberSeason, Rating }
 
 export const groupRef = () => doc(db, 'groups', groupId)
 export const membersRef = () => collection(db, 'groups', groupId, 'members')
@@ -74,3 +74,7 @@ export const memberSeasonRef = (season: number, uid: string) =>
   doc(db, 'groups', groupId, 'seasons', String(season), 'memberSeason', uid)
 export const submissionRef = (roundId: string, uid: string) =>
   doc(db, 'groups', groupId, 'rounds', roundId, 'submissions', uid)
+export const ratingRef = (roundId: string, uid: string) =>
+  doc(db, 'groups', groupId, 'rounds', roundId, 'ratings', uid)
+export const ratingsRef = (roundId: string) =>
+  collection(db, 'groups', groupId, 'rounds', roundId, 'ratings')
