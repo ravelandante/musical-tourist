@@ -6,6 +6,7 @@ import { Join } from '@/pages/Join'
 import { NotMember } from '@/pages/NotMember'
 import { Profile } from '@/pages/Profile'
 import { SignIn } from '@/pages/SignIn'
+import { Stats } from '@/pages/Stats'
 import { MemberContext } from '@/session/MemberContext'
 import { useSession } from '@/session/useSession'
 
@@ -48,6 +49,7 @@ function Gate() {
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/archive" element={<Archive />} />
+                <Route path="/stats" element={<Stats />} />
                 <Route
                   path="/map"
                   element={

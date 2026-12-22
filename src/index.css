@@ -704,3 +704,39 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.stats-bars {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.stats-bars li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr minmax(3.5rem, auto);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.stats-bars progress {
+  width: 100%;
+}
+
+.stats-tags {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.stats-table {
+  overflow-x: auto;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
