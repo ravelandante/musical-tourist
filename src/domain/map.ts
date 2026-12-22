@@ -1,0 +1,67 @@
+import { songScore, type Rating } from './rating'
+
+/** What the map needs from a round. */
+export interface MapRound {
+  country: string
+  submissionStatus: Record<string, unknown>
+}
+
+/** One place on the map, summed over every round it was played in. */
+export interface CountryScore {
+  /** Average of its songs' scores. Null while none of them has been rated (or can be seen). */
+  score: number | null
+  songs: number
+  /** Round ids, in the order given. */
+  rounds: string[]
+}
+
+/**
+ * Each played place's score. A round with no songs doesn't count: the place stays unvisited.
+ * `ratingsByRound` holds the ratings that can be seen; a round missing from it counts as unrated.
+ */
+export function countryScores(
+  rounds: [string, MapRound][],
+  ratingsByRound: ReadonlyMap<string, Rating[]>,
+): Map<string, CountryScore> {
+  const songScores = new Map<string, number[]>()
+  const result = new Map<string, CountryScore>()
+
+  for (const [id, round] of rounds) {
+    const owners = Object.keys(round.submissionStatus)
+    if (owners.length === 0) continue
+
+    const entry = result.get(round.country) ?? { score: null, songs: 0, rounds: [] }
+    entry.songs += owners.length
+    entry.rounds.push(id)
+    result.set(round.country, entry)
+
+    const ratings = ratingsByRound.get(id) ?? []
+    const scores = songScores.get(round.country) ?? []
+    for (const owner of owners) {
+      const s = songScore(ratings, owner)
+      if (s !== null) scores.push(s)
+    }
+    songScores.set(round.country, scores)
+  }
+
+  for (const [code, entry] of result) {
+    const scores = songScores.get(code)!
+    if (scores.length > 0) entry.score = scores.reduce((a, b) => a + b, 0) / scores.length
+  }
+  return result
+}
+
+/** Colour steps on the map's rating scale. */
+export const SCORE_STEPS = 5
+
+/** Which step (1 to 5) of the map's colour scale a 1–5 score falls in, in equal bands. */
+export function scoreStep(score: number): number {
+  const band = (5 - 1) / SCORE_STEPS
+  return Math.min(SCORE_STEPS, Math.max(1, Math.floor((score - 1) / band) + 1))
+}
+
+/** The score range a step covers, for the legend. */
+export function stepRange(step: number): [number, number] {
+  const band = (5 - 1) / SCORE_STEPS
+  return [1 + (step - 1) * band, 1 + step * band]
+}
