@@ -1,6 +1,14 @@
 import { runTransaction, serverTimestamp } from 'firebase/firestore'
 import { countries } from '@/data/countries'
-import { canReroll, drawPool, pickCountry, type MemberSeason, type RerollCheck } from '@/domain'
+import {
+  canReroll,
+  drawPool,
+  pickCountry,
+  wheelSlices,
+  type MemberSeason,
+  type RerollCheck,
+  type WheelSlice,
+} from '@/domain'
 import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, memberSeasonRef, roundRef, type Group, type Round } from './model'
@@ -31,7 +39,7 @@ export class RerollError extends Error {
  * season, and puts it back into everyone else's pool. One transaction; the rules check the three
  * writes against each other.
  */
-export function reroll(uid: string): Promise<{ country: string }> {
+export function reroll(uid: string): Promise<{ country: string; slices: WheelSlice[] }> {
   return runTransaction(db, async (tx) => {
     const group = (await tx.get(groupRef())).data() as Group
     const roundId = group.state.currentRoundId
@@ -64,6 +72,6 @@ export function reroll(uid: string): Promise<{ country: string }> {
     tx.set(seasonRef, { rerollsUsed: (memberSeason?.rerollsUsed ?? 0) + 1, rejected })
     tx.update(groupRef(), { 'state.playedThisCycle': [...played, country] })
     logActivity(tx, roundId, uid, 'reroll', { from: old, to: country })
-    return { country }
+    return { country, slices: wheelSlices(countries, played, rejected) }
   })
 }

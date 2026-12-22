@@ -61,6 +61,9 @@ describe("the app's spin()", () => {
     const second = await spin('bob', sundayAfter)
     expect(second.roundId).toBe('2')
     expect(second.country).not.toBe(first.country)
+    // The wheel it drew from: round 1's country is off it, and the result is a live slice.
+    expect(second.slices.map((sl) => sl.code)).not.toContain(first.country)
+    expect(second.slices.find((sl) => sl.code === second.country)?.greyed).toBe(false)
 
     const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
     expect(group?.state).toEqual({
@@ -84,8 +87,12 @@ describe("the app's reroll()", () => {
     current.db = dbAs(env, 'alice')
     const { country: first } = await spin('alice', deadlineOptions(new Date(), tz).default)
     const { country: second } = await reroll('alice')
-    const { country: third } = await reroll('alice')
+    const { country: third, slices } = await reroll('alice')
     expect(new Set([first, second, third]).size).toBe(3)
+    // Both re-rolled countries are greyed on the wheel; the new one is live.
+    const greyed = slices.filter((sl) => sl.greyed).map((sl) => sl.code)
+    expect(greyed.sort()).toEqual([first, second].sort())
+    expect(slices.find((sl) => sl.code === third)?.greyed).toBe(false)
 
     const round = (await getDoc(doc(current.db, `groups/${G}/rounds/1`))).data()
     expect(round?.country).toBe(third)

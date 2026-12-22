@@ -7,7 +7,9 @@ import {
   pickCountry,
   seasonOf,
   spinLock,
+  wheelSlices,
   type MemberSeason,
+  type WheelSlice,
 } from '@/domain'
 import { logActivity } from './activity'
 import { db } from './index'
@@ -35,6 +37,8 @@ export class SpinError extends Error {
 export interface SpinResult {
   roundId: string
   country: string
+  /** The wheel the country was drawn from, for the animation to land on. */
+  slices: WheelSlice[]
 }
 
 /**
@@ -84,6 +88,6 @@ export function spin(uid: string, deadline: Date): Promise<SpinResult> {
       },
     })
     logActivity(tx, roundId, uid, 'spin', { country })
-    return { roundId, country }
+    return { roundId, country, slices: wheelSlices(countries, state.playedThisCycle, rejected) }
   })
 }
