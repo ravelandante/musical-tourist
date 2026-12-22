@@ -21,7 +21,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.ts', 'vite.config.ts'],
+    files: ['scripts/**/*.ts', 'tests/**/*.ts', 'vite.config.ts', 'vitest.rules.config.ts'],
     languageOptions: { globals: globals.node },
   },
   prettier,

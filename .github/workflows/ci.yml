@@ -30,6 +30,14 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+
+      # Security-rules tests run against the Firestore emulator, which needs Java.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install -g firebase-tools
+      - run: npm run test:rules
       - run: npm run build
 
       - name: Deploy to live
