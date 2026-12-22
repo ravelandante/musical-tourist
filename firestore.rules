@@ -484,6 +484,35 @@ service cloud.firestore {
       return get(roundPath(g, r)).data.ratingsRevealed || !isCurrentRound(g, r);
     }
 
+    // --- Activity log ----------------------------------------------------------------------
+    // One entry per action, written in the action's own transaction. The rules check each
+    // entry's shape, not that it pairs with a real action: members trust each other's log.
+    // Payloads never carry a song or a score, since everyone can read the log.
+
+    function validPayload(type, p) {
+      return p is map && (
+        (type == 'spin' && p.keys().hasOnly(['country']) && p.keys().hasAll(['country'])
+          && p.country in allCountries())
+        || (type == 'reroll' && p.keys().hasOnly(['from', 'to']) && p.keys().hasAll(['from', 'to'])
+          && p.from in allCountries() && p.to in allCountries())
+        || (type == 'submit' && p.keys().hasOnly(['late']) && p.keys().hasAll(['late'])
+          && p.late is bool)
+        || (type == 'flip' && p.keys().hasOnly(['ownerId']) && p.keys().hasAll(['ownerId'])
+          && p.ownerId is string)
+        || ((type == 'late-edit' || type == 'rate') && p.keys().size() == 0)
+      );
+    }
+
+    function validActivity(g, r) {
+      let entry = request.resource.data;
+      return entry.keys().hasOnly(['type', 'actorId', 'at', 'payload'])
+        && entry.keys().hasAll(['type', 'actorId', 'at', 'payload'])
+        && entry.actorId == request.auth.uid
+        && entry.at == request.time
+        && validPayload(entry.type, entry.payload)
+        && existsAfter(roundPath(g, r));
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
@@ -508,6 +537,12 @@ service cloud.firestore {
           allow create: if isMember(g) && validRating(g, r, uid, configCategories(g));
           allow update: if isMember(g)
             && validRating(g, r, uid, resource.data.categoriesSnapshot);
+        }
+
+        match /activity/{entryId} {
+          // Append-only: no updates or deletes.
+          allow read: if isMember(g);
+          allow create: if isMember(g) && validActivity(g, r);
         }
       }
 
