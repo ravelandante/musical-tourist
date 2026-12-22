@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countryScores, scoreStep, stepRange, SCORE_STEPS, type MapRound } from './map'
+import { countryScores, roundsIn, scoreStep, stepRange, SCORE_STEPS, type MapRound } from './map'
 import type { Rating } from './rating'
 
 const round = (country: string, ...owners: string[]): MapRound => ({
@@ -86,5 +86,32 @@ describe('scoreStep', () => {
     }
     expect(stepRange(1)[0]).toBe(1)
     expect(stepRange(SCORE_STEPS)[1]).toBe(5)
+  })
+})
+
+describe('roundsIn', () => {
+  const rounds: [string, MapRound][] = [
+    ['1', round('ZA', 'alice')],
+    ['2', round('FR', 'alice')],
+    ['40', round('ZA')],
+    ['41', round('ZA', 'bob')],
+  ]
+
+  it("lists a place's finished rounds newest first, keeping the current one apart", () => {
+    const { past, current } = roundsIn(rounds, 'ZA', '41')
+    expect(past.map(([id]) => id)).toEqual(['40', '1'])
+    expect(current).toBe(true)
+  })
+
+  it('keeps rounds with no songs', () => {
+    expect(roundsIn(rounds, 'ZA', '2').past.map(([id]) => id)).toEqual(['41', '40', '1'])
+  })
+
+  it('finds nothing for an unvisited place', () => {
+    expect(roundsIn(rounds, 'JP', '41')).toEqual({ past: [], current: false })
+  })
+
+  it('handles no current round', () => {
+    expect(roundsIn(rounds, 'FR', null)).toEqual({ past: [rounds[1]], current: false })
   })
 })

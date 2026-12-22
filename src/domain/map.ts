@@ -65,3 +65,27 @@ export function stepRange(step: number): [number, number] {
   const band = (5 - 1) / SCORE_STEPS
   return [1 + (step - 1) * band, 1 + step * band]
 }
+
+/** What a place's panel on the map shows. */
+export interface CountryRounds<R> {
+  /** Finished rounds played there, newest first. */
+  past: [string, R][]
+  /** Whether it is the current round's country. */
+  current: boolean
+}
+
+/**
+ * The rounds played in one place, from rounds given oldest first. The current round is kept
+ * apart: its songs and ratings can't all be seen yet.
+ */
+export function roundsIn<R extends { country: string }>(
+  rounds: [string, R][],
+  code: string,
+  currentRoundId: string | null,
+): CountryRounds<R> {
+  const here = rounds.filter(([, round]) => round.country === code)
+  return {
+    past: here.filter(([id]) => id !== currentRoundId).reverse(),
+    current: here.some(([id]) => id === currentRoundId),
+  }
+}
