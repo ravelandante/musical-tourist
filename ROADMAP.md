@@ -110,7 +110,7 @@ Principles:
 
 ## M3: The map (~end of Jan)
 
-19. **The base map:**
+19. ✅ **The base map:**
     - `react-simple-maps` with the 1:50m TopoJSON.
     - Pan and zoom that work on mobile.
     - Dot markers for tiny places.
