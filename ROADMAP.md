@@ -123,7 +123,7 @@ Principles:
 
 ## M4: Stats & polish (~Feb)
 
-23. **Stats page:** coverage, the head-to-head leaderboard, reliability, discovery and top 5, with a season filter.
+23. ✅ **Stats page:** coverage, the head-to-head leaderboard, reliability, discovery and top 5, with a season filter.
 24. **Passport look:**
     - The full theme: paper textures, serif headings, and stamps for completed countries.
     - Dark mode.
