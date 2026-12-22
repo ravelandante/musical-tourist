@@ -26,7 +26,7 @@ Principles:
 1. ✅ **Scaffold:**
    - Vite + React + TS, ESLint + Prettier, Vitest, path aliases.
    - `npm run dev`, `test` and `build` scripts.
-2. **Firebase project:**
+2. ✅ **Firebase project:** (ID `musical-tourist`, Firestore in `africa-south1`)
    - Create `musical-tourist` (note the actual ID if it gets a suffix).
    - Enable Google sign-in, Firestore and Hosting.
    - Add `firebase.json`, `.firebaserc`, and a skeleton `firestore.rules`.
