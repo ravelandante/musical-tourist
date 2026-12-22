@@ -86,7 +86,7 @@ Principles:
     - Face-down postcard cards that any member can flip.
     - The flip shows the embed and notes.
     - *Rules + tests* for the flip.
-13. **Embeds:**
+13. ✅ **Embeds:**
     - Spotify, YouTube, Bandcamp, Apple Music and SoundCloud players from the link.
     - Fallback to a plain link.
 14. **Ratings:**
