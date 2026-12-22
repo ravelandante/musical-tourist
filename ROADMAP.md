@@ -23,7 +23,7 @@ Principles:
 
 ## M0: Foundations (≈1–2 sessions)
 
-1. **Scaffold:**
+1. ✅ **Scaffold:**
    - Vite + React + TS, ESLint + Prettier, Vitest, path aliases.
    - `npm run dev`, `test` and `build` scripts.
 2. **Firebase project:**
