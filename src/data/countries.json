@@ -1,0 +1,3484 @@
+[
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "flag": "🇦🇩",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      1.54,
+      42.55
+    ],
+    "tiny": true,
+    "shapes": [
+      "AND"
+    ]
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "flag": "🇦🇪",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      54.55,
+      23.47
+    ],
+    "tiny": false,
+    "shapes": [
+      "ARE"
+    ]
+  },
+  {
+    "code": "AF",
+    "name": "Afghanistan",
+    "flag": "🇦🇫",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      66.5,
+      34.16
+    ],
+    "tiny": false,
+    "shapes": [
+      "AFG"
+    ]
+  },
+  {
+    "code": "AG",
+    "name": "Antigua and Barbuda",
+    "flag": "🇦🇬",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -61.79,
+      17.35
+    ],
+    "tiny": true,
+    "shapes": [
+      "ATG"
+    ]
+  },
+  {
+    "code": "AI",
+    "name": "Anguilla",
+    "flag": "🇦🇮",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -63.03,
+      18.24
+    ],
+    "tiny": true,
+    "shapes": [
+      "AIA"
+    ]
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "flag": "🇦🇱",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      20.11,
+      40.65
+    ],
+    "tiny": false,
+    "shapes": [
+      "ALB"
+    ]
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "flag": "🇦🇲",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      44.8,
+      40.46
+    ],
+    "tiny": false,
+    "shapes": [
+      "ARM"
+    ]
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "flag": "🇦🇴",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      17.98,
+      -12.18
+    ],
+    "tiny": false,
+    "shapes": [
+      "AGO"
+    ]
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "flag": "🇦🇷",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -64.17,
+      -33.5
+    ],
+    "tiny": false,
+    "shapes": [
+      "ARG"
+    ]
+  },
+  {
+    "code": "AS",
+    "name": "American Samoa",
+    "flag": "🇦🇸",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -170.75,
+      -14.33
+    ],
+    "tiny": true,
+    "shapes": [
+      "ASM"
+    ]
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "flag": "🇦🇹",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      14.13,
+      47.52
+    ],
+    "tiny": false,
+    "shapes": [
+      "AUT"
+    ]
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "flag": "🇦🇺",
+    "continent": "Oceania",
+    "subregion": "Australia and New Zealand",
+    "label": [
+      134.05,
+      -24.13
+    ],
+    "tiny": false,
+    "shapes": [
+      "AUS"
+    ]
+  },
+  {
+    "code": "AW",
+    "name": "Aruba",
+    "flag": "🇦🇼",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -69.97,
+      12.52
+    ],
+    "tiny": true,
+    "shapes": [
+      "ABW"
+    ]
+  },
+  {
+    "code": "AX",
+    "name": "Åland",
+    "flag": "🇦🇽",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      19.87,
+      60.16
+    ],
+    "tiny": true,
+    "shapes": [
+      "ALD"
+    ]
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijan",
+    "flag": "🇦🇿",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      47.21,
+      40.4
+    ],
+    "tiny": false,
+    "shapes": [
+      "AZE"
+    ]
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia and Herzegovina",
+    "flag": "🇧🇦",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      18.07,
+      44.09
+    ],
+    "tiny": false,
+    "shapes": [
+      "BIH"
+    ]
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "flag": "🇧🇧",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -59.57,
+      13.16
+    ],
+    "tiny": true,
+    "shapes": [
+      "BRB"
+    ]
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "flag": "🇧🇩",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      89.68,
+      24.21
+    ],
+    "tiny": false,
+    "shapes": [
+      "BGD"
+    ]
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "flag": "🇧🇪",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      4.8,
+      50.79
+    ],
+    "tiny": false,
+    "shapes": [
+      "BEL"
+    ]
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "flag": "🇧🇫",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -1.36,
+      12.67
+    ],
+    "tiny": false,
+    "shapes": [
+      "BFA"
+    ]
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "flag": "🇧🇬",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      25.16,
+      42.51
+    ],
+    "tiny": false,
+    "shapes": [
+      "BGR"
+    ]
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "flag": "🇧🇭",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      50.55,
+      26.06
+    ],
+    "tiny": true,
+    "shapes": [
+      "BHR"
+    ]
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "flag": "🇧🇮",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      29.92,
+      -3.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "BDI"
+    ]
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "flag": "🇧🇯",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      2.35,
+      10.32
+    ],
+    "tiny": false,
+    "shapes": [
+      "BEN"
+    ]
+  },
+  {
+    "code": "BL",
+    "name": "Saint Barthélemy",
+    "flag": "🇧🇱",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -62.83,
+      17.9
+    ],
+    "tiny": true,
+    "shapes": [
+      "BLM"
+    ]
+  },
+  {
+    "code": "BM",
+    "name": "Bermuda",
+    "flag": "🇧🇲",
+    "continent": "North America",
+    "subregion": "Northern America",
+    "label": [
+      -64.76,
+      32.3
+    ],
+    "tiny": true,
+    "shapes": [
+      "BMU"
+    ]
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "flag": "🇧🇳",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      114.55,
+      4.45
+    ],
+    "tiny": false,
+    "shapes": [
+      "BRN"
+    ]
+  },
+  {
+    "code": "BO",
+    "name": "Bolivia",
+    "flag": "🇧🇴",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -64.59,
+      -16.67
+    ],
+    "tiny": false,
+    "shapes": [
+      "BOL"
+    ]
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "flag": "🇧🇷",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -49.56,
+      -12.1
+    ],
+    "tiny": false,
+    "shapes": [
+      "BRA"
+    ]
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "flag": "🇧🇸",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -77.15,
+      26.4
+    ],
+    "tiny": false,
+    "shapes": [
+      "BHS"
+    ]
+  },
+  {
+    "code": "BT",
+    "name": "Bhutan",
+    "flag": "🇧🇹",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      90.04,
+      27.54
+    ],
+    "tiny": false,
+    "shapes": [
+      "BTN"
+    ]
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "flag": "🇧🇼",
+    "continent": "Africa",
+    "subregion": "Southern Africa",
+    "label": [
+      24.18,
+      -22.1
+    ],
+    "tiny": false,
+    "shapes": [
+      "BWA"
+    ]
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "flag": "🇧🇾",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      28.42,
+      53.82
+    ],
+    "tiny": false,
+    "shapes": [
+      "BLR"
+    ]
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "flag": "🇧🇿",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -88.71,
+      17.2
+    ],
+    "tiny": false,
+    "shapes": [
+      "BLZ"
+    ]
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "flag": "🇨🇦",
+    "continent": "North America",
+    "subregion": "Northern America",
+    "label": [
+      -101.91,
+      60.32
+    ],
+    "tiny": false,
+    "shapes": [
+      "CAN"
+    ]
+  },
+  {
+    "code": "CD",
+    "name": "DR Congo",
+    "flag": "🇨🇩",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      23.46,
+      -1.86
+    ],
+    "tiny": false,
+    "shapes": [
+      "COD"
+    ]
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "flag": "🇨🇫",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      20.91,
+      6.99
+    ],
+    "tiny": false,
+    "shapes": [
+      "CAF"
+    ]
+  },
+  {
+    "code": "CG",
+    "name": "Republic of the Congo",
+    "flag": "🇨🇬",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      15.9,
+      0.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "COG"
+    ]
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "flag": "🇨🇭",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      7.46,
+      46.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "CHE"
+    ]
+  },
+  {
+    "code": "CI",
+    "name": "Côte d'Ivoire",
+    "flag": "🇨🇮",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -5.57,
+      7.49
+    ],
+    "tiny": false,
+    "shapes": [
+      "CIV"
+    ]
+  },
+  {
+    "code": "CK",
+    "name": "Cook Islands",
+    "flag": "🇨🇰",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -159.79,
+      -21.22
+    ],
+    "tiny": true,
+    "shapes": [
+      "COK"
+    ]
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "flag": "🇨🇱",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -72.32,
+      -38.15
+    ],
+    "tiny": false,
+    "shapes": [
+      "CHL"
+    ]
+  },
+  {
+    "code": "CM",
+    "name": "Cameroon",
+    "flag": "🇨🇲",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      12.47,
+      4.59
+    ],
+    "tiny": false,
+    "shapes": [
+      "CMR"
+    ]
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "flag": "🇨🇳",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      106.34,
+      32.5
+    ],
+    "tiny": false,
+    "shapes": [
+      "CHN"
+    ]
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "flag": "🇨🇴",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -73.17,
+      3.37
+    ],
+    "tiny": false,
+    "shapes": [
+      "COL"
+    ]
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "flag": "🇨🇷",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -84.08,
+      10.07
+    ],
+    "tiny": false,
+    "shapes": [
+      "CRI"
+    ]
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "flag": "🇨🇺",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -77.98,
+      21.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "CUB"
+    ]
+  },
+  {
+    "code": "CV",
+    "name": "Cabo Verde",
+    "flag": "🇨🇻",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -23.64,
+      15.07
+    ],
+    "tiny": true,
+    "shapes": [
+      "CPV"
+    ]
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "flag": "🇨🇼",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -68.92,
+      12.15
+    ],
+    "tiny": true,
+    "shapes": [
+      "CUW"
+    ]
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "flag": "🇨🇾",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      33.08,
+      34.91
+    ],
+    "tiny": false,
+    "shapes": [
+      "CYP",
+      "CYN"
+    ]
+  },
+  {
+    "code": "CZ",
+    "name": "Czechia",
+    "flag": "🇨🇿",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      15.38,
+      49.88
+    ],
+    "tiny": false,
+    "shapes": [
+      "CZE"
+    ]
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "flag": "🇩🇪",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      9.68,
+      50.96
+    ],
+    "tiny": false,
+    "shapes": [
+      "DEU"
+    ]
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "flag": "🇩🇯",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      42.5,
+      11.98
+    ],
+    "tiny": false,
+    "shapes": [
+      "DJI"
+    ]
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "flag": "🇩🇰",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      9.02,
+      55.97
+    ],
+    "tiny": false,
+    "shapes": [
+      "DNK"
+    ]
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "flag": "🇩🇲",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -61.34,
+      15.46
+    ],
+    "tiny": true,
+    "shapes": [
+      "DMA"
+    ]
+  },
+  {
+    "code": "DO",
+    "name": "Dominican Republic",
+    "flag": "🇩🇴",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -70.65,
+      19.1
+    ],
+    "tiny": false,
+    "shapes": [
+      "DOM"
+    ]
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "flag": "🇩🇿",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      2.81,
+      27.4
+    ],
+    "tiny": false,
+    "shapes": [
+      "DZA"
+    ]
+  },
+  {
+    "code": "EC",
+    "name": "Ecuador",
+    "flag": "🇪🇨",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -78.19,
+      -1.26
+    ],
+    "tiny": false,
+    "shapes": [
+      "ECU"
+    ]
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "flag": "🇪🇪",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      25.87,
+      58.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "EST"
+    ]
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "flag": "🇪🇬",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      29.45,
+      26.19
+    ],
+    "tiny": false,
+    "shapes": [
+      "EGY"
+    ]
+  },
+  {
+    "code": "EH",
+    "name": "Western Sahara",
+    "flag": "🇪🇭",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      -12.63,
+      23.97
+    ],
+    "tiny": false,
+    "shapes": [
+      "SAH"
+    ]
+  },
+  {
+    "code": "ER",
+    "name": "Eritrea",
+    "flag": "🇪🇷",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      38.29,
+      15.79
+    ],
+    "tiny": false,
+    "shapes": [
+      "ERI"
+    ]
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "flag": "🇪🇸",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      -3.46,
+      40.09
+    ],
+    "tiny": false,
+    "shapes": [
+      "ESP"
+    ]
+  },
+  {
+    "code": "ET",
+    "name": "Ethiopia",
+    "flag": "🇪🇹",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      39.09,
+      8.03
+    ],
+    "tiny": false,
+    "shapes": [
+      "ETH"
+    ]
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "flag": "🇫🇮",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      27.28,
+      63.25
+    ],
+    "tiny": false,
+    "shapes": [
+      "FIN"
+    ]
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "flag": "🇫🇯",
+    "continent": "Oceania",
+    "subregion": "Melanesia",
+    "label": [
+      177.98,
+      -17.83
+    ],
+    "tiny": false,
+    "shapes": [
+      "FJI"
+    ]
+  },
+  {
+    "code": "FK",
+    "name": "Falkland Islands",
+    "flag": "🇫🇰",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -58.74,
+      -51.61
+    ],
+    "tiny": false,
+    "shapes": [
+      "FLK"
+    ]
+  },
+  {
+    "code": "FM",
+    "name": "Micronesia",
+    "flag": "🇫🇲",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      158.23,
+      6.89
+    ],
+    "tiny": true,
+    "shapes": [
+      "FSM"
+    ]
+  },
+  {
+    "code": "FO",
+    "name": "Faroe Islands",
+    "flag": "🇫🇴",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -7.06,
+      62.19
+    ],
+    "tiny": true,
+    "shapes": [
+      "FRO"
+    ]
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "flag": "🇫🇷",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      2.55,
+      46.7
+    ],
+    "tiny": false,
+    "shapes": [
+      "FRA"
+    ]
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "flag": "🇬🇦",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      11.84,
+      -0.44
+    ],
+    "tiny": false,
+    "shapes": [
+      "GAB"
+    ]
+  },
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "flag": "🇬🇧",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -2.12,
+      54.4
+    ],
+    "tiny": false,
+    "shapes": [
+      "GBR"
+    ]
+  },
+  {
+    "code": "GD",
+    "name": "Grenada",
+    "flag": "🇬🇩",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -61.68,
+      12.11
+    ],
+    "tiny": true,
+    "shapes": [
+      "GRD"
+    ]
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "flag": "🇬🇪",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      43.74,
+      41.87
+    ],
+    "tiny": false,
+    "shapes": [
+      "GEO"
+    ]
+  },
+  {
+    "code": "GG",
+    "name": "Guernsey",
+    "flag": "🇬🇬",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -2.56,
+      49.46
+    ],
+    "tiny": true,
+    "shapes": [
+      "GGY"
+    ]
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "flag": "🇬🇭",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -1.04,
+      7.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "GHA"
+    ]
+  },
+  {
+    "code": "GL",
+    "name": "Greenland",
+    "flag": "🇬🇱",
+    "continent": "North America",
+    "subregion": "Northern America",
+    "label": [
+      -39.34,
+      74.32
+    ],
+    "tiny": false,
+    "shapes": [
+      "GRL"
+    ]
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "flag": "🇬🇲",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -15,
+      13.64
+    ],
+    "tiny": false,
+    "shapes": [
+      "GMB"
+    ]
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "flag": "🇬🇳",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -10.02,
+      10.62
+    ],
+    "tiny": false,
+    "shapes": [
+      "GIN"
+    ]
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "flag": "🇬🇶",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      8.99,
+      2.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "GNQ"
+    ]
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "flag": "🇬🇷",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      21.73,
+      39.49
+    ],
+    "tiny": false,
+    "shapes": [
+      "GRC"
+    ]
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "flag": "🇬🇹",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -90.5,
+      14.98
+    ],
+    "tiny": false,
+    "shapes": [
+      "GTM"
+    ]
+  },
+  {
+    "code": "GU",
+    "name": "Guam",
+    "flag": "🇬🇺",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      144.7,
+      13.35
+    ],
+    "tiny": true,
+    "shapes": [
+      "GUM"
+    ]
+  },
+  {
+    "code": "GW",
+    "name": "Guinea-Bissau",
+    "flag": "🇬🇼",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -14.52,
+      12.16
+    ],
+    "tiny": false,
+    "shapes": [
+      "GNB"
+    ]
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "flag": "🇬🇾",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -58.94,
+      5.12
+    ],
+    "tiny": false,
+    "shapes": [
+      "GUY"
+    ]
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "flag": "🇭🇰",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      114.1,
+      22.45
+    ],
+    "tiny": true,
+    "shapes": [
+      "HKG"
+    ]
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "flag": "🇭🇳",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -86.89,
+      14.79
+    ],
+    "tiny": false,
+    "shapes": [
+      "HND"
+    ]
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "flag": "🇭🇷",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      16.37,
+      45.81
+    ],
+    "tiny": false,
+    "shapes": [
+      "HRV"
+    ]
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "flag": "🇭🇹",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -72.22,
+      19.26
+    ],
+    "tiny": false,
+    "shapes": [
+      "HTI"
+    ]
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "flag": "🇭🇺",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      19.45,
+      47.09
+    ],
+    "tiny": false,
+    "shapes": [
+      "HUN"
+    ]
+  },
+  {
+    "code": "ID",
+    "name": "Indonesia",
+    "flag": "🇮🇩",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      101.89,
+      -0.95
+    ],
+    "tiny": false,
+    "shapes": [
+      "IDN"
+    ]
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "flag": "🇮🇪",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -7.8,
+      53.08
+    ],
+    "tiny": false,
+    "shapes": [
+      "IRL"
+    ]
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "flag": "🇮🇱",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      34.85,
+      30.91
+    ],
+    "tiny": false,
+    "shapes": [
+      "ISR"
+    ]
+  },
+  {
+    "code": "IM",
+    "name": "Isle of Man",
+    "flag": "🇮🇲",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -4.53,
+      54.22
+    ],
+    "tiny": true,
+    "shapes": [
+      "IMN"
+    ]
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "flag": "🇮🇳",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      79.36,
+      22.69
+    ],
+    "tiny": false,
+    "shapes": [
+      "IND"
+    ]
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "flag": "🇮🇶",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      43.26,
+      33.09
+    ],
+    "tiny": false,
+    "shapes": [
+      "IRQ"
+    ]
+  },
+  {
+    "code": "IR",
+    "name": "Iran",
+    "flag": "🇮🇷",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      54.93,
+      32.17
+    ],
+    "tiny": false,
+    "shapes": [
+      "IRN"
+    ]
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "flag": "🇮🇸",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -18.67,
+      64.78
+    ],
+    "tiny": false,
+    "shapes": [
+      "ISL"
+    ]
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "flag": "🇮🇹",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      11.08,
+      44.73
+    ],
+    "tiny": false,
+    "shapes": [
+      "ITA"
+    ]
+  },
+  {
+    "code": "JE",
+    "name": "Jersey",
+    "flag": "🇯🇪",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      -2.09,
+      49.22
+    ],
+    "tiny": true,
+    "shapes": [
+      "JEY"
+    ]
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "flag": "🇯🇲",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -77.32,
+      18.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "JAM"
+    ]
+  },
+  {
+    "code": "JO",
+    "name": "Jordan",
+    "flag": "🇯🇴",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      36.38,
+      30.81
+    ],
+    "tiny": false,
+    "shapes": [
+      "JOR"
+    ]
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "flag": "🇯🇵",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      138.44,
+      36.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "JPN"
+    ]
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "flag": "🇰🇪",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      37.91,
+      0.55
+    ],
+    "tiny": false,
+    "shapes": [
+      "KEN"
+    ]
+  },
+  {
+    "code": "KG",
+    "name": "Kyrgyzstan",
+    "flag": "🇰🇬",
+    "continent": "Asia",
+    "subregion": "Central Asia",
+    "label": [
+      74.53,
+      41.67
+    ],
+    "tiny": false,
+    "shapes": [
+      "KGZ"
+    ]
+  },
+  {
+    "code": "KH",
+    "name": "Cambodia",
+    "flag": "🇰🇭",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      104.5,
+      12.65
+    ],
+    "tiny": false,
+    "shapes": [
+      "KHM"
+    ]
+  },
+  {
+    "code": "KI",
+    "name": "Kiribati",
+    "flag": "🇰🇮",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      -157.38,
+      1.82
+    ],
+    "tiny": true,
+    "shapes": [
+      "KIR"
+    ]
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "flag": "🇰🇲",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      43.32,
+      -11.73
+    ],
+    "tiny": true,
+    "shapes": [
+      "COM"
+    ]
+  },
+  {
+    "code": "KN",
+    "name": "Saint Kitts and Nevis",
+    "flag": "🇰🇳",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -62.76,
+      17.34
+    ],
+    "tiny": true,
+    "shapes": [
+      "KNA"
+    ]
+  },
+  {
+    "code": "KP",
+    "name": "North Korea",
+    "flag": "🇰🇵",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      126.44,
+      39.89
+    ],
+    "tiny": false,
+    "shapes": [
+      "PRK"
+    ]
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "flag": "🇰🇷",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      128.13,
+      36.38
+    ],
+    "tiny": false,
+    "shapes": [
+      "KOR"
+    ]
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "flag": "🇰🇼",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      47.31,
+      29.41
+    ],
+    "tiny": false,
+    "shapes": [
+      "KWT"
+    ]
+  },
+  {
+    "code": "KY",
+    "name": "Cayman Islands",
+    "flag": "🇰🇾",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -81.24,
+      19.32
+    ],
+    "tiny": true,
+    "shapes": [
+      "CYM"
+    ]
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "flag": "🇰🇿",
+    "continent": "Asia",
+    "subregion": "Central Asia",
+    "label": [
+      68.69,
+      49.05
+    ],
+    "tiny": false,
+    "shapes": [
+      "KAZ"
+    ]
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "flag": "🇱🇦",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      102.53,
+      19.43
+    ],
+    "tiny": false,
+    "shapes": [
+      "LAO"
+    ]
+  },
+  {
+    "code": "LB",
+    "name": "Lebanon",
+    "flag": "🇱🇧",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      35.99,
+      34.13
+    ],
+    "tiny": false,
+    "shapes": [
+      "LBN"
+    ]
+  },
+  {
+    "code": "LC",
+    "name": "Saint Lucia",
+    "flag": "🇱🇨",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -60.98,
+      13.89
+    ],
+    "tiny": true,
+    "shapes": [
+      "LCA"
+    ]
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "flag": "🇱🇮",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      9.56,
+      47.11
+    ],
+    "tiny": true,
+    "shapes": [
+      "LIE"
+    ]
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "flag": "🇱🇰",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      80.7,
+      7.58
+    ],
+    "tiny": false,
+    "shapes": [
+      "LKA"
+    ]
+  },
+  {
+    "code": "LR",
+    "name": "Liberia",
+    "flag": "🇱🇷",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -9.46,
+      6.45
+    ],
+    "tiny": false,
+    "shapes": [
+      "LBR"
+    ]
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "flag": "🇱🇸",
+    "continent": "Africa",
+    "subregion": "Southern Africa",
+    "label": [
+      28.25,
+      -29.48
+    ],
+    "tiny": false,
+    "shapes": [
+      "LSO"
+    ]
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "flag": "🇱🇹",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      24.09,
+      55.1
+    ],
+    "tiny": false,
+    "shapes": [
+      "LTU"
+    ]
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "flag": "🇱🇺",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      6.08,
+      49.73
+    ],
+    "tiny": true,
+    "shapes": [
+      "LUX"
+    ]
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "flag": "🇱🇻",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      25.46,
+      57.07
+    ],
+    "tiny": false,
+    "shapes": [
+      "LVA"
+    ]
+  },
+  {
+    "code": "LY",
+    "name": "Libya",
+    "flag": "🇱🇾",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      18.01,
+      26.64
+    ],
+    "tiny": false,
+    "shapes": [
+      "LBY"
+    ]
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "flag": "🇲🇦",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      -7.19,
+      31.65
+    ],
+    "tiny": false,
+    "shapes": [
+      "MAR"
+    ]
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "flag": "🇲🇨",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      7.4,
+      43.74
+    ],
+    "tiny": true,
+    "shapes": [
+      "MCO"
+    ]
+  },
+  {
+    "code": "MD",
+    "name": "Moldova",
+    "flag": "🇲🇩",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      28.49,
+      47.43
+    ],
+    "tiny": false,
+    "shapes": [
+      "MDA"
+    ]
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "flag": "🇲🇪",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      19.14,
+      42.8
+    ],
+    "tiny": false,
+    "shapes": [
+      "MNE"
+    ]
+  },
+  {
+    "code": "MF",
+    "name": "Saint Martin",
+    "flag": "🇲🇫",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -63.05,
+      18.08
+    ],
+    "tiny": true,
+    "shapes": [
+      "MAF"
+    ]
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "flag": "🇲🇬",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      46.7,
+      -18.63
+    ],
+    "tiny": false,
+    "shapes": [
+      "MDG"
+    ]
+  },
+  {
+    "code": "MH",
+    "name": "Marshall Islands",
+    "flag": "🇲🇭",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      171.19,
+      7.08
+    ],
+    "tiny": true,
+    "shapes": [
+      "MHL"
+    ]
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "flag": "🇲🇰",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      21.56,
+      41.56
+    ],
+    "tiny": false,
+    "shapes": [
+      "MKD"
+    ]
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "flag": "🇲🇱",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -2.04,
+      18.69
+    ],
+    "tiny": false,
+    "shapes": [
+      "MLI"
+    ]
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar",
+    "flag": "🇲🇲",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      95.8,
+      21.57
+    ],
+    "tiny": false,
+    "shapes": [
+      "MMR"
+    ]
+  },
+  {
+    "code": "MN",
+    "name": "Mongolia",
+    "flag": "🇲🇳",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      104.15,
+      46
+    ],
+    "tiny": false,
+    "shapes": [
+      "MNG"
+    ]
+  },
+  {
+    "code": "MO",
+    "name": "Macao",
+    "flag": "🇲🇴",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      113.56,
+      22.13
+    ],
+    "tiny": true,
+    "shapes": [
+      "MAC"
+    ]
+  },
+  {
+    "code": "MP",
+    "name": "Northern Mariana Islands",
+    "flag": "🇲🇵",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      145.73,
+      15.19
+    ],
+    "tiny": true,
+    "shapes": [
+      "MNP"
+    ]
+  },
+  {
+    "code": "MR",
+    "name": "Mauritania",
+    "flag": "🇲🇷",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -9.74,
+      19.59
+    ],
+    "tiny": false,
+    "shapes": [
+      "MRT"
+    ]
+  },
+  {
+    "code": "MS",
+    "name": "Montserrat",
+    "flag": "🇲🇸",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -62.19,
+      16.74
+    ],
+    "tiny": true,
+    "shapes": [
+      "MSR"
+    ]
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "flag": "🇲🇹",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      14.43,
+      35.89
+    ],
+    "tiny": true,
+    "shapes": [
+      "MLT"
+    ]
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "flag": "🇲🇺",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      57.57,
+      -20.3
+    ],
+    "tiny": true,
+    "shapes": [
+      "MUS"
+    ]
+  },
+  {
+    "code": "MV",
+    "name": "Maldives",
+    "flag": "🇲🇻",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      73.51,
+      4.17
+    ],
+    "tiny": true,
+    "shapes": [
+      "MDV"
+    ]
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "flag": "🇲🇼",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      33.61,
+      -13.39
+    ],
+    "tiny": false,
+    "shapes": [
+      "MWI"
+    ]
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "flag": "🇲🇽",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -102.29,
+      23.92
+    ],
+    "tiny": false,
+    "shapes": [
+      "MEX"
+    ]
+  },
+  {
+    "code": "MY",
+    "name": "Malaysia",
+    "flag": "🇲🇾",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      113.84,
+      2.53
+    ],
+    "tiny": false,
+    "shapes": [
+      "MYS"
+    ]
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "flag": "🇲🇿",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      37.84,
+      -13.94
+    ],
+    "tiny": false,
+    "shapes": [
+      "MOZ"
+    ]
+  },
+  {
+    "code": "NA",
+    "name": "Namibia",
+    "flag": "🇳🇦",
+    "continent": "Africa",
+    "subregion": "Southern Africa",
+    "label": [
+      17.11,
+      -20.58
+    ],
+    "tiny": false,
+    "shapes": [
+      "NAM"
+    ]
+  },
+  {
+    "code": "NC",
+    "name": "New Caledonia",
+    "flag": "🇳🇨",
+    "continent": "Oceania",
+    "subregion": "Melanesia",
+    "label": [
+      165.08,
+      -21.06
+    ],
+    "tiny": false,
+    "shapes": [
+      "NCL"
+    ]
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "flag": "🇳🇪",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      9.5,
+      17.45
+    ],
+    "tiny": false,
+    "shapes": [
+      "NER"
+    ]
+  },
+  {
+    "code": "NF",
+    "name": "Norfolk Island",
+    "flag": "🇳🇫",
+    "continent": "Oceania",
+    "subregion": "Australia and New Zealand",
+    "label": [
+      167.95,
+      -29.03
+    ],
+    "tiny": true,
+    "shapes": [
+      "NFK"
+    ]
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "flag": "🇳🇬",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      7.5,
+      9.44
+    ],
+    "tiny": false,
+    "shapes": [
+      "NGA"
+    ]
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "flag": "🇳🇮",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -85.07,
+      12.67
+    ],
+    "tiny": false,
+    "shapes": [
+      "NIC"
+    ]
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "flag": "🇳🇱",
+    "continent": "Europe",
+    "subregion": "Western Europe",
+    "label": [
+      5.61,
+      52.42
+    ],
+    "tiny": false,
+    "shapes": [
+      "NLD"
+    ]
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "flag": "🇳🇴",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      9.68,
+      61.36
+    ],
+    "tiny": false,
+    "shapes": [
+      "NOR"
+    ]
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "flag": "🇳🇵",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      83.64,
+      28.3
+    ],
+    "tiny": false,
+    "shapes": [
+      "NPL"
+    ]
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "flag": "🇳🇷",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      166.93,
+      -0.52
+    ],
+    "tiny": true,
+    "shapes": [
+      "NRU"
+    ]
+  },
+  {
+    "code": "NU",
+    "name": "Niue",
+    "flag": "🇳🇺",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -169.86,
+      -19.05
+    ],
+    "tiny": true,
+    "shapes": [
+      "NIU"
+    ]
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "flag": "🇳🇿",
+    "continent": "Oceania",
+    "subregion": "Australia and New Zealand",
+    "label": [
+      172.79,
+      -39.76
+    ],
+    "tiny": false,
+    "shapes": [
+      "NZL"
+    ]
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "flag": "🇴🇲",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      57.34,
+      22.12
+    ],
+    "tiny": false,
+    "shapes": [
+      "OMN"
+    ]
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "flag": "🇵🇦",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -80.35,
+      8.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "PAN"
+    ]
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "flag": "🇵🇪",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -72.9,
+      -12.98
+    ],
+    "tiny": false,
+    "shapes": [
+      "PER"
+    ]
+  },
+  {
+    "code": "PF",
+    "name": "French Polynesia",
+    "flag": "🇵🇫",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -149.46,
+      -17.63
+    ],
+    "tiny": true,
+    "shapes": [
+      "PYF"
+    ]
+  },
+  {
+    "code": "PG",
+    "name": "Papua New Guinea",
+    "flag": "🇵🇬",
+    "continent": "Oceania",
+    "subregion": "Melanesia",
+    "label": [
+      143.91,
+      -5.7
+    ],
+    "tiny": false,
+    "shapes": [
+      "PNG"
+    ]
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "flag": "🇵🇭",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      122.47,
+      11.2
+    ],
+    "tiny": false,
+    "shapes": [
+      "PHL"
+    ]
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "flag": "🇵🇰",
+    "continent": "Asia",
+    "subregion": "Southern Asia",
+    "label": [
+      68.55,
+      29.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "PAK"
+    ]
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "flag": "🇵🇱",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      19.49,
+      51.99
+    ],
+    "tiny": false,
+    "shapes": [
+      "POL"
+    ]
+  },
+  {
+    "code": "PM",
+    "name": "Saint Pierre and Miquelon",
+    "flag": "🇵🇲",
+    "continent": "North America",
+    "subregion": "Northern America",
+    "label": [
+      -56.33,
+      47.04
+    ],
+    "tiny": true,
+    "shapes": [
+      "SPM"
+    ]
+  },
+  {
+    "code": "PN",
+    "name": "Pitcairn Islands",
+    "flag": "🇵🇳",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -128.32,
+      -24.36
+    ],
+    "tiny": true,
+    "shapes": [
+      "PCN"
+    ]
+  },
+  {
+    "code": "PR",
+    "name": "Puerto Rico",
+    "flag": "🇵🇷",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -66.48,
+      18.23
+    ],
+    "tiny": false,
+    "shapes": [
+      "PRI"
+    ]
+  },
+  {
+    "code": "PS",
+    "name": "Palestine",
+    "flag": "🇵🇸",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      35.29,
+      32.05
+    ],
+    "tiny": false,
+    "shapes": [
+      "PSX"
+    ]
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "flag": "🇵🇹",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      -8.27,
+      39.61
+    ],
+    "tiny": false,
+    "shapes": [
+      "PRT"
+    ]
+  },
+  {
+    "code": "PW",
+    "name": "Palau",
+    "flag": "🇵🇼",
+    "continent": "Oceania",
+    "subregion": "Micronesia",
+    "label": [
+      134.58,
+      7.52
+    ],
+    "tiny": true,
+    "shapes": [
+      "PLW"
+    ]
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "flag": "🇵🇾",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -60.15,
+      -21.67
+    ],
+    "tiny": false,
+    "shapes": [
+      "PRY"
+    ]
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "flag": "🇶🇦",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      51.14,
+      25.24
+    ],
+    "tiny": false,
+    "shapes": [
+      "QAT"
+    ]
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "flag": "🇷🇴",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      24.97,
+      45.73
+    ],
+    "tiny": false,
+    "shapes": [
+      "ROU"
+    ]
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "flag": "🇷🇸",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      20.79,
+      44.19
+    ],
+    "tiny": false,
+    "shapes": [
+      "SRB"
+    ]
+  },
+  {
+    "code": "RU",
+    "name": "Russia",
+    "flag": "🇷🇺",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      44.69,
+      58.25
+    ],
+    "tiny": false,
+    "shapes": [
+      "RUS"
+    ]
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "flag": "🇷🇼",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      30.1,
+      -1.9
+    ],
+    "tiny": false,
+    "shapes": [
+      "RWA"
+    ]
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "flag": "🇸🇦",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      44.7,
+      23.81
+    ],
+    "tiny": false,
+    "shapes": [
+      "SAU"
+    ]
+  },
+  {
+    "code": "SB",
+    "name": "Solomon Islands",
+    "flag": "🇸🇧",
+    "continent": "Oceania",
+    "subregion": "Melanesia",
+    "label": [
+      159.17,
+      -8.03
+    ],
+    "tiny": false,
+    "shapes": [
+      "SLB"
+    ]
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "flag": "🇸🇨",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      55.48,
+      -4.68
+    ],
+    "tiny": true,
+    "shapes": [
+      "SYC"
+    ]
+  },
+  {
+    "code": "SD",
+    "name": "Sudan",
+    "flag": "🇸🇩",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      29.26,
+      16.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "SDN"
+    ]
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "flag": "🇸🇪",
+    "continent": "Europe",
+    "subregion": "Northern Europe",
+    "label": [
+      19.02,
+      65.86
+    ],
+    "tiny": false,
+    "shapes": [
+      "SWE"
+    ]
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "flag": "🇸🇬",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      103.82,
+      1.37
+    ],
+    "tiny": true,
+    "shapes": [
+      "SGP"
+    ]
+  },
+  {
+    "code": "SH",
+    "name": "Saint Helena",
+    "flag": "🇸🇭",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -5.71,
+      -15.95
+    ],
+    "tiny": true,
+    "shapes": [
+      "SHN"
+    ]
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "flag": "🇸🇮",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      14.92,
+      46.06
+    ],
+    "tiny": false,
+    "shapes": [
+      "SVN"
+    ]
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "flag": "🇸🇰",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      19.05,
+      48.73
+    ],
+    "tiny": false,
+    "shapes": [
+      "SVK"
+    ]
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "flag": "🇸🇱",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -11.76,
+      8.62
+    ],
+    "tiny": false,
+    "shapes": [
+      "SLE"
+    ]
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "flag": "🇸🇲",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      12.44,
+      43.93
+    ],
+    "tiny": true,
+    "shapes": [
+      "SMR"
+    ]
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "flag": "🇸🇳",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      -14.78,
+      15.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "SEN"
+    ]
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "flag": "🇸🇴",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      45.19,
+      3.57
+    ],
+    "tiny": false,
+    "shapes": [
+      "SOM",
+      "SOL"
+    ]
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "flag": "🇸🇷",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -55.91,
+      4.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "SUR"
+    ]
+  },
+  {
+    "code": "SS",
+    "name": "South Sudan",
+    "flag": "🇸🇸",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      30.39,
+      7.23
+    ],
+    "tiny": false,
+    "shapes": [
+      "SDS"
+    ]
+  },
+  {
+    "code": "ST",
+    "name": "São Tomé and Principe",
+    "flag": "🇸🇹",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      7.02,
+      0.97
+    ],
+    "tiny": true,
+    "shapes": [
+      "STP"
+    ]
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "flag": "🇸🇻",
+    "continent": "North America",
+    "subregion": "Central America",
+    "label": [
+      -88.89,
+      13.69
+    ],
+    "tiny": false,
+    "shapes": [
+      "SLV"
+    ]
+  },
+  {
+    "code": "SX",
+    "name": "Sint Maarten",
+    "flag": "🇸🇽",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -63.07,
+      18.04
+    ],
+    "tiny": true,
+    "shapes": [
+      "SXM"
+    ]
+  },
+  {
+    "code": "SY",
+    "name": "Syria",
+    "flag": "🇸🇾",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      38.28,
+      35.01
+    ],
+    "tiny": false,
+    "shapes": [
+      "SYR"
+    ]
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "flag": "🇸🇿",
+    "continent": "Africa",
+    "subregion": "Southern Africa",
+    "label": [
+      31.47,
+      -26.53
+    ],
+    "tiny": false,
+    "shapes": [
+      "SWZ"
+    ]
+  },
+  {
+    "code": "TC",
+    "name": "Turks and Caicos Islands",
+    "flag": "🇹🇨",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -71.75,
+      21.82
+    ],
+    "tiny": true,
+    "shapes": [
+      "TCA"
+    ]
+  },
+  {
+    "code": "TD",
+    "name": "Chad",
+    "flag": "🇹🇩",
+    "continent": "Africa",
+    "subregion": "Middle Africa",
+    "label": [
+      18.65,
+      15.14
+    ],
+    "tiny": false,
+    "shapes": [
+      "TCD"
+    ]
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "flag": "🇹🇬",
+    "continent": "Africa",
+    "subregion": "Western Africa",
+    "label": [
+      1.06,
+      8.81
+    ],
+    "tiny": false,
+    "shapes": [
+      "TGO"
+    ]
+  },
+  {
+    "code": "TH",
+    "name": "Thailand",
+    "flag": "🇹🇭",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      101.07,
+      15.46
+    ],
+    "tiny": false,
+    "shapes": [
+      "THA"
+    ]
+  },
+  {
+    "code": "TJ",
+    "name": "Tajikistan",
+    "flag": "🇹🇯",
+    "continent": "Asia",
+    "subregion": "Central Asia",
+    "label": [
+      72.59,
+      38.2
+    ],
+    "tiny": false,
+    "shapes": [
+      "TJK"
+    ]
+  },
+  {
+    "code": "TL",
+    "name": "Timor-Leste",
+    "flag": "🇹🇱",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      125.85,
+      -8.8
+    ],
+    "tiny": false,
+    "shapes": [
+      "TLS"
+    ]
+  },
+  {
+    "code": "TM",
+    "name": "Turkmenistan",
+    "flag": "🇹🇲",
+    "continent": "Asia",
+    "subregion": "Central Asia",
+    "label": [
+      58.68,
+      39.86
+    ],
+    "tiny": false,
+    "shapes": [
+      "TKM"
+    ]
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "flag": "🇹🇳",
+    "continent": "Africa",
+    "subregion": "Northern Africa",
+    "label": [
+      9.01,
+      33.69
+    ],
+    "tiny": false,
+    "shapes": [
+      "TUN"
+    ]
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "flag": "🇹🇴",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -175.16,
+      -21.21
+    ],
+    "tiny": true,
+    "shapes": [
+      "TON"
+    ]
+  },
+  {
+    "code": "TR",
+    "name": "Turkey",
+    "flag": "🇹🇷",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      34.51,
+      39.35
+    ],
+    "tiny": false,
+    "shapes": [
+      "TUR"
+    ]
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad and Tobago",
+    "flag": "🇹🇹",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -60.92,
+      11
+    ],
+    "tiny": false,
+    "shapes": [
+      "TTO"
+    ]
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "flag": "🇹🇻",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      179.21,
+      -8.51
+    ],
+    "tiny": true,
+    "shapes": [
+      "TUV"
+    ]
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan",
+    "flag": "🇹🇼",
+    "continent": "Asia",
+    "subregion": "Eastern Asia",
+    "label": [
+      120.87,
+      23.65
+    ],
+    "tiny": false,
+    "shapes": [
+      "TWN"
+    ]
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania",
+    "flag": "🇹🇿",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      34.96,
+      -6.05
+    ],
+    "tiny": false,
+    "shapes": [
+      "TZA"
+    ]
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "flag": "🇺🇦",
+    "continent": "Europe",
+    "subregion": "Eastern Europe",
+    "label": [
+      32.14,
+      49.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "UKR"
+    ]
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "flag": "🇺🇬",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      32.95,
+      1.97
+    ],
+    "tiny": false,
+    "shapes": [
+      "UGA"
+    ]
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "flag": "🇺🇸",
+    "continent": "North America",
+    "subregion": "Northern America",
+    "label": [
+      -97.48,
+      39.54
+    ],
+    "tiny": false,
+    "shapes": [
+      "USA"
+    ]
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "flag": "🇺🇾",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -55.97,
+      -32.96
+    ],
+    "tiny": false,
+    "shapes": [
+      "URY"
+    ]
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "flag": "🇺🇿",
+    "continent": "Asia",
+    "subregion": "Central Asia",
+    "label": [
+      64.01,
+      41.69
+    ],
+    "tiny": false,
+    "shapes": [
+      "UZB"
+    ]
+  },
+  {
+    "code": "VA",
+    "name": "Vatican City",
+    "flag": "🇻🇦",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      12.45,
+      41.9
+    ],
+    "tiny": true,
+    "shapes": [
+      "VAT"
+    ]
+  },
+  {
+    "code": "VC",
+    "name": "Saint Vincent and the Grenadines",
+    "flag": "🇻🇨",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -61.34,
+      13.09
+    ],
+    "tiny": true,
+    "shapes": [
+      "VCT"
+    ]
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "flag": "🇻🇪",
+    "continent": "South America",
+    "subregion": "South America",
+    "label": [
+      -64.6,
+      7.18
+    ],
+    "tiny": false,
+    "shapes": [
+      "VEN"
+    ]
+  },
+  {
+    "code": "VG",
+    "name": "British Virgin Islands",
+    "flag": "🇻🇬",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -64.64,
+      18.43
+    ],
+    "tiny": true,
+    "shapes": [
+      "VGB"
+    ]
+  },
+  {
+    "code": "VI",
+    "name": "US Virgin Islands",
+    "flag": "🇻🇮",
+    "continent": "North America",
+    "subregion": "Caribbean",
+    "label": [
+      -64.78,
+      17.75
+    ],
+    "tiny": true,
+    "shapes": [
+      "VIR"
+    ]
+  },
+  {
+    "code": "VN",
+    "name": "Vietnam",
+    "flag": "🇻🇳",
+    "continent": "Asia",
+    "subregion": "South-Eastern Asia",
+    "label": [
+      105.39,
+      21.72
+    ],
+    "tiny": false,
+    "shapes": [
+      "VNM"
+    ]
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "flag": "🇻🇺",
+    "continent": "Oceania",
+    "subregion": "Melanesia",
+    "label": [
+      166.91,
+      -15.37
+    ],
+    "tiny": false,
+    "shapes": [
+      "VUT"
+    ]
+  },
+  {
+    "code": "WF",
+    "name": "Wallis and Futuna",
+    "flag": "🇼🇫",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -178.14,
+      -14.29
+    ],
+    "tiny": true,
+    "shapes": [
+      "WLF"
+    ]
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "flag": "🇼🇸",
+    "continent": "Oceania",
+    "subregion": "Polynesia",
+    "label": [
+      -172.44,
+      -13.64
+    ],
+    "tiny": true,
+    "shapes": [
+      "WSM"
+    ]
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "flag": "🇽🇰",
+    "continent": "Europe",
+    "subregion": "Southern Europe",
+    "label": [
+      20.86,
+      42.59
+    ],
+    "tiny": false,
+    "shapes": [
+      "KOS"
+    ]
+  },
+  {
+    "code": "YE",
+    "name": "Yemen",
+    "flag": "🇾🇪",
+    "continent": "Asia",
+    "subregion": "Western Asia",
+    "label": [
+      45.87,
+      15.33
+    ],
+    "tiny": false,
+    "shapes": [
+      "YEM"
+    ]
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "flag": "🇿🇦",
+    "continent": "Africa",
+    "subregion": "Southern Africa",
+    "label": [
+      23.67,
+      -29.71
+    ],
+    "tiny": false,
+    "shapes": [
+      "ZAF"
+    ]
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "flag": "🇿🇲",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      26.4,
+      -14.66
+    ],
+    "tiny": false,
+    "shapes": [
+      "ZMB"
+    ]
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "flag": "🇿🇼",
+    "continent": "Africa",
+    "subregion": "Eastern Africa",
+    "label": [
+      29.93,
+      -18.91
+    ],
+    "tiny": false,
+    "shapes": [
+      "ZWE"
+    ]
+  }
+]

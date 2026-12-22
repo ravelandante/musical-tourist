@@ -27,3 +27,4 @@ dist-ssr
 .firebase/
 *-debug.log
 .emulator-data/
+.cache/

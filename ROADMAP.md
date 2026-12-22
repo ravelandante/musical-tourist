@@ -42,7 +42,7 @@ Principles:
 
 ## M1: Opening spin (by Sun 3 Jan)
 
-5. **Country dataset:**
+5. ✅ **Country dataset:** (232 places)
    - Build a static `countries.json` from Natural Earth 1:50m admin-0: ISO code, name, flag emoji, continent, sub-region, label point, and a "tiny" flag for places that need a dot marker.
    - Curate the exclusion list.
    - Ship the TopoJSON for the map later.
