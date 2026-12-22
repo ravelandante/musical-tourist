@@ -4,7 +4,7 @@ import { countries } from '@/data/countries'
 import { countryScores, SCORE_STEPS, stepRange } from '@/domain'
 import { useMapData } from '@/session/useMapData'
 import { useMember } from '@/session/MemberContext'
-import { countryLabel } from './format'
+import { CountryPanel } from './CountryPanel'
 import { WorldMap } from './WorldMap'
 
 /** The map page. Loaded on demand, since the map and its data are the heaviest part of the app. */
@@ -23,14 +23,23 @@ export default function MapPage() {
         <Link to="/">← This round</Link>
       </p>
       <h1>Map</h1>
-      <WorldMap scores={scores} current={current} selected={selected} onSelect={setSelected} />
+      <WorldMap
+        scores={scores}
+        current={current}
+        selected={selected}
+        onSelect={(code) => setSelected((prev) => (prev === code ? null : code))}
+      />
       <div className="map-summary">
         <p role="status">
           {scores ? `${scores.size} of ${countries.length} places visited` : 'Loading the rounds…'}
         </p>
         <Legend />
       </div>
-      <p aria-live="polite">{selected ? countryLabel(selected) : 'Tap a country.'}</p>
+      {selected && data ? (
+        <CountryPanel code={selected} rounds={data.rounds} onClose={() => setSelected(null)} />
+      ) : (
+        <p className="note">Tap a country to see its songs.</p>
+      )}
     </main>
   )
 }

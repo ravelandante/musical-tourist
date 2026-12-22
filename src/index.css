@@ -568,3 +568,25 @@ button {
   background: var(--map-land);
   border: 2px solid var(--map-current);
 }
+
+.country-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.country-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.country-panel h2,
+.country-panel h3 {
+  margin: 0;
+}
+
+.country-panel h3 {
+  font-size: 1rem;
+}

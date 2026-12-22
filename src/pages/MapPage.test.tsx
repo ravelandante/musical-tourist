@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { User } from 'firebase/auth'
 import { Timestamp } from 'firebase/firestore'
 import type { ReactNode } from 'react'
@@ -16,10 +17,25 @@ vi.mock('@/firebase', () => ({ db: {}, groupId: 'test' }))
 vi.mock('@/session/useMapData', () => ({ useMapData: () => state.data }))
 // The shapes themselves are WorldMap's business; here only what it's given matters.
 vi.mock('./WorldMap', () => ({
-  WorldMap: (props: { current: string | null; scores?: Map<string, unknown> }) => (
-    <p data-testid="map">
-      current {String(props.current)}, scored {[...(props.scores?.keys() ?? [])].join(' ')}
-    </p>
+  WorldMap: (props: {
+    current: string | null
+    scores?: Map<string, unknown>
+    onSelect: (code: string) => void
+  }) => (
+    <>
+      <p data-testid="map">
+        current {String(props.current)}, scored {[...(props.scores?.keys() ?? [])].join(' ')}
+      </p>
+      <button onClick={() => props.onSelect('FR')}>France</button>
+    </>
+  ),
+}))
+// The panel is tested on its own.
+vi.mock('./CountryPanel', () => ({
+  CountryPanel: (props: { code: string; onClose: () => void }) => (
+    <section aria-label="Panel">
+      {props.code} <button onClick={props.onClose}>Close</button>
+    </section>
   ),
 }))
 
@@ -85,5 +101,18 @@ describe('MapPage', () => {
     expect(key).toHaveTextContent('Played, not rated yet')
     expect(key).toHaveTextContent('This round')
     expect(key).toHaveTextContent('Not visited')
+  })
+
+  it('opens a tapped place, and closes it on a second tap or Close', async () => {
+    state.data = { rounds: [round(1, 'FR', ['alice'])], ratingsByRound: new Map() }
+    renderPage()
+    expect(screen.getByText('Tap a country to see its songs.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'France' }))
+    expect(screen.getByRole('region', { name: 'Panel' })).toHaveTextContent('FR')
+    await userEvent.click(screen.getByRole('button', { name: 'France' }))
+    expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'France' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
   })
 })
