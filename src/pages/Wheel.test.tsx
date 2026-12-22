@@ -23,9 +23,10 @@ afterEach(() => {
 describe('Wheel', () => {
   it('draws a slice per country, greyed ones in grey, as a still preview', () => {
     const { container } = render(<Wheel slices={slices} />)
-    const paths = container.querySelectorAll('g path[fill]')
-    expect(paths).toHaveLength(4)
-    expect(paths[1].getAttribute('fill')).toBe('#d9d6d0')
+    const drawn = container.querySelectorAll('.wheel-slice')
+    expect(drawn).toHaveLength(4)
+    expect(drawn[1]).toHaveAttribute('data-greyed', 'true')
+    expect(drawn[0]).toHaveAttribute('data-greyed', 'false')
     expect(screen.getByText('4 countries on the wheel')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Skip' })).not.toBeInTheDocument()
   })

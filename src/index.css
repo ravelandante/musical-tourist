@@ -1,10 +1,57 @@
 :root {
+  /* Every colour lives here, so the themes (light, dark) only swap these. */
+  --paper: #fff;
+  --paper-raised: #faf8f3;
+  --ink: #000;
+  --ink-muted: #555;
+  --ink-faint: #888;
+  --line: #ccc;
+  --line-strong: #333;
+  --danger: #b03a2e;
+  --star: #d4a017;
+  --star-off: #ccc;
+  --backdrop: rgb(0 0 0 / 0.55);
+  --card-back-1: #f4f1ea;
+  --card-back-2: #ebe6da;
+  --on-accent: #fff;
+
+  /* The wheel's continents. */
+  --continent-africa: #e3a72f;
+  --continent-asia: #c8553d;
+  --continent-europe: #3d7ea6;
+  --continent-north-america: #5a9e6f;
+  --continent-south-america: #8e5ba6;
+  --continent-oceania: #2fa5a0;
+  --wheel-greyed: #d9d6d0;
+  --wheel-tick: #fff;
+
+  /* The map's rating scale, light (1 star) to dark (5 stars). */
+  --score-1: #fbe3a6;
+  --score-2: #f5b46a;
+  --score-3: #e58448;
+  --score-4: #c4543a;
+  --score-5: #8f2d33;
+  --map-sea: #eef4f8;
+  --map-land: #e2dfd8;
+  --map-border: #fff;
+  --map-dot: #9b9585;
+  --map-unrated: #f7efdc;
+  --map-current: #1f6fb2;
+  --map-selected: #000;
+  --map-visited: #efd9b4;
+  --map-route: #7a2430;
+  --swatch-edge: #0002;
+}
+
+html {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
 body {
   margin: 0;
+  background: var(--paper);
+  color: var(--ink);
   padding: 1rem;
 }
 
@@ -97,7 +144,7 @@ button {
   height: 0.75rem;
   border-radius: 50%;
   margin-right: 0.5rem;
-  background: #ccc;
+  background: var(--line);
 }
 
 .activity {
@@ -138,12 +185,12 @@ button {
 }
 
 .note {
-  color: #555;
+  color: var(--ink-muted);
   font-size: 0.9em;
 }
 
 .error {
-  color: #b03a2e;
+  color: var(--danger);
   font-size: 0.9em;
 }
 
@@ -165,7 +212,7 @@ button {
 }
 
 .submitted [data-state='pending'] .state {
-  color: #555;
+  color: var(--ink-muted);
 }
 
 /* Reveal cards: postcards come with the passport look (roadmap step 24). */
@@ -177,13 +224,17 @@ button {
 }
 
 .card {
-  border: 2px solid #ccc;
+  border: 2px solid var(--line);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
 }
 
 .card[data-flipped='false'] {
-  background: repeating-linear-gradient(45deg, #f4f1ea, #f4f1ea 8px, #ebe6da 8px, #ebe6da 16px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--card-back-1) 0 8px,
+    var(--card-back-2) 8px 16px
+  );
 }
 
 .card p {
@@ -228,7 +279,7 @@ button {
 }
 
 .rating-song {
-  border: 1px solid #ccc;
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
   padding: 0.5rem 1rem;
 }
@@ -251,13 +302,13 @@ button {
   position: relative;
   font-size: 1.75rem;
   line-height: 1;
-  color: #ccc;
+  color: var(--star-off);
   cursor: pointer;
   padding: 0 0.125rem;
 }
 
 .stars label[data-on='true'] {
-  color: #d4a017;
+  color: var(--star);
 }
 
 .stars input {
@@ -298,6 +349,32 @@ button {
   gap: 0.5rem;
 }
 
+.wheel-slice {
+  fill: var(--slice);
+}
+
+.wheel-slice[data-greyed='true'] {
+  fill: var(--wheel-greyed);
+}
+
+.wheel-ticks {
+  stroke: var(--wheel-tick);
+}
+
+.wheel-frame {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.wheel-hub {
+  fill: var(--paper-raised);
+  stroke: var(--line-strong);
+}
+
+.wheel-pin {
+  fill: var(--line-strong);
+}
+
 .wheel svg {
   width: min(100%, 22rem);
   height: auto;
@@ -307,16 +384,16 @@ button {
   margin: 0;
   min-height: 2.6rem;
   padding: 0.25rem 1rem;
-  border: 3px solid #333;
+  border: 3px solid var(--line-strong);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--paper);
   font-size: 1.4rem;
   font-weight: 600;
   text-align: center;
 }
 
 .wheel-label[data-greyed='true'] {
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .wheel-flag {
@@ -337,7 +414,7 @@ button {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(0 0 0 / 0.55);
+  background: var(--backdrop);
 }
 
 .overlay > [role='dialog'] {
@@ -346,7 +423,7 @@ button {
   overflow: auto;
   padding: 1rem;
   border-radius: 0.75rem;
-  background: #faf8f3;
+  background: var(--paper-raised);
   text-align: center;
 }
 
@@ -389,27 +466,14 @@ button {
   cursor: grab;
 }
 
-:root {
-  /* The map's rating scale, light (1 star) to dark (5 stars). */
-  --score-1: #fbe3a6;
-  --score-2: #f5b46a;
-  --score-3: #e58448;
-  --score-4: #c4543a;
-  --score-5: #8f2d33;
-  --map-land: #e2dfd8;
-  --map-current: #1f6fb2;
-  --map-visited: #efd9b4;
-  --map-route: #7a2430;
-}
-
 .map-sea {
-  fill: #eef4f8;
+  fill: var(--map-sea);
   stroke: none;
 }
 
 .map-country {
   fill: var(--map-land);
-  stroke: #fff;
+  stroke: var(--map-border);
   stroke-width: 0.5;
   vector-effect: non-scaling-stroke;
   outline: none;
@@ -446,7 +510,7 @@ button {
 }
 
 .map-unrated-bg {
-  fill: #f7efdc;
+  fill: var(--map-unrated);
 }
 
 .map-unrated-line {
@@ -470,7 +534,7 @@ button {
 
 .map-raised[data-selected='true'],
 .map-dot[data-selected='true'] .map-dot-mark {
-  stroke: #000;
+  stroke: var(--map-selected);
   stroke-width: 2.5;
   animation: none;
 }
@@ -493,7 +557,7 @@ button {
 
 .map-country:focus-visible,
 .map-dot:focus-visible .map-dot-mark {
-  stroke: #000;
+  stroke: var(--map-selected);
   stroke-width: 2;
 }
 
@@ -507,8 +571,8 @@ button {
 }
 
 .map-dot-mark {
-  fill: #9b9585;
-  stroke: #fff;
+  fill: var(--map-dot);
+  stroke: var(--map-border);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -543,13 +607,13 @@ button {
 
 .map-stop-mark {
   fill: var(--map-route);
-  stroke: #fff;
+  stroke: var(--map-border);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 
 .map-stop[data-visited='false'] .map-stop-mark {
-  fill: #fff;
+  fill: var(--map-border);
   stroke: var(--map-route);
 }
 
@@ -557,7 +621,7 @@ button {
   fill: var(--map-route);
   font-weight: 600;
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--map-border);
   stroke-width: 3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -631,12 +695,16 @@ button {
   display: inline-block;
   width: 1rem;
   height: 1rem;
-  border: 1px solid #0002;
+  border: 1px solid var(--swatch-edge);
   background: var(--fill, var(--map-land));
 }
 
 .swatch-box[data-status='unrated'] {
-  background: repeating-linear-gradient(45deg, var(--score-2) 0 1.5px, #f7efdc 1.5px 4px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--score-2) 0 1.5px,
+    var(--map-unrated) 1.5px 4px
+  );
 }
 
 .swatch-box[data-current='true'] {
@@ -693,7 +761,7 @@ button {
 .segmented button[aria-pressed='true'] {
   background: var(--map-route);
   border-color: var(--map-route);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .visually-hidden {

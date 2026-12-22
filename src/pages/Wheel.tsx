@@ -1,18 +1,13 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { countriesByCode, type Continent } from '@/data/countries'
 import { easeOut, landingRotation, sliceAtRotation, SPIN_MS, type WheelSlice } from '@/domain'
 import { countryLabel } from './format'
 import { reducedMotion } from './motion'
 
-const CONTINENT_COLOURS: Record<Continent, string> = {
-  Africa: '#e3a72f',
-  Asia: '#c8553d',
-  Europe: '#3d7ea6',
-  'North America': '#5a9e6f',
-  'South America': '#8e5ba6',
-  Oceania: '#2fa5a0',
+/** A continent's colour, as the stylesheet's token (so it follows the theme). */
+function continentColour(continent: Continent): string {
+  return `var(--continent-${continent.toLowerCase().replace(' ', '-')})`
 }
-const GREYED = '#d9d6d0'
 const R = 100
 const TICK_FROM = 82
 
@@ -26,7 +21,13 @@ function rim(deg: number, radius = R): string {
 const Slices = memo(function Slices({ slices }: { slices: WheelSlice[] }) {
   const width = 360 / slices.length
   if (slices.length === 1) {
-    return <circle r={R} fill={CONTINENT_COLOURS[slices[0].continent]} />
+    return (
+      <circle
+        className="wheel-slice"
+        r={R}
+        style={{ '--slice': continentColour(slices[0].continent) } as CSSProperties}
+      />
+    )
   }
   // Tick marks between slices, on the rim only (full-length lines blur into the centre).
   const ticks = slices.map((_, i) => `M${rim(i * width, TICK_FROM)}L${rim(i * width)}`).join('')
@@ -36,10 +37,12 @@ const Slices = memo(function Slices({ slices }: { slices: WheelSlice[] }) {
         <path
           key={s.code}
           d={`M0 0L${rim(i * width)}A${R} ${R} 0 0 1 ${rim((i + 1) * width)}Z`}
-          fill={s.greyed ? GREYED : CONTINENT_COLOURS[s.continent]}
+          className="wheel-slice"
+          data-greyed={s.greyed}
+          style={{ '--slice': continentColour(s.continent) } as CSSProperties}
         />
       ))}
-      <path d={ticks} stroke="#fff" strokeWidth="0.35" opacity="0.8" />
+      <path className="wheel-ticks" d={ticks} strokeWidth="0.35" opacity="0.8" />
     </>
   )
 })
@@ -131,7 +134,7 @@ export function Wheel({
         aria-hidden={phase === 'spinning'}
         style={{
           borderColor:
-            phase !== 'still' && country ? CONTINENT_COLOURS[country.continent] : undefined,
+            phase !== 'still' && country ? continentColour(country.continent) : undefined,
         }}
       >
         {phase === 'still' ? (
@@ -146,10 +149,10 @@ export function Wheel({
         <g ref={turning}>
           <Slices slices={slices} />
         </g>
-        <circle r={R} fill="none" stroke="#333" strokeWidth="1.5" />
-        <circle r="22" fill="#faf8f3" stroke="#333" strokeWidth="1.5" />
-        <circle r="4" fill="#333" />
-        <path d="M-7 -111L7 -111L0 -94Z" fill="#333" />
+        <circle className="wheel-frame" r={R} strokeWidth="1.5" />
+        <circle className="wheel-hub" r="22" strokeWidth="1.5" />
+        <circle className="wheel-pin" r="4" />
+        <path className="wheel-pin" d="M-7 -111L7 -111L0 -94Z" />
       </svg>
       {phase === 'spinning' && (
         <button type="button" className="link" onClick={land}>
