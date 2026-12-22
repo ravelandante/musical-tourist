@@ -34,7 +34,7 @@ Principles:
    - Auth and Firestore emulators.
    - `npm run dev` connects to the emulators when in dev mode.
    - A seed script that creates a group with 2 fake members.
-4. **GitHub + CI:**
+4. ✅ **GitHub + CI:**
    - Public repo (`ravelandante/musical-tourist`), for the larger free GitHub Actions allowance.
    - A GitHub Action that lints, tests and builds, deploys to Hosting on `main`, and creates preview channels for pull requests.
 
