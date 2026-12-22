@@ -524,9 +524,7 @@ button {
 .map-leg {
   fill: none;
   stroke: var(--map-route);
-  stroke-width: 1.5;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
   pointer-events: none;
   /* Each leg draws itself in when it's added: pathLength is 1. */
   stroke-dasharray: 1;
@@ -666,4 +664,43 @@ button {
 
 .country-panel h3 {
   font-size: 1rem;
+}
+
+.map-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented button {
+  border-radius: 0;
+}
+
+.segmented button:first-child {
+  border-radius: 0.4rem 0 0 0.4rem;
+}
+
+.segmented button:last-child {
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--map-route);
+  border-color: var(--map-route);
+  color: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

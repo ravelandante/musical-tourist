@@ -163,6 +163,8 @@ export function WorldMap(props: Props) {
  */
 function RouteLayer(props: { route: Route; legsShown?: number; onSelect: Props['onSelect'] }) {
   const { route, onSelect } = props
+  // Widths scale with the zoom by hand: non-scaling strokes don't mix well with pathLength dashes.
+  const { k } = useZoomPanContext()
   const legs = route.legs.slice(0, props.legsShown ?? route.legs.length)
   const reached = new Set([
     ...route.places.slice(0, 1).map((p) => p.code),
@@ -182,6 +184,7 @@ function RouteLayer(props: { route: Route; legsShown?: number; onSelect: Props['
               from={from}
               to={to}
               pathLength={1}
+              strokeWidth={1.5 / k}
               className="map-leg"
               data-current={leg.current}
             />

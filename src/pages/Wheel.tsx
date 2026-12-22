@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { countriesByCode, type Continent } from '@/data/countries'
 import { easeOut, landingRotation, sliceAtRotation, SPIN_MS, type WheelSlice } from '@/domain'
 import { countryLabel } from './format'
+import { reducedMotion } from './motion'
 
 const CONTINENT_COLOURS: Record<Continent, string> = {
   Africa: '#e3a72f',
@@ -14,10 +15,6 @@ const CONTINENT_COLOURS: Record<Continent, string> = {
 const GREYED = '#d9d6d0'
 const R = 100
 const TICK_FROM = 82
-
-function reducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-}
 
 /** A point on the rim, `deg` clockwise from 12 o'clock. */
 function rim(deg: number, radius = R): string {
