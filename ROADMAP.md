@@ -60,7 +60,7 @@ Principles:
    - Invite link creation and redemption (one-time).
    - Profile with display name and colour.
    - *Rules + rules tests:* non-members can read nothing, and an invite can only be used once.
-8. **Spin (plain button):**
+8. ✅ **Spin (plain button):**
    - The deadline picker.
    - A transaction that creates the round and updates `group.state`.
    - *Rules + tests:* only the right spinner can spin, the previous round must be fully flipped, and the country must be allowed.
