@@ -64,7 +64,7 @@ Principles:
    - The deadline picker.
    - A transaction that creates the round and updates `group.state`.
    - *Rules + tests:* only the right spinner can spin, the previous round must be fully flipped, and the country must be allowed.
-9. **Re-roll:**
+9. ✅ **Re-roll:**
    - Re-roll is available to the spinner only, within 60 minutes, with up to 5 per season, and updates the spinner's rejected list.
    - *Rules + tests* for each of those limits.
 10. **Submit:**
