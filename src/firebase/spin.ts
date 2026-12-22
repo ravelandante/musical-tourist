@@ -9,6 +9,7 @@ import {
   spinLock,
   type MemberSeason,
 } from '@/domain'
+import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, memberSeasonRef, roundRef, type Group, type Round } from './model'
 
@@ -82,6 +83,7 @@ export function spin(uid: string, deadline: Date): Promise<SpinResult> {
         playedThisCycle: refilled ? [country] : [...state.playedThisCycle, country],
       },
     })
+    logActivity(tx, roundId, uid, 'spin', { country })
     return { roundId, country }
   })
 }

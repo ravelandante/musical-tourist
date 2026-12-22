@@ -54,7 +54,13 @@ const SONG: Submission = {
 
 const renderPanel = (r = round()) =>
   render(
-    <RevealPanel roundId="1" round={r} memberIds={['alice', 'bob', 'cara']} members={members} />,
+    <RevealPanel
+      uid="alice"
+      roundId="1"
+      round={r}
+      memberIds={['alice', 'bob', 'cara']}
+      members={members}
+    />,
   )
 
 describe('RevealPanel', () => {
@@ -85,7 +91,7 @@ describe('RevealPanel', () => {
     expect(flipCard).not.toHaveBeenCalled()
 
     await userEvent.click(within(cara).getByRole('button', { name: 'Flip it' }))
-    expect(flipCard).toHaveBeenCalledWith('1', 'cara')
+    expect(flipCard).toHaveBeenCalledWith('alice', '1', 'cara')
   })
 
   it('can back out of a flip', async () => {

@@ -8,6 +8,7 @@ import {
   type Rating,
   type Scores,
 } from '@/domain'
+import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, ratingRef, roundRef, type Group, type Round } from './model'
 
@@ -36,7 +37,10 @@ export function saveRatings(roundId: string, uid: string, scores: Scores): Promi
     tx.set(ratingRef(roundId, uid), { scores, categoriesSnapshot: categories } satisfies Rating)
     const ratedBy = { ...round.ratedBy, [uid]: true as const }
     const update: Record<string, unknown> = {}
-    if (!round.ratedBy[uid]) update[`ratedBy.${uid}`] = true
+    if (!round.ratedBy[uid]) {
+      update[`ratedBy.${uid}`] = true
+      logActivity(tx, roundId, uid, 'rate', {})
+    }
     if (!round.ratingsRevealed && everyoneRated({ ...round, ratedBy })) {
       update.ratingsRevealed = true
     }

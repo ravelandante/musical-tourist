@@ -1,7 +1,7 @@
 // Runs the app's own spin(), reroll(), saveSubmission(), flipCard() and saveRatings() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
 import { flipCard } from '@/firebase/flip'
@@ -190,7 +190,7 @@ describe("the app's flipCard()", () => {
   })
 
   it("flips someone else's card, making their song readable", async () => {
-    await flipCard('1', 'bob')
+    await flipCard('alice', '1', 'bob')
     const round = (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
     expect(round?.flipped).toEqual({ bob: true })
     const sub = (await getDoc(doc(current.db!, `groups/${G}/rounds/1/submissions/bob`))).data()
@@ -199,12 +199,12 @@ describe("the app's flipCard()", () => {
   })
 
   it('does nothing for a card that is already flipped', async () => {
-    await flipCard('1', 'bob')
-    await expect(flipCard('1', 'bob')).resolves.toBeUndefined()
+    await flipCard('alice', '1', 'bob')
+    await expect(flipCard('alice', '1', 'bob')).resolves.toBeUndefined()
   })
 
   it('refuses a round that is no longer current', async () => {
-    await expect(flipCard('0', 'bob')).rejects.toThrow('This round has closed')
+    await expect(flipCard('alice', '0', 'bob')).rejects.toThrow('This round has closed')
   })
 })
 
@@ -227,8 +227,8 @@ describe("the app's saveRatings()", () => {
     await saveSubmission('alice', '1', song)
     current.db = dbAs(env, 'bob')
     await saveSubmission('bob', '1', song)
-    await flipCard('1', 'alice')
-    await flipCard('1', 'bob')
+    await flipCard('bob', '1', 'alice')
+    await flipCard('bob', '1', 'bob')
   })
 
   it('passes the rules, and the second rater reveals', async () => {
@@ -259,5 +259,63 @@ describe("the app's saveRatings()", () => {
     await expect(saveRatings('1', 'alice', { bob: { vibe: 4 } })).rejects.toThrow(
       'Give every song a score',
     )
+  })
+})
+
+describe('the activity log', () => {
+  const song = {
+    link: 'https://youtu.be/abc',
+    title: 'Pata Pata',
+    artist: 'Miriam Makeba',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+
+  it('gets one entry per action, with nothing hidden in it', async () => {
+    current.db = dbAs(env, 'alice')
+    const { country: first } = await spin('alice', deadlineOptions(new Date(), tz).default)
+    const { country: second } = await reroll('alice')
+    await saveSubmission('alice', '1', song)
+    await saveSubmission('alice', '1', { ...song, notes: 'edited on time: not logged' })
+    current.db = dbAs(env, 'bob')
+    await saveSubmission('bob', '1', song)
+    await flipCard('bob', '1', 'alice')
+    await flipCard('bob', '1', 'bob')
+    await flipCard('bob', '1', 'bob')
+    await saveRatings('1', 'bob', { alice: { vibe: 4, discovery: 5, place: 3, replay: 2 } })
+    await saveRatings('1', 'bob', { alice: { vibe: 1, discovery: 5, place: 3, replay: 2 } })
+
+    const log = (await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))).docs
+      .map((d) => d.data())
+      .sort((a, b) => a.at.toMillis() - b.at.toMillis())
+    expect(log.map(({ type, actorId, payload }) => ({ type, actorId, payload }))).toEqual([
+      { type: 'spin', actorId: 'alice', payload: { country: first } },
+      { type: 'reroll', actorId: 'alice', payload: { from: first, to: second } },
+      { type: 'submit', actorId: 'alice', payload: { late: false } },
+      { type: 'submit', actorId: 'bob', payload: { late: false } },
+      { type: 'flip', actorId: 'bob', payload: { ownerId: 'alice' } },
+      { type: 'flip', actorId: 'bob', payload: { ownerId: 'bob' } },
+      { type: 'rate', actorId: 'bob', payload: {} },
+    ])
+  })
+
+  it('logs an edit that makes a song late', async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    await saveSubmission('alice', '1', song)
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}/rounds/1`)
+        .update({ deadline: Timestamp.fromMillis(Date.now() - 60_000) })
+    })
+    await saveSubmission('alice', '1', { ...song, link: 'https://youtu.be/xyz' })
+
+    const types = (await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))).docs
+      .map((d) => d.data().type)
+      .sort()
+    expect(types).toEqual(['late-edit', 'spin', 'submit'])
   })
 })

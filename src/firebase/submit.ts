@@ -1,5 +1,6 @@
 import { runTransaction, serverTimestamp } from 'firebase/firestore'
 import { songChanged, type Song } from '@/domain'
+import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, roundRef, submissionRef, type Group, type Round, type Submission } from './model'
 
@@ -43,6 +44,7 @@ export function saveSubmission(uid: string, roundId: string, song: Song): Promis
     if (!existing.exists()) {
       tx.set(submissionRef(roundId, uid), { ...song, edited: false })
       tx.update(roundRef(roundId), { [`submissionStatus.${uid}`]: status })
+      logActivity(tx, roundId, uid, 'submit', { late })
       return { created: true, late }
     }
 
@@ -51,6 +53,7 @@ export function saveSubmission(uid: string, roundId: string, song: Song): Promis
     tx.update(submissionRef(roundId, uid), { ...song })
     if (late && songChanged(before, song)) {
       tx.update(roundRef(roundId), { [`submissionStatus.${uid}`]: status })
+      logActivity(tx, roundId, uid, 'late-edit', {})
       return { created: false, late: true }
     }
     return { created: false, late: round.submissionStatus[uid]?.late ?? late }

@@ -8,11 +8,13 @@ import type { MemberWithId } from '@/session/useMembers'
 
 /** Reveal mode: a face-down card per submitted song, which any member can flip. */
 export function RevealPanel({
+  uid,
   roundId,
   round,
   memberIds,
   members,
 }: {
+  uid: string
   roundId: string
   round: Round
   memberIds: string[]
@@ -35,6 +37,7 @@ export function RevealPanel({
         {cards.map((card) => (
           <li key={card.uid}>
             <Card
+              uid={uid}
               roundId={roundId}
               card={card}
               member={members?.get(card.uid)}
@@ -48,11 +51,13 @@ export function RevealPanel({
 }
 
 function Card({
+  uid,
   roundId,
   card,
   member,
   song,
 }: {
+  uid: string
   roundId: string
   card: RevealCard
   member: MemberWithId | undefined
@@ -67,7 +72,7 @@ function Card({
     setBusy(true)
     setError(null)
     try {
-      await flipCard(roundId, card.uid)
+      await flipCard(uid, roundId, card.uid)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not flip the card')
       setBusy(false)

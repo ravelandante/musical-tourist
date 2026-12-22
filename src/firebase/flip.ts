@@ -1,4 +1,5 @@
 import { runTransaction, serverTimestamp } from 'firebase/firestore'
+import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, roundRef, submissionRef, type Group, type Round } from './model'
 
@@ -13,7 +14,7 @@ export class FlipError extends Error {
  * be undone. Flipping a card that's already face up (say, by someone else a moment earlier)
  * does nothing.
  */
-export function flipCard(roundId: string, ownerId: string): Promise<void> {
+export function flipCard(uid: string, roundId: string, ownerId: string): Promise<void> {
   return runTransaction(db, async (tx) => {
     const group = (await tx.get(groupRef())).data() as Group
     if (group.state.currentRoundId !== roundId) throw new FlipError()
@@ -22,5 +23,6 @@ export function flipCard(roundId: string, ownerId: string): Promise<void> {
 
     tx.update(submissionRef(roundId, ownerId), { flippedAt: serverTimestamp() })
     tx.update(roundRef(roundId), { [`flipped.${ownerId}`]: true })
+    logActivity(tx, roundId, uid, 'flip', { ownerId })
   })
 }

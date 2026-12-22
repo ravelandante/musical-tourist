@@ -57,6 +57,7 @@ export function Home() {
                 <>
                   <SubmitPanel uid={user.uid} roundId={group.state.currentRoundId} round={round} />
                   <RevealPanel
+                    uid={user.uid}
                     roundId={group.state.currentRoundId}
                     round={round}
                     memberIds={group.memberIds}

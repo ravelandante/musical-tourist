@@ -1,6 +1,7 @@
 import { runTransaction, serverTimestamp } from 'firebase/firestore'
 import { countries } from '@/data/countries'
 import { canReroll, drawPool, pickCountry, type MemberSeason, type RerollCheck } from '@/domain'
+import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, memberSeasonRef, roundRef, type Group, type Round } from './model'
 
@@ -62,6 +63,7 @@ export function reroll(uid: string): Promise<{ country: string }> {
     })
     tx.set(seasonRef, { rerollsUsed: (memberSeason?.rerollsUsed ?? 0) + 1, rejected })
     tx.update(groupRef(), { 'state.playedThisCycle': [...played, country] })
+    logActivity(tx, roundId, uid, 'reroll', { from: old, to: country })
     return { country }
   })
 }
