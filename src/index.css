@@ -17,6 +17,8 @@
   --star: #a87508;
   --star-off: #cdbfa6;
   --backdrop: rgb(30 20 15 / 0.6);
+  --airmail-red: #b8343c;
+  --airmail-blue: #24497e;
   --card-back-1: #efe5d0;
   --card-back-2: #e7dbc2;
   --shadow: 0 1px 2px rgb(60 40 20 / 0.12), 0 4px 12px rgb(60 40 20 / 0.08);
@@ -371,26 +373,118 @@ button.link {
   color: var(--ink-muted);
 }
 
-/* Reveal cards: postcards come with the passport look (roadmap step 24). */
+/* Reveal cards: postcards. Face down, the back (airmail edge, address lines, stamp box);
+   face up, the front, with a stripe in the owner's colour. */
 .cards {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .card {
-  border: 2px solid var(--line);
-  border-radius: 0.5rem;
+  position: relative;
   padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--member, var(--line));
+  border-radius: 3px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+
+.card .dot {
+  background: var(--member, var(--line));
 }
 
 .card[data-flipped='false'] {
+  min-height: 8.5rem;
+  display: grid;
+  align-content: space-between;
+  border: 7px solid transparent;
+  background:
+    linear-gradient(var(--paper-raised), var(--paper-raised)) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--airmail-red) 0 10px,
+        var(--paper-raised) 10px 16px,
+        var(--airmail-blue) 16px 26px,
+        var(--paper-raised) 26px 32px
+      )
+      border-box;
+}
+
+/* The back's furniture: address lines on the right, a stamp box above them. */
+.card[data-flipped='false']::before {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 42%;
+  height: 3.6rem;
   background: repeating-linear-gradient(
-    45deg,
-    var(--card-back-1) 0 8px,
-    var(--card-back-2) 8px 16px
+    to bottom,
+    transparent 0 1.1rem,
+    var(--line) 1.1rem calc(1.1rem + 1px)
   );
+  pointer-events: none;
+}
+
+.card[data-flipped='false']::after {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  width: 2.6rem;
+  height: 3rem;
+  border: 1.5px dashed var(--ink-faint);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.card[data-flipped='false'] > * {
+  position: relative;
+  z-index: 1;
+  max-width: 55%;
+  justify-self: start;
+}
+
+.card[data-flipped='false'] .card-owner {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.card[data-flipped='false'] .card-owner .state {
+  margin-left: 0.5rem;
+}
+
+.card[data-flipped='false'] .confirm {
+  max-width: 100%;
+  margin-right: 0;
+}
+
+.card[data-flipped='false']:has(.confirm)::before,
+.card[data-flipped='false']:has(.confirm)::after {
+  display: none;
+}
+
+.card[data-turning] {
+  animation: card-turn 0.6s ease-out;
+  transform-origin: center;
+}
+
+@keyframes card-turn {
+  from {
+    transform: perspective(60rem) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(60rem) rotateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-turning] {
+    animation: none;
+  }
 }
 
 .card p {

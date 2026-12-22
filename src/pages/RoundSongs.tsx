@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { categoryScore, roundOutcome, songScore, type MemberOutcome } from '@/domain'
 import type { Rating, Round } from '@/firebase/model'
 import { useFlippedSubmissions } from '@/session/useFlippedSubmissions'
@@ -74,9 +75,14 @@ function ArchiveSong({
   const categories = ratings?.find((r) => r.scores[outcome.uid])?.categoriesSnapshot ?? []
 
   return (
-    <article className="card" aria-label={`${name}'s song`} style={{ borderColor: member?.colour }}>
+    <article
+      className="card"
+      data-flipped
+      aria-label={`${name}'s song`}
+      style={{ '--member': member?.colour } as CSSProperties}
+    >
       <p className="card-owner">
-        <span className="dot" style={{ background: member?.colour }} />
+        <span className="dot" />
         {name}
         {outcome.state === 'late' && <span className="state">⏰ late</span>}
       </p>

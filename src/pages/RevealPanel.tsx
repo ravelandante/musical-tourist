@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { revealCards, type RevealCard } from '@/domain'
 import { flipCard } from '@/firebase/flip'
 import type { Round, Submission } from '@/firebase/model'
@@ -67,6 +67,13 @@ function Card({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const name = member?.displayName ?? '…'
+  // Turn the card over on screen only when it flips while you watch, not on every load.
+  const [wasFlipped, setWasFlipped] = useState(card.flipped)
+  const [turning, setTurning] = useState(false)
+  if (card.flipped !== wasFlipped) {
+    setWasFlipped(card.flipped)
+    setTurning(card.flipped)
+  }
 
   async function flip() {
     setBusy(true)
@@ -83,11 +90,12 @@ function Card({
     <article
       className="card"
       data-flipped={card.flipped}
+      data-turning={turning || undefined}
       aria-label={`${name}'s card`}
-      style={{ borderColor: member?.colour }}
+      style={{ '--member': member?.colour } as CSSProperties}
     >
       <p className="card-owner">
-        <span className="dot" style={{ background: member?.colour }} />
+        <span className="dot" />
         {name}
         {card.late && <span className="state">⏰ late</span>}
       </p>

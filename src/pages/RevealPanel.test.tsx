@@ -52,16 +52,16 @@ const SONG: Submission = {
   flippedAt: at,
 }
 
-const renderPanel = (r = round()) =>
-  render(
-    <RevealPanel
-      uid="alice"
-      roundId="1"
-      round={r}
-      memberIds={['alice', 'bob', 'cara']}
-      members={members}
-    />,
-  )
+const panel = (r: Round) => (
+  <RevealPanel
+    uid="alice"
+    roundId="1"
+    round={r}
+    memberIds={['alice', 'bob', 'cara']}
+    members={members}
+  />
+)
+const renderPanel = (r = round()) => render(panel(r))
 
 describe('RevealPanel', () => {
   beforeEach(() => {
@@ -118,6 +118,24 @@ describe('RevealPanel', () => {
     expect(alice).toHaveTextContent('Sung in Xhosa')
     expect(alice).toHaveTextContent('mbaqanga · jazz')
     expect(alice).toHaveTextContent('Found via: A record shop')
+  })
+
+  it('turns a card over on screen only when it flips while open', () => {
+    songs.current = new Map([['alice', SONG]])
+    const { rerender } = renderPanel(round({ flipped: { alice: true } }))
+    const alice = screen.getByRole('article', { name: "Alice's card" })
+    expect(alice).not.toHaveAttribute('data-turning')
+
+    songs.current = new Map([
+      ['alice', SONG],
+      ['cara', SONG],
+    ])
+    rerender(panel(round({ flipped: { alice: true, cara: true } })))
+    expect(screen.getByRole('article', { name: "Cara's card" })).toHaveAttribute(
+      'data-turning',
+      'true',
+    )
+    expect(alice).not.toHaveAttribute('data-turning')
   })
 
   it('says when a flip fails', async () => {
