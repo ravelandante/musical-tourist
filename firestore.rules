@@ -377,6 +377,107 @@ service cloud.firestore {
         && getAfter(path).data.get('flippedAt', null) == request.time;
     }
 
+    // --- Rating -----------------------------------------------------------------------------
+    // Saving a rating writes ratings/{uid} and, on the first save, sets ratedBy[uid] = true on
+    // the round in the same batch. The batch that leaves everyone who submitted in ratedBy may
+    // also set ratingsRevealed, which never goes back. A save scores every other song in every
+    // category, 1 to 5, and can be redone at any time, in any round, once every card is flipped.
+    // Ratings are hidden from the other members until revealed, or until the next spin.
+
+    function ratingPath(g, r, uid) {
+      return /databases/$(database)/documents/groups/$(g)/rounds/$(r)/ratings/$(uid);
+    }
+
+    // Keep in sync with DEFAULT_RATING_CATEGORIES in src/domain/rating.ts.
+    function defaultCategories() {
+      return [
+        { 'id': 'vibe', 'label': 'Vibe' },
+        { 'id': 'discovery', 'label': 'Discovery' },
+        { 'id': 'place', 'label': 'Sense of place' },
+        { 'id': 'replay', 'label': 'Replay' }
+      ];
+    }
+
+    function configCategories(g) {
+      return get(groupPath(g)).data.config.get('ratingCategories', defaultCategories());
+    }
+
+    // There are songs, and every card is face up.
+    function ratingOpenIn(round) {
+      return round.submissionStatus.size() > 0
+        && round.flipped.keys().hasAll(round.submissionStatus.keys());
+    }
+
+    function hasCategory(score, snap, i) {
+      return snap.size() <= i || snap[i].id in score;
+    }
+
+    // Rules can't loop, so up to 8 categories are checked one by one (MAX_RATING_CATEGORIES).
+    function usesCategories(score, snap) {
+      return score is map && snap.size() <= 8 && score.size() == snap.size()
+        && hasCategory(score, snap, 0) && hasCategory(score, snap, 1)
+        && hasCategory(score, snap, 2) && hasCategory(score, snap, 3)
+        && hasCategory(score, snap, 4) && hasCategory(score, snap, 5)
+        && hasCategory(score, snap, 6) && hasCategory(score, snap, 7);
+    }
+
+    // Song i (if there is one) has exactly the categories `ids`, each a whole 1 to 5.
+    function validStarsAt(scores, i, ids) {
+      return scores.size() <= i || (scores[i] is map
+        && scores[i].keys().hasOnly(ids) && scores[i].keys().hasAll(ids)
+        && scores[i].values().toSet().hasOnly([1, 2, 3, 4, 5]));
+    }
+
+    // The first song's categories are matched against the snapshot, and the rest against the
+    // first. Up to 8 songs are checked one by one (MAX_RATED_SONGS).
+    function validScores(scores, snap) {
+      return scores.size() > 0 && scores.size() <= 8
+        && usesCategories(scores[0], snap)
+        && validStarsAt(scores, 0, scores[0].keys()) && validStarsAt(scores, 1, scores[0].keys())
+        && validStarsAt(scores, 2, scores[0].keys()) && validStarsAt(scores, 3, scores[0].keys())
+        && validStarsAt(scores, 4, scores[0].keys()) && validStarsAt(scores, 5, scores[0].keys())
+        && validStarsAt(scores, 6, scores[0].keys()) && validStarsAt(scores, 7, scores[0].keys());
+    }
+
+    // `snap` is the categories the rating must keep: the config's on creation, its own after.
+    function validRating(g, r, uid, snap) {
+      let round = get(roundPath(g, r)).data;
+      let rating = request.resource.data;
+      let targets = round.submissionStatus.keys().removeAll([uid]);
+      return uid == request.auth.uid
+        && ratingOpenIn(round)
+        && rating.keys().hasOnly(['scores', 'categoriesSnapshot'])
+        && rating.keys().hasAll(['scores', 'categoriesSnapshot'])
+        && rating.categoriesSnapshot == snap
+        && rating.scores is map
+        && rating.scores.keys().hasOnly(targets)
+        && rating.scores.keys().hasAll(targets)
+        && validScores(rating.scores.values(), snap)
+        && getAfter(roundPath(g, r)).data.ratedBy.get(uid, false) == true;
+    }
+
+    // The round half: the rater added to ratedBy (alongside their rating), and/or the reveal.
+    function recordsRating(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      let rated = after.ratedBy.diff(before.ratedBy);
+      return after.diff(before).affectedKeys().hasOnly(['ratedBy', 'ratingsRevealed'])
+        && rated.changedKeys().size() == 0
+        && rated.removedKeys().size() == 0
+        && rated.addedKeys().hasOnly([uid])
+        && (rated.addedKeys().size() == 0
+          || (after.ratedBy[uid] == true && existsAfter(ratingPath(g, r, uid))))
+        && (after.ratingsRevealed == before.ratingsRevealed
+          || (before.ratingsRevealed == false && after.ratingsRevealed == true
+            && ratingOpenIn(before)
+            && after.ratedBy.keys().hasAll(before.submissionStatus.keys())));
+    }
+
+    function ratingsShown(g, r) {
+      return get(roundPath(g, r)).data.ratingsRevealed || !isCurrentRound(g, r);
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
@@ -385,7 +486,8 @@ service cloud.firestore {
         allow read: if isMember(g);
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
         allow update: if isMember(g)
-          && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r));
+          && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r)
+            || recordsRating(g, r));
 
         match /submissions/{uid} {
           // Hidden from everyone but its owner until its card is flipped.
@@ -393,6 +495,13 @@ service cloud.firestore {
             && (uid == request.auth.uid || 'flippedAt' in resource.data);
           allow create: if isMember(g) && validNewSubmission(g, r, uid);
           allow update: if isMember(g) && (validEdit(g, r, uid) || flipsCard(g, r, uid));
+        }
+
+        match /ratings/{uid} {
+          allow read: if isMember(g) && (uid == request.auth.uid || ratingsShown(g, r));
+          allow create: if isMember(g) && validRating(g, r, uid, configCategories(g));
+          allow update: if isMember(g)
+            && validRating(g, r, uid, resource.data.categoriesSnapshot);
         }
       }
 
