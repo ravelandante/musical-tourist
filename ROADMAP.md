@@ -114,7 +114,7 @@ Principles:
     - `react-simple-maps` with the 1:50m TopoJSON.
     - Pan and zoom that work on mobile.
     - Dot markers for tiny places.
-20. **Ratings view:**
+20. ✅ **Ratings view:**
     - Countries shaded by average rating, the current country outlined, and a counter.
 21. **Country panel:** tap a country to see its songs, players, notes, ratings and spinner.
 22. **Route view:**
