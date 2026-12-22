@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { geoArea } from 'd3-geo'
+import mapshaper from 'mapshaper'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CONTINENTS, flagEmoji, type Continent, type Country } from '../../src/data/country.ts'
 import { CONTINENT, EXCLUDE, MERGE_INTO, NAME } from './curation.ts'
@@ -25,6 +26,10 @@ const cachePath = resolve(
   `.cache/natural-earth/ne_50m_admin_0_countries-${NE_VERSION}.geojson`,
 )
 const outPath = resolve(root, 'src/data/countries.json')
+const mapPath = resolve(root, 'public/world-50m.topo.json')
+
+/** Share of the map's detail kept when simplifying: enough for borders to look right, light on mobile. */
+const MAP_DETAIL = '20%'
 
 interface NeProps {
   ADM0_A3: string
@@ -111,11 +116,33 @@ async function main() {
     resolve(root, 'firestore.rules'),
     countries.map((c) => c.code),
   )
+  await writeMap(features, countries)
   const tiny = countries.filter((c) => c.tiny).length
   console.log(
     `Wrote ${countries.length} places (${tiny} tiny) from ${features.length} shapes ` +
       `(${Object.keys(EXCLUDE).length} excluded, ${Object.keys(MERGE_INTO).length} merged)`,
   )
+}
+
+/**
+ * Writes the TopoJSON world map: one geometry per place, with its ISO code as the id.
+ * Excluded shapes are dropped, and merged ones are dissolved into the place they belong to.
+ */
+async function writeMap(features: NeFeature[], countries: Country[]) {
+  const codeOf = new Map(countries.flatMap((c) => c.shapes.map((a3) => [a3, c.code] as const)))
+  const input = {
+    type: 'FeatureCollection',
+    features: features.flatMap((f) => {
+      const code = codeOf.get(f.properties.ADM0_A3)
+      return code ? [{ type: 'Feature', properties: { code }, geometry: f.geometry }] : []
+    }),
+  }
+  const out = await mapshaper.applyCommands(
+    `-i in.json -dissolve code -simplify ${MAP_DETAIL} weighted keep-shapes ` +
+      `-rename-layers countries -o out.json format=topojson quantization=1e5 id-field=code`,
+    { 'in.json': input },
+  )
+  writeFileSync(mapPath, String(out['out.json']) + '\n')
 }
 
 main().catch((err) => {
