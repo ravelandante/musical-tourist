@@ -1,4 +1,4 @@
-import { isRoundDone, type RoundProgress } from '@/domain/round'
+import { allCardsFlipped, type RoundProgress } from '@/domain/round'
 
 /** One rating category, as stored in `group.config.ratingCategories`. */
 export interface RatingCategory {
@@ -35,7 +35,7 @@ export interface RatingRound extends RoundProgress {
 
 /** Rating opens once there are songs and every card has been flipped. */
 export function ratingOpen(round: RoundProgress): boolean {
-  return Object.keys(round.submissionStatus).length > 0 && isRoundDone(round)
+  return Object.keys(round.submissionStatus).length > 0 && allCardsFlipped(round)
 }
 
 /** The songs `rater` rates: everyone else's who submitted, in turn order. */

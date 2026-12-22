@@ -2,11 +2,11 @@ import { runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore'
 import { countries } from '@/data/countries'
 import {
   drawPool,
-  isRoundDone,
   nextRoundId,
   nextSpinner,
   pickCountry,
   seasonOf,
+  spinLock,
   type MemberSeason,
 } from '@/domain'
 import { db } from './index'
@@ -14,15 +14,19 @@ import { groupRef, memberSeasonRef, roundRef, type Group, type Round } from './m
 
 const ALL_CODES = countries.map((c) => c.code)
 
-export type SpinErrorReason = 'not-your-turn' | 'round-not-done'
+export type SpinErrorReason = 'not-your-turn' | 'face-down' | 'no-songs'
+
+const MESSAGES: Record<SpinErrorReason, string> = {
+  'not-your-turn': "It's not your turn to spin",
+  'face-down': 'Some cards are still face down',
+  'no-songs': 'No songs are in yet: the spin unlocks at the deadline',
+}
 
 export class SpinError extends Error {
   readonly reason: SpinErrorReason
 
   constructor(reason: SpinErrorReason) {
-    super(
-      reason === 'not-your-turn' ? "It's not your turn to spin" : 'Some cards are still face down',
-    )
+    super(MESSAGES[reason])
     this.reason = reason
   }
 }
@@ -44,7 +48,8 @@ export function spin(uid: string, deadline: Date): Promise<SpinResult> {
 
     if (state.currentRoundId !== null) {
       const current = (await tx.get(roundRef(state.currentRoundId))).data() as Round
-      if (!isRoundDone(current)) throw new SpinError('round-not-done')
+      const lock = spinLock({ ...current, deadline: current.deadline.toDate() }, new Date())
+      if (lock) throw new SpinError(lock)
     }
 
     const season = seasonOf(new Date(), group.timezone)

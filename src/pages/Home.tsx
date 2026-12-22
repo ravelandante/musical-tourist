@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { countriesByCode } from '@/data/countries'
-import { isRoundDone } from '@/domain'
+import { spinUnlocked } from '@/domain'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
+import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
 import { RatingPanel } from './RatingPanel'
 import { RerollPanel } from './RerollPanel'
@@ -16,11 +17,14 @@ export function Home() {
   const { user, group } = useMember()
   const members = useMembers()
   const round = useRound(group.state.currentRoundId)
+  const now = useNow()
   const me = members?.get(user.uid)
   const name = (uid: string) => members?.get(uid)?.displayName ?? '…'
 
   const nextSpinner = group.state.nextSpinnerId
-  const canMoveOn = round === null || (round !== undefined && isRoundDone(round))
+  const canMoveOn =
+    round === null ||
+    (round !== undefined && spinUnlocked({ ...round, deadline: round.deadline.toDate() }, now))
 
   return (
     <main className="page">

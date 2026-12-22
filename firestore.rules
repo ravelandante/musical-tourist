@@ -104,11 +104,17 @@ service cloud.firestore {
       return exists(path) ? get(path).data.rejected : [];
     }
 
-    // Every card of the current round has been flipped (true if there is no round yet).
+    // The current round lets the next spin happen (true if there is no round yet): every card
+    // has been flipped, and either a song is in or the deadline has passed.
+    // Mirrors spinUnlocked() in src/domain/round.ts.
     function currentRoundDone(g, state) {
-      return state.currentRoundId == null || (
-        get(roundPath(g, state.currentRoundId)).data.flipped.keys()
-          .hasAll(get(roundPath(g, state.currentRoundId)).data.submissionStatus.keys()));
+      return state.currentRoundId == null
+        || roundDone(get(roundPath(g, state.currentRoundId)).data);
+    }
+
+    function roundDone(round) {
+      return round.flipped.keys().hasAll(round.submissionStatus.keys())
+        && (round.submissionStatus.size() > 0 || request.time > round.deadline);
     }
 
     // Mirrors drawPool() in src/domain/pool.ts: all − played − rejected. Rejections are ignored

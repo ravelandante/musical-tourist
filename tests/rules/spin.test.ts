@@ -307,7 +307,7 @@ describe('the refill', () => {
 })
 
 describe('a later spin', () => {
-  /** Round 1 was alice's; it's bob's turn for round 2. */
+  /** Round 1 was alice's, and its deadline has passed; it's bob's turn for round 2. */
   async function seedRound1(round: Record<string, unknown>) {
     await setDocs({
       [`groups/${G}/rounds/1`]: {
@@ -315,8 +315,8 @@ describe('a later spin', () => {
         season: SEASON,
         spinnerId: 'alice',
         turnIndex: 0,
-        spunAt: Timestamp.now(),
-        deadline: sundayDeadline(0),
+        spunAt: Timestamp.fromMillis(Date.now() - WEEK_MS),
+        deadline: Timestamp.fromMillis(Date.now() - HOUR_MS),
         country: 'ZA',
         rerolls: [],
         submissionStatus: {},
@@ -352,9 +352,28 @@ describe('a later spin', () => {
     await assertSucceeds(bobSpins())
   })
 
-  it('goes ahead if nobody submitted', async () => {
+  it('goes ahead before the deadline once every card is flipped', async () => {
+    await seedRound1({
+      submissionStatus: submitted,
+      flipped: { alice: true, bob: true },
+      deadline: sundayDeadline(0),
+    })
+    await assertSucceeds(bobSpins())
+  })
+
+  it('waits for the deadline if nobody submitted', async () => {
+    await seedRound1({ deadline: sundayDeadline(0) })
+    await assertFails(bobSpins())
+  })
+
+  it('goes ahead if nobody submitted and the deadline has passed', async () => {
     await seedRound1({})
     await assertSucceeds(bobSpins())
+  })
+
+  it('still waits for face-down cards after the deadline', async () => {
+    await seedRound1({ submissionStatus: submitted, flipped: { alice: true } })
+    await assertFails(bobSpins())
   })
 
   it('wraps the turn order back to the first member', async () => {

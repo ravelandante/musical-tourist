@@ -49,7 +49,15 @@ describe("the app's spin()", () => {
     const first = await spin('alice', thisSunday)
     expect(first.roundId).toBe('1')
 
+    // Nobody submitted, so round 1 only lets the next spin through once its deadline has passed.
     current.db = dbAs(env, 'bob')
+    await expect(spin('bob', sundayAfter)).rejects.toThrow('No songs are in yet')
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}/rounds/1`)
+        .update({ deadline: Timestamp.fromMillis(Date.now() - 60_000) })
+    })
     const second = await spin('bob', sundayAfter)
     expect(second.roundId).toBe('2')
     expect(second.country).not.toBe(first.country)
