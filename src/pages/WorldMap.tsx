@@ -5,6 +5,7 @@ import {
   ComposableMap,
   Geographies,
   Geography,
+  Line,
   Marker,
   Sphere,
   ZoomableGroup,
@@ -12,7 +13,7 @@ import {
 } from 'react-simple-maps'
 import type { Topology } from 'topojson-specification'
 import { countries, countriesByCode, type Country } from '@/data/countries'
-import { scoreStep, type CountryScore } from '@/domain'
+import { scoreStep, type CountryScore, type Route, type RoutePlace } from '@/domain'
 
 /** Served from public/; built by `npm run build:countries`. */
 export const MAP_URL = '/world-50m.topo.json'
@@ -36,11 +37,16 @@ interface Props {
   current?: string | null
   selected: string | null
   onSelect: (code: string) => void
+  /** Set for the route view: its dots and arcs are drawn over neutral land. */
+  route?: Route
+  /** How many of the route's legs to draw, while it plays. All of them if unset. */
+  legsShown?: number
 }
 
 /** The world, one shape per place, with dots for places too small to tap. Pans and zooms. */
 export function WorldMap(props: Props) {
   const { geography = MAP_URL, scores = NO_SCORES, current = null, selected, onSelect } = props
+  const { route, legsShown } = props
   const [view, setView] = useState(START)
   const zoomBy = (factor: number) =>
     setView((v) => ({
@@ -52,7 +58,7 @@ export function WorldMap(props: Props) {
   const raised = [current, selected].filter((code) => code && !countriesByCode.get(code)?.tiny)
 
   return (
-    <div className="world-map">
+    <div className="world-map" data-view={route ? 'route' : 'ratings'}>
       <ComposableMap
         projection={projection}
         width={WIDTH}
@@ -133,6 +139,7 @@ export function WorldMap(props: Props) {
               />
             )
           })}
+          {route && <RouteLayer route={route} legsShown={legsShown} onSelect={onSelect} />}
         </ZoomableGroup>
       </ComposableMap>
       <div className="map-controls">
@@ -147,6 +154,69 @@ export function WorldMap(props: Props) {
         </button>
       </div>
     </div>
+  )
+}
+
+/**
+ * The route's arcs and numbered dots, up to `legsShown` legs. Places are reached by the first
+ * dot or by a drawn leg. The dots are for pointers only: each place is already a button.
+ */
+function RouteLayer(props: { route: Route; legsShown?: number; onSelect: Props['onSelect'] }) {
+  const { route, onSelect } = props
+  const legs = route.legs.slice(0, props.legsShown ?? route.legs.length)
+  const reached = new Set([
+    ...route.places.slice(0, 1).map((p) => p.code),
+    ...legs.map((l) => l.to),
+  ])
+  const at = (code: string) => countriesByCode.get(code)?.label
+  return (
+    <g className="map-route">
+      {legs.map((leg, i) => {
+        const from = at(leg.from)
+        const to = at(leg.to)
+        return (
+          from &&
+          to && (
+            <Line
+              key={i}
+              from={from}
+              to={to}
+              pathLength={1}
+              className="map-leg"
+              data-current={leg.current}
+            />
+          )
+        )
+      })}
+      {route.places
+        .filter((p) => reached.has(p.code))
+        .map((place) => (
+          <RouteDot key={place.code} place={place} onSelect={onSelect} />
+        ))}
+    </g>
+  )
+}
+
+/** A route stop: a dot that stays the same size at any zoom, with its round numbers beside it. */
+function RouteDot({ place, onSelect }: { place: RoutePlace; onSelect: Props['onSelect'] }) {
+  const { k } = useZoomPanContext()
+  const label = countriesByCode.get(place.code)?.label
+  if (!label) return null
+  return (
+    <Marker
+      coordinates={label}
+      className="map-stop"
+      data-code={place.code}
+      data-visited={place.visited}
+      aria-hidden
+      onClick={() => onSelect(place.code)}
+    >
+      <circle className="map-dot-hit" r={10 / k} />
+      <circle className="map-stop-mark" r={4 / k} />
+      <text className="map-stop-number" x={6 / k} y={-5 / k} fontSize={11 / k}>
+        {place.numbers.join(' · ')}
+      </text>
+    </Marker>
   )
 }
 

@@ -398,6 +398,8 @@ button {
   --score-5: #8f2d33;
   --map-land: #e2dfd8;
   --map-current: #1f6fb2;
+  --map-visited: #efd9b4;
+  --map-route: #7a2430;
 }
 
 .map-sea {
@@ -509,6 +511,81 @@ button {
   stroke: #fff;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+
+/* The route view: played places lightly tinted, so the route reads over them. */
+.world-map[data-view='route'] .map-country[data-status='rated'],
+.world-map[data-view='route'] .map-country[data-status='unrated'],
+.world-map[data-view='route'] .map-dot[data-status='rated'] .map-dot-mark,
+.world-map[data-view='route'] .map-dot[data-status='unrated'] .map-dot-mark {
+  fill: var(--map-visited);
+}
+
+.map-leg {
+  fill: none;
+  stroke: var(--map-route);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  /* Each leg draws itself in when it's added: pathLength is 1. */
+  stroke-dasharray: 1;
+  animation: map-leg-draw 0.5s ease-out both;
+}
+
+.map-leg[data-current='true'] {
+  stroke-dasharray: 0.012 0.012;
+  animation: map-fade-in 0.5s ease-out both;
+}
+
+.map-stop {
+  cursor: pointer;
+  animation: map-fade-in 0.3s ease-out both;
+}
+
+.map-stop-mark {
+  fill: var(--map-route);
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-stop[data-visited='false'] .map-stop-mark {
+  fill: #fff;
+  stroke: var(--map-route);
+}
+
+.map-stop-number {
+  fill: var(--map-route);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+@keyframes map-leg-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes map-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-leg,
+  .map-stop {
+    animation: none;
+  }
 }
 
 .map-controls {

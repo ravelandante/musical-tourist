@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import type { Topology } from 'topojson-specification'
 import { describe, expect, it, vi } from 'vitest'
 import { countries } from '@/data/countries'
+import type { Route } from '@/domain'
 import raw from '../../public/world-50m.topo.json?raw'
 import { WorldMap } from './WorldMap'
 
@@ -144,6 +145,62 @@ describe('WorldMap', () => {
         'data-current',
         'true',
       )
+    })
+  })
+
+  describe('route view', () => {
+    const route: Route = {
+      places: [
+        { code: 'ZA', numbers: [1, 4], visited: true, current: false },
+        { code: 'FR', numbers: [2], visited: true, current: false },
+        { code: 'JP', numbers: [3], visited: false, current: true },
+      ],
+      legs: [
+        { from: 'ZA', to: 'FR', current: false },
+        { from: 'FR', to: 'JP', current: false },
+        { from: 'JP', to: 'ZA', current: true },
+      ],
+    }
+    const stops = (container: HTMLElement) =>
+      [...container.querySelectorAll('.map-stop')].map((s) => s.textContent)
+
+    it('draws a numbered dot per place and an arc per leg', () => {
+      const { container } = renderMap(null, { route })
+      expect(container.querySelector('.world-map')).toHaveAttribute('data-view', 'route')
+      expect(stops(container)).toEqual(['1 · 4', '2', '3'])
+      const legs = container.querySelectorAll('path.map-leg')
+      expect(legs).toHaveLength(3)
+      expect(legs[2]).toHaveAttribute('data-current', 'true')
+      expect(container.querySelector('[data-code="JP"].map-stop')).toHaveAttribute(
+        'data-visited',
+        'false',
+      )
+    })
+
+    it('draws only the legs shown so far, and the places they reach', () => {
+      const { container } = renderMap(null, { route, legsShown: 1 })
+      expect(container.querySelectorAll('path.map-leg')).toHaveLength(1)
+      expect(stops(container)).toEqual(['1 · 4', '2'])
+    })
+
+    it('starts at the first place', () => {
+      const { container } = renderMap(null, { route, legsShown: 0 })
+      expect(container.querySelectorAll('path.map-leg')).toHaveLength(0)
+      expect(stops(container)).toEqual(['1 · 4'])
+    })
+
+    it('selects a place by tapping its dot, keeping the shape as its only button', () => {
+      const { container, onSelect } = renderMap(null, { route })
+      const dot = container.querySelector('[data-code="FR"].map-stop')!
+      expect(dot).toHaveAttribute('aria-hidden', 'true')
+      tap(dot)
+      expect(onSelect).toHaveBeenCalledWith('FR')
+    })
+
+    it('draws no route in the ratings view', () => {
+      const { container } = renderMap()
+      expect(container.querySelector('.world-map')).toHaveAttribute('data-view', 'ratings')
+      expect(container.querySelector('.map-route')).toBeNull()
     })
   })
 })
