@@ -75,7 +75,7 @@ Principles:
       - Others can't read an unflipped song.
       - Late status is calculated by the server.
       - No new submissions after the next spin.
-11. **This Round page (rough):**
+11. ✅ **This Round page (rough):**
     - The country, the deadline in local time, who has submitted (on time or late), and your own submission.
 
 **Done when:** both of you can sign in, one of you spins (and re-rolls if you want), and both of you submit, all in production. *Deploy and smoke-test on real phones before Sunday 3 Jan.*
