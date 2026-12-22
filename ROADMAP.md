@@ -54,7 +54,7 @@ Principles:
    - `nextSpinner(memberIds, currentSpinner)`
    - `submissionStatus(submittedAt, deadline, nextSpinAt)`, returning on time, late or missed
    - `seasonOf(spunAt, tz)`
-7. **Auth & membership:**
+7. ✅ **Auth & membership:**
    - Google sign-in.
    - A "not in this group" screen.
    - Invite link creation and redemption (one-time).
