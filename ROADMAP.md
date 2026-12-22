@@ -12,6 +12,7 @@ There's a hard date: **the Season 1 opening spin is around Sunday 3 January 2027
 | **M2: First reveal** | Sun 10 Jan | Flip cards, rate, next spin |
 | **M3: The map** | ~end of Jan | The payoff. It works once there's data to show |
 | **M4: Stats & polish** | ~Feb | Only meaningful once there are several rounds |
+| **M4.5: Layout & navigation** | before steps 25–28 | Those steps add UI to the postcards, the submit form and Profile, so they're built into the new layout once rather than twice |
 | **Later** | — | Spotify auto-add, globe, themes, recap, reminders |
 
 Principles:
@@ -156,10 +157,49 @@ Admins (`group.adminIds`, set in the Firebase console) get an Admin page for cor
     - Re-rolls used in it stay used.
     - The first spin of a new cycle can't be voided (its rollback would need the previous cycle's whole list).
 
+## M4.5: Layout & navigation
+
+A restructure, not a new look: the passport identity stays (cover band, paper, Fraunces, stamps, postcards). The aim is an uncluttered app where each page shows what matters now. It comes **before steps 25–28**, so their UI is built straight into the new pieces. Structural motion lands with each step and respects reduced motion; decorative polish and a globe map wait for a later pass.
+
+34. **App shell:**
+    - A slim passport-cover header with the name and your avatar (colour dot and initial), which opens Profile.
+    - Four destinations: **Round · Map · Journal · Stats**. A bottom tab bar with icons on phones, tabs in the header on laptops.
+    - Archive is renamed **Journal** (`/archive` redirects to `/journal`). The Admin link moves into Profile, for admins only.
+    - Widths per page instead of one 36rem column: wide on Round and Map, two columns on Stats on laptops.
+35. **Round ticket and action card (Home):**
+    - A ticket-style round header: number, country and flag, spinner, deadline countdown, and an itinerary strip for the turn order (`● Fynn → ○ Alex`).
+    - One action card for the current phase and your place in it (submit, waiting, flip, rate, spin or waiting for a spin). The re-roll offer sits inside it. It cross-fades between phases.
+    - A finished round's ticket gets a "visited" stamp and the card switches to the spin.
+    - "Last round" and the turn order list leave Home. The activity log becomes a collapsed round log at the foot of the page.
+36. **Submit form:**
+    - The link first, with the embed previewed as soon as it's valid. Then title and artist. Notes stay visible.
+    - Tags, year and "how I found it" go under "Add details (optional)".
+    - Once submitted, your song shows as a checked-in luggage tag: title, artist, embed, on time or late, and Edit.
+37. **Postcards (reveal and rating together):**
+    - Face-down postcards with the owner's colour and a "late" airmail sticker. "Tap again to flip" replaces the separate confirm.
+    - A flipped postcard shows the embed, title, artist and notes.
+    - Once every card is flipped, stars appear on each postcard you can rate, with a sticky "Save ratings · n of m" bar.
+    - Once ratings are revealed, each postcard shows its scores, and the best song gets a "best find" stamp.
+    - A 2–3 column grid on laptops for presenting.
+38. **Journal:**
+    - A grid of stamps by season, newest first.
+    - A page per round at `/journal/:n`: the ticket, the postcards with scores, the on time / late / missed summary, and the round's log.
+39. **Map:**
+    - Full-bleed, with floating controls: the Ratings | Route toggle (and ▶ Play), a counter chip ("23 / 231 · 4 / 6 continents") and a Key chip that opens the legend.
+    - The country panel as a bottom sheet on phones and a side drawer on laptops, linking to the Journal's round pages.
+40. **Stats dashboard:**
+    - A segmented "2027 | All time" filter and a hero row of headline figures.
+    - One card per section: Top 5, Head to head, Coverage, Discovery, Reliability. No new stats.
+41. **Profile:**
+    - A passport ID card: name, colour and "member since", edited in place.
+    - Settings rows: Invite someone, Turn order (with step 28), Admin (admins only), Sign out.
+42. **Page transitions:** the View Transitions API between tabs and into round pages (a stamp grows into its round's ticket), with an instant fallback and none under reduced motion.
+
 ## Later (unscheduled)
 
 - One-tap "add to Spotify playlist" (a Spotify login in the browser; check the Personal-tier rules again first)
 - A 3D globe version of the wheel (`react-globe.gl`, reusing the same draw)
+- A globe view for the map, with the visual polish pass after M4.5 (ticket stamping, route lines on the ticket, paper details)
 - Themed weeks
 - A year-end recap ("Wrapped")
 - Reminders (Blaze plan + Cloud Functions)
