@@ -1,3 +1,5 @@
+import { countriesByCode } from '@/data/countries'
+
 const FORMAT: Intl.DateTimeFormatOptions = {
   weekday: 'short',
   day: 'numeric',
@@ -11,4 +13,10 @@ export function formatTime(date: Date, groupTz: string): string {
   const local = date.toLocaleString(undefined, FORMAT)
   const group = date.toLocaleString(undefined, { ...FORMAT, timeZone: groupTz })
   return local === group ? local : `${local} (${group} group time)`
+}
+
+/** A country's flag and name, or its code if it isn't in the dataset. */
+export function countryLabel(code: string): string {
+  const country = countriesByCode.get(code)
+  return country ? `${country.flag} ${country.name}` : code
 }

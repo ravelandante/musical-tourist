@@ -1,14 +1,16 @@
 import { Link } from 'react-router'
-import { countriesByCode } from '@/data/countries'
-import { spinUnlocked } from '@/domain'
+import { previousRoundId, spinUnlocked } from '@/domain'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
+import { countryLabel } from './format'
+import { LastRound } from './LastRound'
 import { RatingPanel } from './RatingPanel'
 import { RerollPanel } from './RerollPanel'
 import { RevealPanel } from './RevealPanel'
 import { RoundStatus } from './RoundStatus'
+import { SpinLockNote } from './SpinLockNote'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
 
@@ -17,6 +19,7 @@ export function Home() {
   const { user, group } = useMember()
   const members = useMembers()
   const round = useRound(group.state.currentRoundId)
+  const lastRound = useRound(previousRoundId(group.state.currentRoundId))
   const now = useNow()
   const me = members?.get(user.uid)
   const name = (uid: string) => members?.get(uid)?.displayName ?? '…'
@@ -75,6 +78,12 @@ export function Home() {
               )}
             </section>
           )}
+          {round && (
+            <SpinLockNote
+              round={round}
+              nextSpinner={nextSpinner === user.uid ? 'you' : name(nextSpinner)}
+            />
+          )}
           {canMoveOn &&
             (nextSpinner === user.uid ? (
               <SpinPanel uid={user.uid} group={group} />
@@ -83,6 +92,9 @@ export function Home() {
                 Waiting for <strong>{name(nextSpinner)}</strong> to spin.
               </p>
             ))}
+          {lastRound && (
+            <LastRound round={lastRound} memberIds={group.memberIds} members={members} />
+          )}
         </>
       )}
 
@@ -100,9 +112,4 @@ export function Home() {
       </p>
     </main>
   )
-}
-
-const countryLabel = (code: string) => {
-  const country = countriesByCode.get(code)
-  return country ? `${country.flag} ${country.name}` : code
 }

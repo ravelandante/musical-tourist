@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { allCardsFlipped, nextRoundId, spinLock, spinUnlocked } from '@/domain/round'
+import {
+  allCardsFlipped,
+  nextRoundId,
+  previousRoundId,
+  spinLock,
+  spinUnlocked,
+} from '@/domain/round'
 
 describe('nextRoundId', () => {
   it('starts at 1', () => {
@@ -10,6 +16,18 @@ describe('nextRoundId', () => {
     expect(nextRoundId('1')).toBe('2')
     expect(nextRoundId('9')).toBe('10')
     expect(nextRoundId('99')).toBe('100')
+  })
+})
+
+describe('previousRoundId', () => {
+  it('is null before round 2', () => {
+    expect(previousRoundId(null)).toBeNull()
+    expect(previousRoundId('1')).toBeNull()
+  })
+
+  it('counts down numerically', () => {
+    expect(previousRoundId('2')).toBe('1')
+    expect(previousRoundId('10')).toBe('9')
   })
 })
 

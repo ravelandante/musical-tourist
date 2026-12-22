@@ -11,6 +11,13 @@ export function nextRoundId(currentRoundId: string | null): string {
   return currentRoundId === null ? '1' : String(Number(currentRoundId) + 1)
 }
 
+/** The round before this one, or null if this is the first (or there is none). */
+export function previousRoundId(currentRoundId: string | null): string | null {
+  return currentRoundId === null || currentRoundId === '1'
+    ? null
+    : String(Number(currentRoundId) - 1)
+}
+
 /** Every submitted card has been flipped (trivially true if nobody has submitted). */
 export function allCardsFlipped(round: RoundProgress): boolean {
   return Object.keys(round.submissionStatus).every((uid) => uid in round.flipped)
