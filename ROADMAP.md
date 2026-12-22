@@ -99,8 +99,8 @@ Principles:
     - A round with no songs unlocks at its deadline, so a fresh spin can't be skipped by accident.
     - Members who joined after the spin can't miss that round.
 16. ✅ **Activity log:** each action writes an entry, shown on the round.
-17. **The wheel:**
-    - An animated SVG wheel with slices coloured by continent and a magnified pointer label.
+17. ✅ **The wheel:**
+    - An animated SVG wheel (8 seconds) with slices coloured by continent and a magnified pointer label. Countries already played this cycle aren't on it.
     - The result is saved first, then the animation runs.
     - Rejected countries are greyed.
     - The animation works properly with `prefers-reduced-motion`.

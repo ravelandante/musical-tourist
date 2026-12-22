@@ -80,7 +80,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - The submit/edit form for your own song.
 - Reveal mode: face-down cards that any member can flip.
 - Rating panel (opens once every card is flipped).
-- **Wheel:** one wheel with a thin slice for each country in the spinner's pool, coloured by continent, with a magnified label next to the pointer. The result is drawn and saved **before** the animation starts, and the animation lands on it. Countries the spinner has rejected show as greyed slices.
+- **Wheel:** one wheel with a thin slice for each country in the spinner's pool, coloured by continent, with a magnified label next to the pointer. The result is drawn and saved **before** the animation starts, and the animation lands on it. Countries the spinner has rejected show as greyed slices. Countries already played this cycle aren't on the wheel at all. The spin takes 8 seconds (it can be skipped), and re-rolls land on the same wheel.
 - Activity log.
 
 ### Map
