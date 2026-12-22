@@ -1,10 +1,10 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings() and setNextSpinner() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner() and changeDeadline() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
-import { setNextSpinner } from '@/firebase/admin'
+import { changeDeadline, setNextSpinner } from '@/firebase/admin'
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
@@ -313,6 +313,63 @@ describe("the app's setNextSpinner()", () => {
   it('refuses members who are not admins', async () => {
     current.db = dbAs(env, 'bob')
     await expect(setNextSpinner('bob', 'bob')).rejects.toThrow()
+  })
+})
+
+describe("the app's changeDeadline()", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ adminIds: ['alice'] })
+    })
+  })
+
+  it('passes the rules, re-marks songs, and logs the move', async () => {
+    current.db = dbAs(env, 'alice')
+    const { thisSunday } = deadlineOptions(new Date(), tz)
+    await spin('alice', thisSunday)
+    // Spun an hour ago, so a deadline of a minute ago is after the spin.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}/rounds/1`)
+        .update({ spunAt: Timestamp.fromMillis(Date.now() - 3_600_000) })
+    })
+    current.db = dbAs(env, 'bob')
+    await saveSubmission('bob', '1', {
+      link: 'https://example.com/song',
+      title: 'Song',
+      artist: 'Someone',
+      notes: '',
+      tags: [],
+      year: null,
+      foundHow: '',
+    })
+
+    // Bob was on time; a deadline of a minute ago makes him late.
+    current.db = dbAs(env, 'alice')
+    const earlier = new Date(Date.now() - 60_000)
+    expect(await changeDeadline('alice', '1', earlier)).toEqual({ bob: true })
+
+    const round = (await getDoc(doc(current.db, `groups/${G}/rounds/1`))).data()
+    expect(round?.deadline.toMillis()).toBe(earlier.getTime())
+    expect(round?.submissionStatus.bob.late).toBe(true)
+    const log = await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))
+    const entry = log.docs.map((d) => d.data()).find((e) => e.type === 'deadline')
+    expect(entry?.payload).toEqual({ from: thisSunday.getTime(), to: earlier.getTime() })
+
+    // And back again.
+    expect(await changeDeadline('alice', '1', thisSunday)).toEqual({ bob: false })
+  })
+
+  it('refuses members who are not admins', async () => {
+    current.db = dbAs(env, 'alice')
+    const { thisSunday, sundayAfter } = deadlineOptions(new Date(), tz)
+    await spin('alice', thisSunday)
+    current.db = dbAs(env, 'bob')
+    await expect(changeDeadline('bob', '1', sundayAfter)).rejects.toThrow()
   })
 })
 

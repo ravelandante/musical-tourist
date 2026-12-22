@@ -15,6 +15,11 @@ export function formatTime(date: Date, groupTz: string): string {
   return local === group ? local : `${local} (${group} group time)`
 }
 
+/** A time in the viewer's zone only: "Sun 10 Jan, 16:00". */
+export function formatLocalTime(date: Date): string {
+  return date.toLocaleString(undefined, FORMAT)
+}
+
 /** A country's flag and name, or its code if it isn't in the dataset. */
 export function countryLabel(code: string): string {
   const country = countriesByCode.get(code)

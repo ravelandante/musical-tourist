@@ -167,3 +167,92 @@ describe('the next-spinner log entry', () => {
     await assertFails(add('alice', entry('alice', { from: 'bob', to: 'cara', why: 'away' })))
   })
 })
+
+describe('changing the deadline', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const ROUND = `groups/${G}/rounds/1`
+  const update = (uid: string, data: Record<string, unknown>) =>
+    updateDoc(doc(dbAs(env, uid), ROUND), data)
+  const inDays = (days: number) => Timestamp.fromMillis(Date.now() + days * DAY)
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(ROUND)
+        .update({
+          spunAt: Timestamp.fromMillis(Date.now() - 2 * DAY),
+          deadline: inDays(3),
+          submissionStatus: { bob: { at: Timestamp.now(), late: false } },
+        })
+    })
+  })
+
+  it('lets an admin move it later, earlier, or to now', async () => {
+    await assertSucceeds(update('alice', { deadline: inDays(10) }))
+    await assertSucceeds(update('alice', { deadline: inDays(1) }))
+    await assertSucceeds(update('alice', { deadline: Timestamp.now() }))
+  })
+
+  it('lets songs already in be re-marked in the same write', async () => {
+    await assertSucceeds(
+      update('alice', { deadline: inDays(-1), 'submissionStatus.bob.late': true }),
+    )
+  })
+
+  it('refuses members who are not admins', async () => {
+    await assertFails(update('bob', { deadline: inDays(10) }))
+  })
+
+  it('refuses a time before the spin, or more than four weeks away', async () => {
+    await assertFails(update('alice', { deadline: inDays(-3) }))
+    await assertFails(update('alice', { deadline: inDays(29) }))
+    await assertFails(update('alice', { deadline: 'Sunday' }))
+  })
+
+  it('only touches the deadline and the statuses', async () => {
+    await assertFails(update('alice', { deadline: inDays(10), country: 'FR' }))
+    await assertFails(update('alice', { deadline: inDays(10), 'flipped.bob': true }))
+    await assertFails(update('alice', { deadline: inDays(10), ratingsRevealed: true }))
+  })
+
+  it('cannot add or remove a song', async () => {
+    await assertFails(
+      update('alice', {
+        deadline: inDays(10),
+        'submissionStatus.cara': { at: Timestamp.now(), late: false },
+      }),
+    )
+    await assertFails(update('alice', { deadline: inDays(10), submissionStatus: {} }))
+  })
+
+  it('only works in the current round', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`groups/${G}`).update({ 'state.currentRoundId': '2' })
+    })
+    await assertFails(update('alice', { deadline: inDays(10) }))
+  })
+})
+
+describe('the deadline log entry', () => {
+  const add = (uid: string, payload: Record<string, unknown>) =>
+    addDoc(collection(dbAs(env, uid), `groups/${G}/rounds/1/activity`), {
+      type: 'deadline',
+      actorId: uid,
+      at: serverTimestamp(),
+      payload,
+    })
+
+  it('can be written by an admin, with both times in milliseconds', async () => {
+    await assertSucceeds(add('alice', { from: 1_800_000_000_000, to: 1_800_100_000_000 }))
+  })
+
+  it('cannot be written by other members', async () => {
+    await assertFails(add('bob', { from: 1_800_000_000_000, to: 1_800_100_000_000 }))
+  })
+
+  it('must have both times as numbers', async () => {
+    await assertFails(add('alice', { to: 1_800_100_000_000 }))
+    await assertFails(add('alice', { from: 1_800_000_000_000, to: 'later' }))
+  })
+})

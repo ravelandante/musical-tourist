@@ -4,6 +4,7 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
+import { DeadlineControl } from './DeadlineControl'
 import { countryLabel, formatTime } from './format'
 import { NextSpinnerControl } from './NextSpinnerControl'
 import { usePageTitle } from './usePageTitle'
@@ -41,12 +42,24 @@ export function Admin() {
         ) : round === null ? (
           <p>No round yet: nobody has spun.</p>
         ) : (
-          <RoundFacts
-            round={round}
-            name={name}
-            tz={group.timezone}
-            unlocked={spinUnlocked({ ...round, deadline: round.deadline.toDate() }, now)}
-          />
+          <>
+            <RoundFacts
+              round={round}
+              name={name}
+              tz={group.timezone}
+              unlocked={spinUnlocked({ ...round, deadline: round.deadline.toDate() }, now)}
+            />
+            {group.state.currentRoundId && (
+              <DeadlineControl
+                key={round.deadline.toMillis()}
+                uid={user.uid}
+                roundId={group.state.currentRoundId}
+                round={round}
+                tz={group.timezone}
+                name={name}
+              />
+            )}
+          </>
         )}
       </section>
 

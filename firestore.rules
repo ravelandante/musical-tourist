@@ -509,12 +509,14 @@ service cloud.firestore {
         || ((type == 'late-edit' || type == 'rate') && p.keys().size() == 0)
         || (type == 'next-spinner' && p.keys().hasOnly(['from', 'to'])
           && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
+        || (type == 'deadline' && p.keys().hasOnly(['from', 'to'])
+          && p.keys().hasAll(['from', 'to']) && p.from is int && p.to is int)
       );
     }
 
     // Entries for admin corrections, which only admins may write.
     function adminOnlyType(type) {
-      return type in ['next-spinner'];
+      return type in ['next-spinner', 'deadline'];
     }
 
     function validActivity(g, r) {
@@ -543,6 +545,25 @@ service cloud.firestore {
         && after.nextSpinnerId in resource.data.memberIds;
     }
 
+    // The current round's deadline: any time from the spin to four weeks ahead (past times
+    // included, so a round nobody played can be unlocked now). Songs already in are re-marked on
+    // time or late against it in the same write. Rules can't loop over the entries, so only the
+    // set of people is checked; admins are trusted with the flags.
+    // Mirrors deadlineProblem() and restatus() in src/domain/admin.ts.
+    function changesDeadline(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let status = after.submissionStatus.diff(before.submissionStatus);
+      return isAdmin(g)
+        && isCurrentRound(g, r)
+        && after.diff(before).affectedKeys().hasOnly(['deadline', 'submissionStatus'])
+        && after.deadline is timestamp
+        && after.deadline >= before.spunAt
+        && after.deadline <= request.time + duration.value(28, 'd')
+        && status.addedKeys().size() == 0
+        && status.removedKeys().size() == 0;
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
@@ -553,7 +574,7 @@ service cloud.firestore {
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
         allow update: if isMember(g)
           && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r)
-            || recordsRating(g, r));
+            || recordsRating(g, r) || changesDeadline(g, r));
 
         match /submissions/{uid} {
           // Hidden from everyone but its owner until its card is flipped.

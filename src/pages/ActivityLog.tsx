@@ -1,6 +1,6 @@
 import { describeActivity, type Activity } from '@/domain'
 import type { MemberWithId } from '@/session/useMembers'
-import { countryLabel, formatShortTime } from './format'
+import { countryLabel, formatLocalTime, formatShortTime } from './format'
 
 /** The round's activity, oldest first, folded away until opened. */
 export function ActivityLog({
@@ -19,7 +19,7 @@ export function ActivityLog({
       <ol>
         {entries.map((entry, i) => (
           <li key={i}>
-            {describeActivity(entry, name, countryLabel)}{' '}
+            {describeActivity(entry, name, countryLabel, (ms) => formatLocalTime(new Date(ms)))}{' '}
             <time className="note" dateTime={entry.at.toISOString()}>
               · {formatShortTime(entry.at)}
             </time>

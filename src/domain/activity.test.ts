@@ -51,4 +51,20 @@ describe('describeActivity', () => {
       line({ type: 'next-spinner', actorId: 'alex', payload: { from: 'alex', to: 'sam' } }),
     ).toBe('Alex made Sam the next spinner, instead of Alex')
   })
+
+  it('gives the old and new deadline of a move', () => {
+    const time = (ms: number) => `<${new Date(ms).toISOString().slice(0, 10)}>`
+    const entry = {
+      type: 'deadline',
+      actorId: 'alex',
+      at,
+      payload: {
+        from: Date.parse('2027-01-10T14:00:00Z'),
+        to: Date.parse('2027-01-13T18:00:00Z'),
+      },
+    } as Activity
+    expect(describeActivity(entry, name, country, time)).toBe(
+      'Alex moved the deadline from <2027-01-10> to <2027-01-13>',
+    )
+  })
 })

@@ -13,6 +13,8 @@ export interface ActivityPayloads {
   rate: Record<string, never>
   /** An admin chose who spins next, in place of `from`. */
   'next-spinner': { from: string; to: string }
+  /** An admin moved the deadline. Times in epoch milliseconds. */
+  deadline: { from: number; to: number }
 }
 
 export type ActivityType = keyof ActivityPayloads
@@ -23,12 +25,13 @@ export type Activity = {
 
 /**
  * One line of the log, without the time, e.g. "Alex re-rolled 🇵🇪 Peru → 🇲🇳 Mongolia".
- * `name` and `country` turn a member id and an ISO code into labels.
+ * `name`, `country` and `time` turn a member id, an ISO code and epoch milliseconds into labels.
  */
 export function describeActivity(
   entry: Activity,
   name: (uid: string) => string,
   country: (code: string) => string,
+  time: (ms: number) => string = (ms) => new Date(ms).toISOString(),
 ): string {
   const who = name(entry.actorId)
   switch (entry.type) {
@@ -48,5 +51,7 @@ export function describeActivity(
       return `${who} rated`
     case 'next-spinner':
       return `${who} made ${name(entry.payload.to)} the next spinner, instead of ${name(entry.payload.from)}`
+    case 'deadline':
+      return `${who} moved the deadline from ${time(entry.payload.from)} to ${time(entry.payload.to)}`
   }
 }
