@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { countryScores, roundsIn, scoreStep, stepRange, SCORE_STEPS, type MapRound } from './map'
+import {
+  countryScores,
+  routeOf,
+  roundsIn,
+  scoreStep,
+  stepRange,
+  SCORE_STEPS,
+  type MapRound,
+} from './map'
 import type { Rating } from './rating'
 
 const round = (country: string, ...owners: string[]): MapRound => ({
@@ -113,5 +121,63 @@ describe('roundsIn', () => {
 
   it('handles no current round', () => {
     expect(roundsIn(rounds, 'FR', null)).toEqual({ past: [rounds[1]], current: false })
+  })
+})
+
+describe('routeOf', () => {
+  const numbered = (n: number, country: string, ...owners: string[]) =>
+    [String(n), { ...round(country, ...owners), number: n }] as [
+      string,
+      MapRound & { number: number },
+    ]
+
+  it('joins places in round order', () => {
+    const route = routeOf(
+      [numbered(1, 'FR', 'a'), numbered(2, 'JP', 'a'), numbered(3, 'PE', 'a')],
+      null,
+    )
+    expect(route.places.map((p) => [p.code, p.numbers])).toEqual([
+      ['FR', [1]],
+      ['JP', [2]],
+      ['PE', [3]],
+    ])
+    expect(route.legs).toEqual([
+      { from: 'FR', to: 'JP', current: false },
+      { from: 'JP', to: 'PE', current: false },
+    ])
+  })
+
+  it('skips finished rounds with no songs', () => {
+    const route = routeOf([numbered(1, 'FR', 'a'), numbered(2, 'JP'), numbered(3, 'PE', 'a')], '4')
+    expect(route.places.map((p) => p.code)).toEqual(['FR', 'PE'])
+    expect(route.legs).toEqual([{ from: 'FR', to: 'PE', current: false }])
+  })
+
+  it('ends at the current round, songs or not', () => {
+    const route = routeOf([numbered(1, 'FR', 'a'), numbered(2, 'JP')], '2')
+    expect(route.places[1]).toEqual({ code: 'JP', numbers: [2], visited: false, current: true })
+    expect(route.legs).toEqual([{ from: 'FR', to: 'JP', current: true }])
+  })
+
+  it('puts every visit to a place on one dot, and goes there and back', () => {
+    const route = routeOf(
+      [numbered(3, 'ZA', 'a'), numbered(4, 'FR', 'a'), numbered(41, 'ZA', 'a')],
+      '41',
+    )
+    expect(route.places).toEqual([
+      { code: 'ZA', numbers: [3, 41], visited: true, current: true },
+      { code: 'FR', numbers: [4], visited: true, current: false },
+    ])
+    expect(route.legs.map((l) => `${l.from}-${l.to}`)).toEqual(['ZA-FR', 'FR-ZA'])
+  })
+
+  it('draws no leg between back-to-back rounds in one place', () => {
+    const route = routeOf([numbered(1, 'ZA', 'a'), numbered(2, 'ZA', 'a')], null)
+    expect(route.places).toEqual([{ code: 'ZA', numbers: [1, 2], visited: true, current: false }])
+    expect(route.legs).toEqual([])
+  })
+
+  it('is empty before the first spin', () => {
+    expect(routeOf([], null)).toEqual({ places: [], legs: [] })
   })
 })

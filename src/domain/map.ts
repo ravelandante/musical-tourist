@@ -89,3 +89,65 @@ export function roundsIn<R extends { country: string }>(
     current: here.some(([id]) => id === currentRoundId),
   }
 }
+
+/** One dot on the route: a place, with the numbers of the rounds that stopped there. */
+export interface RoutePlace {
+  code: string
+  /** Round numbers, in order. The current round's is last, if it's here. */
+  numbers: number[]
+  /** Whether a finished round stopped here (otherwise only the current one has). */
+  visited: boolean
+  /** Whether the current round is here. */
+  current: boolean
+}
+
+/** One arc on the route, between two places in round order. */
+export interface RouteLeg {
+  from: string
+  to: string
+  /** The leg to the current round's place, still under way. */
+  current: boolean
+}
+
+export interface Route {
+  /** In the order the route first reaches them. */
+  places: RoutePlace[]
+  /** In round order. */
+  legs: RouteLeg[]
+}
+
+/**
+ * The route through the rounds, given oldest first. Finished rounds with no songs are skipped,
+ * like on the ratings view. The current round is the last stop, songs or not.
+ */
+export function routeOf(
+  rounds: [string, MapRound & { number: number }][],
+  currentRoundId: string | null,
+): Route {
+  const stops = rounds.filter(
+    ([id, round]) => id === currentRoundId || Object.keys(round.submissionStatus).length > 0,
+  )
+  const places = new Map<string, RoutePlace>()
+  const legs: RouteLeg[] = []
+  let previous: string | null = null
+
+  for (const [id, round] of stops) {
+    const current = id === currentRoundId
+    const place = places.get(round.country) ?? {
+      code: round.country,
+      numbers: [],
+      visited: false,
+      current: false,
+    }
+    place.numbers.push(round.number)
+    if (current) place.current = true
+    else place.visited = true
+    places.set(round.country, place)
+
+    if (previous !== null && previous !== round.country) {
+      legs.push({ from: previous, to: round.country, current })
+    }
+    previous = round.country
+  }
+  return { places: [...places.values()], legs }
+}
