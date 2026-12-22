@@ -45,4 +45,10 @@ describe('describeActivity', () => {
   it('falls back to the name lookup for unknown members', () => {
     expect(line({ type: 'rate', actorId: 'gone', payload: {} })).toBe('Someone rated')
   })
+
+  it('names who an admin made the next spinner, and who it was', () => {
+    expect(
+      line({ type: 'next-spinner', actorId: 'alex', payload: { from: 'alex', to: 'sam' } }),
+    ).toBe('Alex made Sam the next spinner, instead of Alex')
+  })
 })

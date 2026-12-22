@@ -1,9 +1,10 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), flipCard() and saveRatings() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings() and setNextSpinner() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
+import { setNextSpinner } from '@/firebase/admin'
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
@@ -266,6 +267,52 @@ describe("the app's saveRatings()", () => {
     await expect(saveRatings('1', 'alice', { bob: { vibe: 4 } })).rejects.toThrow(
       'Give every song a score',
     )
+  })
+})
+
+describe("the app's setNextSpinner()", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ adminIds: ['alice'] })
+    })
+  })
+
+  it('passes the rules before the first spin, with nothing to log', async () => {
+    current.db = dbAs(env, 'alice')
+    await setNextSpinner('alice', 'bob')
+    const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
+    expect(group?.state.nextSpinnerId).toBe('bob')
+  })
+
+  it('logs the change in the current round, and the new spinner can spin', async () => {
+    current.db = dbAs(env, 'alice')
+    const { thisSunday, sundayAfter } = deadlineOptions(new Date(), tz)
+    await spin('alice', thisSunday)
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}/rounds/1`)
+        .update({ deadline: Timestamp.fromMillis(Date.now() - 60_000) })
+    })
+
+    // Bob is next by the turn order; hand the turn back to Alice.
+    await setNextSpinner('alice', 'alice')
+    const log = await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))
+    const entry = log.docs.map((d) => d.data()).find((e) => e.type === 'next-spinner')
+    expect(entry).toMatchObject({ actorId: 'alice', payload: { from: 'bob', to: 'alice' } })
+
+    const second = await spin('alice', sundayAfter)
+    expect(second.roundId).toBe('2')
+    const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
+    expect(group?.state.nextSpinnerId).toBe('bob')
+  })
+
+  it('refuses members who are not admins', async () => {
+    current.db = dbAs(env, 'bob')
+    await expect(setNextSpinner('bob', 'bob')).rejects.toThrow()
   })
 })
 

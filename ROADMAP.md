@@ -148,7 +148,7 @@ Admins (`group.adminIds`, set in the Firebase console) get an Admin page for cor
     - `adminIds` on the group, and `isAdmin()` in the rules. No app write can change it.
     - The Admin page, linked in the header for admins only, showing the current round's state.
     - *Rules tests:* nobody can edit `adminIds`, admins included.
-30. **Set the next spinner:** an admin picks who spins next; the turn order carries on from them.
+30. ✅ **Set the next spinner:** an admin picks who spins next; the turn order carries on from them.
 31. **Change the deadline:** to any future time; existing statuses are recalculated against it, and the change is logged.
 32. **Force reveal:** flip every card in one go, and reveal the ratings before everyone has rated.
 33. **Void the current spin:**

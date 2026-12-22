@@ -507,7 +507,14 @@ service cloud.firestore {
         || (type == 'flip' && p.keys().hasOnly(['ownerId']) && p.keys().hasAll(['ownerId'])
           && p.ownerId is string)
         || ((type == 'late-edit' || type == 'rate') && p.keys().size() == 0)
+        || (type == 'next-spinner' && p.keys().hasOnly(['from', 'to'])
+          && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
       );
+    }
+
+    // Entries for admin corrections, which only admins may write.
+    function adminOnlyType(type) {
+      return type in ['next-spinner'];
     }
 
     function validActivity(g, r) {
@@ -517,12 +524,29 @@ service cloud.firestore {
         && entry.actorId == request.auth.uid
         && entry.at == request.time
         && validPayload(entry.type, entry.payload)
+        && (!adminOnlyType(entry.type) || isAdmin(g))
         && existsAfter(roundPath(g, r));
+    }
+
+    // --- Admin corrections -----------------------------------------------------------------
+    // Each is one transaction: the correction, plus an entry in the current round's log when
+    // there is a round. The rules check the correction; the entry is shape-checked like any other.
+
+    // Who spins next: any member. The turn order carries on from them, since a spin hands the
+    // turn to the member after the spinner's own place in memberIds.
+    function setsNextSpinner(g) {
+      let before = resource.data.state;
+      let after = request.resource.data.state;
+      return isAdmin(g)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && after.diff(before).affectedKeys().hasOnly(['nextSpinnerId'])
+        && after.nextSpinnerId in resource.data.memberIds;
     }
 
     match /groups/{g} {
       allow read: if isMember(g);
-      allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
+      allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
+        || setsNextSpinner(g);
 
       match /rounds/{r} {
         allow read: if isMember(g);

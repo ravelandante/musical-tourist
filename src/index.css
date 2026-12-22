@@ -1228,3 +1228,11 @@ button.link {
 .facts dd {
   margin: 0;
 }
+
+.admin-control,
+.admin-confirm {
+  margin: 0 0 1rem;
+}
+.admin-confirm p {
+  margin: 0 0 0.5rem;
+}

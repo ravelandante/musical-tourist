@@ -5,11 +5,12 @@ import { useMembers } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
 import { countryLabel, formatTime } from './format'
+import { NextSpinnerControl } from './NextSpinnerControl'
 import { usePageTitle } from './usePageTitle'
 
 /**
- * Admin: where admins correct the current round. Its state for now; the controls come in
- * roadmap steps 30–33. The rules, not this page, are what stop anyone else.
+ * Admin: where admins correct the current round. Its state, and the controls
+ * (roadmap steps 30–33). The rules, not this page, are what stop anyone else.
  */
 export function Admin() {
   usePageTitle('Admin')
@@ -55,6 +56,12 @@ export function Admin() {
           <dt>Next spinner</dt>
           <dd>{name(group.state.nextSpinnerId)}</dd>
         </dl>
+        <NextSpinnerControl
+          uid={user.uid}
+          memberIds={group.memberIds}
+          nextSpinnerId={group.state.nextSpinnerId}
+          name={name}
+        />
       </section>
     </main>
   )
