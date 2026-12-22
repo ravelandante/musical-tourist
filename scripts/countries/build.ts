@@ -10,6 +10,7 @@ import { geoArea } from 'd3-geo'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { CONTINENTS, flagEmoji, type Continent, type Country } from '../../src/data/country.ts'
 import { CONTINENT, EXCLUDE, MERGE_INTO, NAME } from './curation.ts'
+import { writeCountriesToRules } from './rules.ts'
 
 const NE_VERSION = 'v5.1.2'
 const SOURCE_URL = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${NE_VERSION}/geojson/ne_50m_admin_0_countries.geojson`
@@ -106,6 +107,10 @@ async function main() {
   }
 
   writeFileSync(outPath, JSON.stringify(countries, null, 2) + '\n')
+  writeCountriesToRules(
+    resolve(root, 'firestore.rules'),
+    countries.map((c) => c.code),
+  )
   const tiny = countries.filter((c) => c.tiny).length
   console.log(
     `Wrote ${countries.length} places (${tiny} tiny) from ${features.length} shapes ` +
