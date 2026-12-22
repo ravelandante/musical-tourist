@@ -177,11 +177,11 @@ a:hover {
   padding: 0 1rem 3rem;
 }
 
-/* The header: a passport cover band, gold on burgundy. */
+/* The header: a slim passport cover band, gold on burgundy. */
 .site-header {
   background: var(--cover);
   color: var(--cover-ink);
-  padding: 0.75rem 1rem 0.5rem;
+  padding: 0 1rem;
   box-shadow: var(--shadow);
 }
 
@@ -208,45 +208,148 @@ main:focus {
   outline: none;
 }
 
-.site-name {
+.site-header-inner {
   max-width: 64rem;
   margin: 0 auto;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.site-header ul {
-  max-width: 64rem;
-  margin: 0.25rem auto 0;
-  padding: 0;
-  list-style: none;
+  min-height: 3.25rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.125rem 1.25rem;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .site-header a {
-  display: inline-block;
-  padding: 0.35rem 0;
   color: var(--cover-ink-muted);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
 }
 
 .site-header a:hover {
   color: var(--cover-ink);
 }
 
-.site-header a[aria-current='page'] {
+.site-header :focus-visible {
+  outline-color: var(--cover-ink);
+}
+
+.site-header .site-name {
+  margin-right: auto;
+  color: var(--cover-ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.site-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.9rem 0 0.75rem;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s;
+}
+
+.site-nav a[aria-current='page'] {
   color: var(--cover-ink);
   border-bottom-color: var(--cover-ink);
 }
 
-.site-header :focus-visible {
-  outline-color: var(--cover-ink);
+.nav-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Your avatar: your colour, your initial, a thin gold ring like a seal. */
+.avatar-link {
+  display: block;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cover-ink-muted);
+  box-shadow:
+    0 0 0 2px var(--cover),
+    0 0 0 3.5px var(--cover-ink-muted);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  transition: box-shadow 0.15s;
+}
+
+.avatar-link:hover .avatar,
+.avatar-link[aria-current='page'] .avatar {
+  box-shadow:
+    0 0 0 2px var(--cover),
+    0 0 0 3.5px var(--cover-ink);
+}
+
+/* Phones: the nav moves to a tab bar along the bottom, within reach of a thumb. */
+@media (max-width: 47.99rem) {
+  body {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  .site-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    background: var(--cover);
+    box-shadow:
+      0 -1px 2px rgb(30 15 10 / 0.18),
+      0 -4px 14px rgb(30 15 10 / 0.12);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .site-nav ul {
+    gap: 0;
+  }
+
+  .site-nav li {
+    flex: 1;
+  }
+
+  .site-nav a {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 4rem;
+    box-sizing: border-box;
+    justify-content: center;
+    padding: 0.4rem 0 0.35rem;
+    border-bottom: 0;
+    border-top: 2px solid transparent;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .site-nav a[aria-current='page'] {
+    border-top-color: var(--cover-ink);
+  }
+
+  .nav-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
 }
 
 form {
@@ -755,7 +858,8 @@ button.link {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  /* Above the phone tab bar. */
+  z-index: 30;
   display: grid;
   place-items: center;
   padding: 1rem;

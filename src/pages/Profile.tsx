@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { cleanDisplayName, defaultColour, INVITE_LIFETIME_DAYS, MAX_NAME_LENGTH } from '@/domain'
 import { signOut } from '@/firebase/auth'
 import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
+import { isAdmin } from '@/firebase/model'
 import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { ColourPicker } from './ColourPicker'
@@ -9,7 +11,7 @@ import { usePageTitle } from './usePageTitle'
 
 export function Profile() {
   usePageTitle('Profile')
-  const { user } = useMember()
+  const { user, group } = useMember()
   const members = useMembers()
 
   return (
@@ -21,6 +23,15 @@ export function Profile() {
         <ProfileForm uid={user.uid} me={members.get(user.uid)} fallbackName={user.displayName} />
       )}
       <Invites uid={user.uid} />
+      {isAdmin(group, user.uid) && (
+        <section aria-labelledby="admin-heading">
+          <h2 id="admin-heading">Admin</h2>
+          <p>
+            <Link to="/admin">Correct the current round</Link>: the next spinner, the deadline,
+            reveals, or voiding the spin.
+          </p>
+        </section>
+      )}
       <h2>Account</h2>
       <p>Signed in as {user.email}</p>
       <button onClick={() => signOut()}>Sign out</button>

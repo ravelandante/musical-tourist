@@ -12,14 +12,14 @@ const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year:
 
 /** Every finished round, newest first. Each opens to its songs and scores. */
 export function Archive() {
-  usePageTitle('Archive')
+  usePageTitle('Journal')
   const { group } = useMember()
   const members = useMembers()
   const rounds = useArchive(group.state.currentRoundId)
 
   return (
     <main id="main" tabIndex={-1} className="page">
-      <h1>Archive</h1>
+      <h1>Journal</h1>
       {rounds === undefined ? (
         <p role="status">Loading…</p>
       ) : rounds.length === 0 ? (

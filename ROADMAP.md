@@ -161,7 +161,7 @@ Admins (`group.adminIds`, set in the Firebase console) get an Admin page for cor
 
 A restructure, not a new look: the passport identity stays (cover band, paper, Fraunces, stamps, postcards). The aim is an uncluttered app where each page shows what matters now. It comes **before steps 25–28**, so their UI is built straight into the new pieces. Structural motion lands with each step and respects reduced motion; decorative polish and a globe map wait for a later pass.
 
-34. **App shell:**
+34. ✅ **App shell:**
     - A slim passport-cover header with the name and your avatar (colour dot and initial), which opens Profile.
     - Four destinations: **Round · Map · Journal · Stats**. A bottom tab bar with icons on phones, tabs in the header on laptops.
     - Archive is renamed **Journal** (`/archive` redirects to `/journal`). The Admin link moves into Profile, for admins only.
