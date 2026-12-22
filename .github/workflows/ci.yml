@@ -41,6 +41,19 @@ jobs:
       - run: npm run test:rules
       - run: npm run build
 
+      # Rules go before Hosting, so the new app never runs against the old rules.
+      # The service account needs the "Firebase Rules Admin" role for this.
+      - name: Deploy Firestore rules
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MUSICAL_TOURIST }}
+        run: |
+          key="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$key"
+          GOOGLE_APPLICATION_CREDENTIALS="$key" \
+            firebase deploy --only firestore:rules --project musical-tourist --non-interactive
+          rm -f "$key"
+
       - name: Deploy to live
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
