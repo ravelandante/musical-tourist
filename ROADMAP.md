@@ -47,7 +47,7 @@ Principles:
    - Curate the exclusion list.
    - Ship the TopoJSON for the map later.
    - *Tests:* the count, that every code is unique, and that every entry has a continent.
-6. **Pure domain logic (`src/domain/`, fully unit-tested):**
+6. ✅ **Pure domain logic (`src/domain/`, fully unit-tested):**
    - `drawPool(allCountries, playedThisCycle, rejectedBySpinner)` and its refill when the pool is empty
    - `deadlineOptions(spunAt, tz)`: "this Sunday 16:00" and "the Sunday after", with the default being at least 3 days away
    - `canReroll(round, user, now, memberSeason)`
