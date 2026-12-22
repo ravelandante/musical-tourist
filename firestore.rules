@@ -339,6 +339,44 @@ service cloud.firestore {
           || (request.time > before.deadline && songChanged(get(path).data, getAfter(path).data)));
     }
 
+    // --- Flipping ---------------------------------------------------------------------------
+    // A flip is one batch of two writes, each checking the other:
+    //   1. rounds/{r}/submissions/{uid}: flippedAt = now
+    //   2. rounds/{r}:                   flipped[uid] = true
+    // Any member may flip any card, their own included, in the current round only (the next
+    // spin needs every card flipped, so older rounds have none left). A flip can't be undone.
+
+    // The submission half: the card goes face up, once, at the server's time.
+    function flipsCard(g, r, uid) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return isCurrentRound(g, r)
+        && !('flippedAt' in before)
+        && after.diff(before).affectedKeys().hasOnly(['flippedAt'])
+        && after.flippedAt == request.time
+        && getAfter(roundPath(g, r)).data.flipped.get(uid, false) == true;
+    }
+
+    // The round half: exactly one submitted, face-down card is added to `flipped`.
+    function recordsFlip(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let change = after.flipped.diff(before.flipped);
+      // Rules sets can't be indexed, so the one new key is found from the key lists.
+      let uid = after.flipped.keys().removeAll(before.flipped.keys())[0];
+      let path = submissionPath(g, r, uid);
+      return isCurrentRound(g, r)
+        && after.diff(before).affectedKeys().hasOnly(['flipped'])
+        && change.addedKeys().size() == 1
+        && change.changedKeys().size() == 0
+        && change.removedKeys().size() == 0
+        && after.flipped[uid] == true
+        && uid in before.submissionStatus
+        && exists(path)
+        && !('flippedAt' in get(path).data)
+        && getAfter(path).data.get('flippedAt', null) == request.time;
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
@@ -346,14 +384,15 @@ service cloud.firestore {
       match /rounds/{r} {
         allow read: if isMember(g);
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
-        allow update: if isMember(g) && (validReroll(g, r) || recordsSubmission(g, r));
+        allow update: if isMember(g)
+          && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r));
 
         match /submissions/{uid} {
           // Hidden from everyone but its owner until its card is flipped.
           allow read: if isMember(g)
             && (uid == request.auth.uid || 'flippedAt' in resource.data);
           allow create: if isMember(g) && validNewSubmission(g, r, uid);
-          allow update: if isMember(g) && validEdit(g, r, uid);
+          allow update: if isMember(g) && (validEdit(g, r, uid) || flipsCard(g, r, uid));
         }
       }
 
