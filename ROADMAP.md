@@ -82,7 +82,7 @@ Principles:
 
 ## M2: First reveal (by Sun 10 Jan)
 
-12. **Reveal mode:**
+12. ✅ **Reveal mode:**
     - Face-down postcard cards that any member can flip.
     - The flip shows the embed and notes.
     - *Rules + tests* for the flip.
