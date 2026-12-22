@@ -23,6 +23,9 @@ export function ActionCard({
   deadline?: Date
   name: (uid: string) => string
   spin: ReactNode
+  /** Your song: the form or what you sent. Always shown when submitting or checked in; in the
+   *  spin and present phases only when passed (a late song before your spin, an edit before
+   *  your card is flipped). */
   song: ReactNode
   reroll?: ReactNode
 }) {
@@ -38,6 +41,7 @@ export function ActionCard({
           {phase.unrated && (
             <p className="note">You haven't rated this round yet. The songs are below.</p>
           )}
+          {song}
         </>
       )
       break
@@ -79,6 +83,7 @@ export function ActionCard({
             {phase.faceDown === 1 ? '1 card' : `${phase.faceDown} cards`} to flip below. Anyone can
             flip any card.
           </p>
+          {song}
         </>
       )
       break

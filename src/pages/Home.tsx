@@ -49,6 +49,16 @@ export function Home() {
     now,
   })
 
+  // Your song belongs in the card while you submit or are checked in. Elsewhere it shows only
+  // when there's still something you can do with it: add it late before your spin, or edit it
+  // before its card is flipped.
+  const submitted = !!round && user.uid in round.submissionStatus
+  const showSong =
+    phase.kind === 'submit' ||
+    phase.kind === 'checked-in' ||
+    (phase.kind === 'spin' && !submitted) ||
+    (phase.kind === 'present' && submitted && !!round && !(user.uid in round.flipped))
+
   return (
     <main id="main" tabIndex={-1} className="page">
       {landing && <SpinLanding landing={landing} onClose={() => setLanding(null)} />}
@@ -72,7 +82,11 @@ export function Home() {
         deadline={round?.deadline.toDate()}
         name={name}
         spin={<SpinPanel uid={user.uid} group={group} onSpun={land('spin')} />}
-        song={round && roundId && <SubmitPanel uid={user.uid} roundId={roundId} round={round} />}
+        song={
+          showSong &&
+          round &&
+          roundId && <SubmitPanel uid={user.uid} roundId={roundId} round={round} />
+        }
         reroll={
           round?.spinnerId === user.uid && (
             <RerollPanel

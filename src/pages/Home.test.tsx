@@ -127,4 +127,28 @@ describe('Home', () => {
     expect(link).toHaveAttribute('href', '/journal')
     expect(within(link).getByText(/France/)).toBeInTheDocument()
   })
+
+  it('still takes a late song from the next spinner who never sent one', () => {
+    const done = { ann: { at, late: false }, cat: { at, late: false } }
+    state.rounds = { '2': round({ submissionStatus: done, flipped: { ann: true, cat: true } }) }
+    renderHome('bob', group('2', 'bob'))
+    expect(screen.getByRole('heading', { name: 'Your turn to spin' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
+  })
+
+  it('keeps your song editable while presenting, until your card is flipped', () => {
+    const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
+    state.rounds = { '2': round({ submissionStatus: all, flipped: { ann: true } }) }
+    renderHome('bob', group('2'))
+    expect(screen.getByRole('heading', { name: 'Time to present' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
+  })
+
+  it('drops your song from the card once your card is flipped', () => {
+    const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
+    state.rounds = { '2': round({ submissionStatus: all, flipped: { bob: true } }) }
+    renderHome('bob', group('2'))
+    expect(screen.getByRole('heading', { name: 'Time to present' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Submit your song' })).not.toBeInTheDocument()
+  })
 })
