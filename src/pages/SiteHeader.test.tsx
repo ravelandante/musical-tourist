@@ -24,4 +24,21 @@ describe('SiteHeader', () => {
       'aria-current',
     )
   })
+
+  it('adds the Admin link for admins only', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <SiteHeader />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
+    unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <SiteHeader isAdmin />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
+  })
 })

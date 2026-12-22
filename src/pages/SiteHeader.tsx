@@ -8,8 +8,11 @@ const LINKS = [
   { to: '/profile', label: 'Profile' },
 ]
 
+const ADMIN_LINK = { to: '/admin', label: 'Admin', end: false }
+
 /** The passport-cover band on every member page: the name and the way around. */
-export function SiteHeader() {
+export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean }) {
+  const links = isAdmin ? [...LINKS, ADMIN_LINK] : LINKS
   return (
     <header className="site-header">
       <a className="skip-link" href="#main">
@@ -20,7 +23,7 @@ export function SiteHeader() {
       </p>
       <nav aria-label="Main">
         <ul>
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.to}>
               <NavLink to={l.to} end={l.end}>
                 {l.label}

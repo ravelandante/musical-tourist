@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { isAdmin } from '@/firebase/model'
+import { Admin } from '@/pages/Admin'
 import { Archive } from '@/pages/Archive'
 import { Home } from '@/pages/Home'
 import { Join } from '@/pages/Join'
@@ -46,12 +48,13 @@ function Gate() {
         element={
           isMember ? (
             <MemberContext value={{ user: session.user, group: session.group }}>
-              <SiteHeader />
+              <SiteHeader isAdmin={isAdmin(session.group, session.user.uid)} />
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/archive" element={<Archive />} />
                 <Route path="/stats" element={<Stats />} />
+                <Route path="/admin" element={<Admin />} />
                 <Route
                   path="/map"
                   element={

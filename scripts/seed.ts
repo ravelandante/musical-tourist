@@ -1,5 +1,5 @@
 /**
- * Seeds the local emulators with a group and two fake members.
+ * Seeds the local emulators with a group and two fake members, the first of them an admin.
  * Safe to re-run: every write is an overwrite.
  *
  * Usage: `npm run seed` (with `npm run emulators` or `npm run dev` running).
@@ -64,6 +64,8 @@ async function main() {
     name: 'Dev group',
     timezone: 'Africa/Johannesburg',
     memberIds: members.map((m) => m.uid),
+    // Alice can use the Admin page; Bob can't.
+    adminIds: [members[0].uid],
     config: {
       rerollsPerSeason: 5,
       rerollWindowMins: 60,

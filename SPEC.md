@@ -27,7 +27,8 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 ### Members
 - Any number of members (two at launch). Nothing is hard-coded to two.
 - **Turn order** is the join order and can be edited in settings.
-- There is no admin role. All members have equal powers.
+- All members have equal powers in the game itself.
+- **Admins** (a list on the group, set by hand in the Firebase console and never from the app) also get an **Admin** page for correcting the current round: set who spins next, change the deadline, flip every card and reveal ratings early, or void the spin.
 
 ### Country pool
 - Every place drawn as its **own shape on the Natural Earth 1:50m admin-0 map** (about 230 places, after a small curated list of exclusions such as Antarctica and uninhabited specks).
@@ -41,7 +42,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - Re-rolls (5 each) and each person's rejected countries **reset each season**.
 
 ### Corrections
-- **Spins cannot be undone.** Re-rolls are the only way to change a country.
+- **Spins cannot be undone** by members: re-rolls are the only way to change a country. An admin can void the current spin, which deletes the round and puts its country back in the pool (re-rolls used in it stay used).
 - A card cannot be hidden again once it is flipped.
 - Ratings can be edited at any time.
 - A submission can be edited freely until its card is flipped. After that, **only the link** can be changed, and the submission gets an "edited" marker.
@@ -99,6 +100,10 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - **Discovery:** most common genre tags, songs by decade, oldest and newest finds.
 - **Top 5 songs** of all time.
 
+### Admin (admins only)
+- The current round's state: country, spinner, deadline, cards flipped, ratings revealed, next spinner.
+- The corrections listed under §2 Members, each with a confirmation, and each written to the activity log.
+
 ### Profile & settings
 - Display name and colour for each member.
 - Turn order.
@@ -142,6 +147,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 groups/{groupId}
   name, timezone: "Africa/Johannesburg"
   memberIds: string[]                 // also the turn order
+  adminIds: string[]                  // set in the console only; the rules never let the app change it
   config: { rerollsPerSeason: 5, rerollWindowMins: 60, minDeadlineDays: 3,
             ratingCategories: [{id, label}] }
   state: { currentRoundId, nextSpinnerId, cycle: number,

@@ -140,6 +140,21 @@ Principles:
     - Change the turn order.
     - Edit the rating categories (the change applies to new rounds only).
 
+## Admin
+
+Admins (`group.adminIds`, set in the Firebase console) get an Admin page for correcting the current round. Each control is its own rules change, with rules tests.
+
+29. ✅ **Admin foundations:**
+    - `adminIds` on the group, and `isAdmin()` in the rules. No app write can change it.
+    - The Admin page, linked in the header for admins only, showing the current round's state.
+    - *Rules tests:* nobody can edit `adminIds`, admins included.
+30. **Set the next spinner:** an admin picks who spins next; the turn order carries on from them.
+31. **Change the deadline:** to any future time; existing statuses are recalculated against it, and the change is logged.
+32. **Force reveal:** flip every card in one go, and reveal the ratings before everyone has rated.
+33. **Void the current spin:**
+    - Deletes the round, its songs, ratings and log, and rolls `group.state` back: the same spinner, the country back in the pool.
+    - Re-rolls used in it stay used.
+
 ## Later (unscheduled)
 
 - One-tap "add to Spotify playlist" (a Spotify login in the browser; check the Personal-tier rules again first)

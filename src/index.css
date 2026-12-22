@@ -1214,3 +1214,17 @@ button.link {
   padding: 0.25rem 0.5rem;
   text-align: left;
 }
+
+/* Admin: a round's state as label / value pairs. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+}
+.facts dt {
+  color: var(--ink-muted);
+}
+.facts dd {
+  margin: 0;
+}

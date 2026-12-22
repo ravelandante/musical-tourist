@@ -8,6 +8,11 @@ export interface Group {
   timezone: string
   /** Also the turn order. */
   memberIds: string[]
+  /**
+   * Members who can correct rounds from the Admin page. Set by hand in the Firebase console:
+   * the rules let nobody change it from the app. Absent means no admins.
+   */
+  adminIds?: string[]
   config: GroupConfig
   state: {
     currentRoundId: string | null
@@ -15,6 +20,11 @@ export interface Group {
     cycle: number
     playedThisCycle: string[]
   }
+}
+
+/** Whether a member can use the Admin page. Mirrors isAdmin() in firestore.rules. */
+export function isAdmin(group: Pick<Group, 'adminIds'>, uid: string): boolean {
+  return group.adminIds?.includes(uid) ?? false
 }
 
 /** `groups/{g}/members/{uid}` */

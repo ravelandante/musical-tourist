@@ -33,6 +33,13 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in get(groupPath(g)).data.memberIds;
     }
 
+    // Admins can correct rounds (the Admin page). The list is set by hand in the console:
+    // every group update below names the keys it may change, and none of them is adminIds.
+    // Mirrors isAdmin() in src/firebase/model.ts.
+    function isAdmin(g) {
+      return isMember(g) && request.auth.uid in get(groupPath(g)).data.get('adminIds', []);
+    }
+
     // Keep in sync with INVITE_LIFETIME_DAYS in src/firebase/invites.ts.
     function inviteExpiry(invite) {
       return invite.data.createdAt + duration.value(7, 'd');
