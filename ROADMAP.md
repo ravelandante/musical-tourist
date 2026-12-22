@@ -117,7 +117,7 @@ Principles:
 20. ✅ **Ratings view:**
     - Countries shaded by average rating, the current country outlined, and a counter.
 21. ✅ **Country panel:** tap a country to see its songs, players, notes, ratings and spinner.
-22. **Route view:**
+22. ✅ **Route view:**
     - Numbered dots at the label points and great-circle arcs.
     - **▶ Play route** animation.
 
