@@ -42,7 +42,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - Re-rolls (5 each) and each person's rejected countries **reset each season**.
 
 ### Corrections
-- **Spins cannot be undone** by members: re-rolls are the only way to change a country. An admin can void the current spin, which deletes the round and puts its country back in the pool (re-rolls used in it stay used).
+- **Spins cannot be undone** by members: re-rolls are the only way to change a country. An admin can void the current spin, which deletes the round and puts its country back in the pool (re-rolls used in it stay used). The spinner spins again, and the round before is current until then. The first spin of a new cycle (after the pool refilled) can't be voided.
 - A card cannot be hidden again once it is flipped.
 - Ratings can be edited at any time.
 - A submission can be edited freely until its card is flipped. After that, **only the link** can be changed, and the submission gets an "edited" marker.

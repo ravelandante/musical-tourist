@@ -9,6 +9,7 @@ import { countryLabel, formatTime } from './format'
 import { NextSpinnerControl } from './NextSpinnerControl'
 import { RevealControl } from './RevealControl'
 import { usePageTitle } from './usePageTitle'
+import { VoidControl } from './VoidControl'
 
 /**
  * Admin: where admins correct the current round. Its state, and the controls
@@ -66,6 +67,16 @@ export function Admin() {
                 roundId={group.state.currentRoundId}
                 round={round}
                 tz={group.timezone}
+                name={name}
+              />
+            )}
+            {group.state.currentRoundId && (
+              <VoidControl
+                key={group.state.currentRoundId}
+                uid={user.uid}
+                roundId={group.state.currentRoundId}
+                round={round}
+                state={group.state}
                 name={name}
               />
             )}

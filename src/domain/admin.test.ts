@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { canRevealRatings, deadlineProblem, faceDownCards, restatus } from './admin'
+import {
+  canRevealRatings,
+  deadlineProblem,
+  faceDownCards,
+  restatus,
+  voidedState,
+  voidProblem,
+} from './admin'
 
 const t = (iso: string) => new Date(iso)
 const DEADLINE = t('2027-01-10T14:00:00Z')
@@ -98,5 +105,50 @@ describe('canRevealRatings', () => {
 
   it('refuses ratings already revealed', () => {
     expect(canRevealRatings({ ...open, ratingsRevealed: true })).toBe(false)
+  })
+})
+
+describe('voidProblem', () => {
+  const state = { currentRoundId: '5', nextSpinnerId: 'sam', cycle: 1, playedThisCycle: ['PE'] }
+
+  it('allows voiding a round mid-cycle, or the very first spin', () => {
+    expect(voidProblem({ ...state, playedThisCycle: ['PE', 'MN'] })).toBeNull()
+    expect(voidProblem({ ...state, currentRoundId: '1' })).toBeNull()
+  })
+
+  it('refuses when there is no round', () => {
+    expect(voidProblem({ ...state, currentRoundId: null, playedThisCycle: [] })).toBe('no-round')
+  })
+
+  it('refuses the first spin of a new cycle', () => {
+    expect(voidProblem({ ...state, cycle: 2 })).toBe('new-cycle')
+    expect(voidProblem({ ...state, cycle: 2, playedThisCycle: ['PE', 'MN'] })).toBeNull()
+  })
+})
+
+describe('voidedState', () => {
+  it('makes the round before current, hands the spin back, and returns the country', () => {
+    const state = {
+      currentRoundId: '5',
+      nextSpinnerId: 'sam',
+      cycle: 1,
+      playedThisCycle: ['FR', 'PE', 'MN'],
+    }
+    expect(voidedState(state, { spinnerId: 'alex', country: 'PE' })).toEqual({
+      currentRoundId: '4',
+      nextSpinnerId: 'alex',
+      cycle: 1,
+      playedThisCycle: ['FR', 'MN'],
+    })
+  })
+
+  it('goes back to no round at all from round 1', () => {
+    const state = { currentRoundId: '1', nextSpinnerId: 'sam', cycle: 1, playedThisCycle: ['PE'] }
+    expect(voidedState(state, { spinnerId: 'alex', country: 'PE' })).toEqual({
+      currentRoundId: null,
+      nextSpinnerId: 'alex',
+      cycle: 1,
+      playedThisCycle: [],
+    })
   })
 })

@@ -1,6 +1,6 @@
 /** Admin corrections to the current round (the Admin page). */
 import { ratingOpen, type RatingRound } from './rating'
-import type { RoundProgress } from './round'
+import { previousRoundId, type RoundProgress } from './round'
 
 /** How far ahead an admin may move a deadline. Keep in sync with changesDeadline() in firestore.rules. */
 export const MAX_DEADLINE_DAYS = 28
@@ -57,4 +57,42 @@ export function faceDownCards(round: RoundProgress, memberIds: string[]): string
  */
 export function canRevealRatings(round: RatingRound): boolean {
   return ratingOpen(round) && !round.ratingsRevealed
+}
+
+/** The parts of the group's state a void rolls back. */
+export interface VoidableState {
+  currentRoundId: string | null
+  nextSpinnerId: string
+  cycle: number
+  playedThisCycle: string[]
+}
+
+export type VoidProblem = 'no-round' | 'new-cycle'
+
+/**
+ * Why an admin can't void the current spin, or null if they can. The first spin of a new cycle
+ * (after the pool refilled) can't be voided: rolling it back would mean rebuilding the whole
+ * previous cycle's list. The very first spin of all can be. Keep in sync with voidsRound() in
+ * firestore.rules.
+ */
+export function voidProblem(state: VoidableState): VoidProblem | null {
+  if (state.currentRoundId === null) return 'no-round'
+  if (state.cycle > 1 && state.playedThisCycle.length === 1) return 'new-cycle'
+  return null
+}
+
+/**
+ * The group's state with the current spin undone: the round before is current again, the voided
+ * round's spinner spins next, and its country (its last, after any re-rolls) is back in the pool.
+ */
+export function voidedState(
+  state: VoidableState & { currentRoundId: string },
+  round: { spinnerId: string; country: string },
+): VoidableState {
+  return {
+    currentRoundId: previousRoundId(state.currentRoundId),
+    nextSpinnerId: round.spinnerId,
+    cycle: state.cycle,
+    playedThisCycle: state.playedThisCycle.filter((c) => c !== round.country),
+  }
 }

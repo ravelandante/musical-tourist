@@ -1,10 +1,16 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards() and revealRatings() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings() and voidSpin() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
-import { changeDeadline, flipAllCards, revealRatings, setNextSpinner } from '@/firebase/admin'
+import {
+  changeDeadline,
+  flipAllCards,
+  revealRatings,
+  setNextSpinner,
+  voidSpin,
+} from '@/firebase/admin'
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
@@ -439,6 +445,92 @@ describe("the app's flipAllCards() and revealRatings()", () => {
   it('refuses members who are not admins', async () => {
     current.db = dbAs(env, 'bob')
     await expect(flipAllCards('bob', '1')).rejects.toThrow()
+  })
+})
+
+describe("the app's voidSpin()", () => {
+  const song = {
+    link: 'https://example.com/song',
+    title: 'Song',
+    artist: 'Someone',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ adminIds: ['alice'] })
+    })
+  })
+
+  /** Round 1 played through to the end, so Bob can spin round 2. */
+  async function playRoundOne() {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    await saveSubmission('alice', '1', song)
+    await flipCard('alice', '1', 'alice')
+  }
+
+  it('deletes the round and everything in it, and the same spinner spins again', async () => {
+    await playRoundOne()
+    current.db = dbAs(env, 'bob')
+    const { country } = await spin('bob', deadlineOptions(new Date(), tz).default)
+    await saveSubmission('bob', '2', song)
+    current.db = dbAs(env, 'alice')
+    await saveSubmission('alice', '2', song)
+    await flipAllCards('alice', '2')
+    await saveRatings('2', 'alice', { bob: { vibe: 3, discovery: 3, place: 3, replay: 3 } })
+
+    await voidSpin('alice', '2')
+
+    const db = current.db
+    expect((await getDoc(doc(db, `groups/${G}/rounds/2`))).exists()).toBe(false)
+    // Listed with the rules off: a song's read rule can't be applied to a list query.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const sub of ['submissions', 'ratings', 'activity']) {
+        const left = await ctx.firestore().collection(`groups/${G}/rounds/2/${sub}`).get()
+        expect(left.size).toBe(0)
+      }
+    })
+    const group = (await getDoc(doc(db, `groups/${G}`))).data()
+    expect(group?.state.currentRoundId).toBe('1')
+    expect(group?.state.nextSpinnerId).toBe('bob')
+    expect(group?.state.playedThisCycle).not.toContain(country)
+    const log = await getDocs(collection(db, `groups/${G}/rounds/1/activity`))
+    expect(log.docs.map((d) => d.data()).find((e) => e.type === 'void')?.payload).toEqual({
+      round: 2,
+      country,
+    })
+
+    // Bob spins round 2 afresh.
+    current.db = dbAs(env, 'bob')
+    const again = await spin('bob', deadlineOptions(new Date(), tz).default)
+    expect(again.roundId).toBe('2')
+  })
+
+  it('voids the very first spin, back to no round at all', async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    await voidSpin('alice', '1')
+    const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
+    expect(group?.state).toEqual({
+      currentRoundId: null,
+      nextSpinnerId: 'alice',
+      cycle: 1,
+      playedThisCycle: [],
+    })
+  })
+
+  it('refuses members who are not admins', async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    current.db = dbAs(env, 'bob')
+    await expect(voidSpin('bob', '1')).rejects.toThrow()
   })
 })
 

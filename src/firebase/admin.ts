@@ -1,8 +1,16 @@
-import { runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore'
-import { canRevealRatings, deadlineProblem, faceDownCards, restatus } from '@/domain'
-import { logActivity } from './activity'
+import { getDocs, runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore'
+import {
+  canRevealRatings,
+  deadlineProblem,
+  faceDownCards,
+  restatus,
+  voidedState,
+  voidProblem,
+  type VoidProblem,
+} from '@/domain'
+import { activityRef, logActivity } from './activity'
 import { db } from './index'
-import { groupRef, roundRef, submissionRef, type Group, type Round } from './model'
+import { groupRef, ratingRef, roundRef, submissionRef, type Group, type Round } from './model'
 
 export class AdminError extends Error {}
 
@@ -104,6 +112,46 @@ export function revealRatings(uid: string, roundId: string): Promise<void> {
     tx.update(roundRef(roundId), { ratingsRevealed: true })
     logActivity(tx, roundId, uid, 'reveal-ratings', {})
   })
+}
+
+/**
+ * Voids the current spin (admins only): deletes the round with its songs, ratings and log, and
+ * rolls the group back, so the same spinner spins again with the country back in the pool.
+ * Re-rolls used in it stay used. Logged in the round before, if there is one.
+ */
+export function voidSpin(uid: string, roundId: string): Promise<void> {
+  return runTransaction(db, async (tx) => {
+    // A transaction can't query, so the log is listed first, afresh on each attempt. Every action
+    // that logs also writes the round or the group, which this transaction reads: an entry added
+    // in the meantime makes it retry with the new list.
+    const log = await getDocs(activityRef(roundId))
+    const group = (await tx.get(groupRef())).data() as Group
+    if (group.state.currentRoundId !== roundId) throw new AdminError(CLOSED)
+    const problem = voidProblem(group.state)
+    if (problem) throw new AdminError(VOID_PROBLEMS[problem])
+    const round = (await tx.get(roundRef(roundId))).data() as Round
+
+    // Songs and ratings are only ever written alongside their entry on the round.
+    for (const owner of Object.keys(round.submissionStatus))
+      tx.delete(submissionRef(roundId, owner))
+    for (const rater of Object.keys(round.ratedBy)) tx.delete(ratingRef(roundId, rater))
+    for (const entry of log.docs) tx.delete(entry.ref)
+    tx.delete(roundRef(roundId))
+
+    const state = voidedState({ ...group.state, currentRoundId: roundId }, round)
+    tx.update(groupRef(), { state })
+    if (state.currentRoundId) {
+      logActivity(tx, state.currentRoundId, uid, 'void', {
+        round: round.number,
+        country: round.country,
+      })
+    }
+  })
+}
+
+export const VOID_PROBLEMS: Record<VoidProblem, string> = {
+  'no-round': 'There is no spin to void',
+  'new-cycle': "This spin started a new cycle of the pool, so it can't be voided",
 }
 
 export const DEADLINE_PROBLEMS = {

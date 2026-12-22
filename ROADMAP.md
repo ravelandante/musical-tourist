@@ -151,9 +151,10 @@ Admins (`group.adminIds`, set in the Firebase console) get an Admin page for cor
 30. ✅ **Set the next spinner:** an admin picks who spins next; the turn order carries on from them.
 31. ✅ **Change the deadline:** to any future time; existing statuses are recalculated against it, and the change is logged.
 32. ✅ **Force reveal:** flip every card in one go, and reveal the ratings before everyone has rated.
-33. **Void the current spin:**
+33. ✅ **Void the current spin:**
     - Deletes the round, its songs, ratings and log, and rolls `group.state` back: the same spinner, the country back in the pool.
     - Re-rolls used in it stay used.
+    - The first spin of a new cycle can't be voided (its rollback would need the previous cycle's whole list).
 
 ## Later (unscheduled)
 

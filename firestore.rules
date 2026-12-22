@@ -514,12 +514,15 @@ service cloud.firestore {
         || (type == 'flip-all' && p.keys().hasOnly(['ownerIds'])
           && p.keys().hasAll(['ownerIds']) && p.ownerIds is list && p.ownerIds.size() > 0)
         || (type == 'reveal-ratings' && p.keys().size() == 0)
+        || (type == 'void' && p.keys().hasOnly(['round', 'country'])
+          && p.keys().hasAll(['round', 'country']) && p.round is int
+          && p.country in allCountries())
       );
     }
 
     // Entries for admin corrections, which only admins may write.
     function adminOnlyType(type) {
-      return type in ['next-spinner', 'deadline', 'flip-all', 'reveal-ratings'];
+      return type in ['next-spinner', 'deadline', 'flip-all', 'reveal-ratings', 'void'];
     }
 
     function validActivity(g, r) {
@@ -599,10 +602,58 @@ service cloud.firestore {
         && ratingOpenIn(before);
     }
 
+    // --- Voiding the current spin ---
+    // One transaction, admins only:
+    //   1. rounds/{r}, and its submissions, ratings and activity: deleted
+    //   2. groups/{g}: state rolled back (the round before is current again, the voided round's
+    //      spinner spins next, its country back in the pool; the cycle stays)
+    //   3. an entry in the round before's log, if there is one
+    // Re-rolls used in the round stay used: the season records aren't touched. The first spin of
+    // a new cycle can't be voided, since its rollback would need the whole previous cycle's list.
+    // Mirrors voidProblem() and voidedState() in src/domain/admin.ts.
+
+    function previousRoundIdOf(r) {
+      return r == '1' ? null : string(int(r) - 1);
+    }
+
+    // The group update half: the state rolls back from round r, deleted in the same transaction.
+    function voidsRound(g) {
+      let before = resource.data.state;
+      let after = request.resource.data.state;
+      return isAdmin(g)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && after.keys().hasOnly(['currentRoundId', 'nextSpinnerId', 'cycle', 'playedThisCycle'])
+        && before.currentRoundId != null
+        && rollsBackFrom(g, before.currentRoundId, before, after);
+    }
+
+    function rollsBackFrom(g, r, before, after) {
+      let round = get(roundPath(g, r)).data;
+      return !existsAfter(roundPath(g, r))
+        && !(before.cycle > 1 && before.playedThisCycle.size() == 1)
+        && after.currentRoundId == previousRoundIdOf(r)
+        && after.nextSpinnerId == round.spinnerId
+        && after.cycle == before.cycle
+        && after.playedThisCycle == before.playedThisCycle.removeAll([round.country]);
+    }
+
+    // The round half: only the current round, with the group rolled back past it. Only
+    // voidsRound() can move currentRoundId backwards, and it checks the rest.
+    function deletesRound(g, r) {
+      return isAdmin(g)
+        && isCurrentRound(g, r)
+        && getAfter(groupPath(g)).data.state.currentRoundId == previousRoundIdOf(r);
+    }
+
+    // A submission, rating or log entry goes only with its round.
+    function deletedWithRound(g, r) {
+      return isAdmin(g) && isCurrentRound(g, r) && !existsAfter(roundPath(g, r));
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
-        || setsNextSpinner(g);
+        || setsNextSpinner(g) || voidsRound(g);
 
       match /rounds/{r} {
         allow read: if isMember(g);
@@ -611,6 +662,7 @@ service cloud.firestore {
           && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r)
             || recordsRating(g, r) || changesDeadline(g, r) || flipsAllCards(g, r)
             || revealsRatings(g, r));
+        allow delete: if deletesRound(g, r);
 
         match /submissions/{uid} {
           // Hidden from everyone but its owner until its card is flipped.
@@ -618,6 +670,7 @@ service cloud.firestore {
             && (uid == request.auth.uid || 'flippedAt' in resource.data);
           allow create: if isMember(g) && validNewSubmission(g, r, uid);
           allow update: if isMember(g) && (validEdit(g, r, uid) || flipsCard(g, r, uid));
+          allow delete: if deletedWithRound(g, r);
         }
 
         match /ratings/{uid} {
@@ -625,12 +678,14 @@ service cloud.firestore {
           allow create: if isMember(g) && validRating(g, r, uid, configCategories(g));
           allow update: if isMember(g)
             && validRating(g, r, uid, resource.data.categoriesSnapshot);
+          allow delete: if deletedWithRound(g, r);
         }
 
         match /activity/{entryId} {
-          // Append-only: no updates or deletes.
+          // Append-only: no updates, and deletes only along with a voided round.
           allow read: if isMember(g);
           allow create: if isMember(g) && validActivity(g, r);
+          allow delete: if deletedWithRound(g, r);
         }
       }
 

@@ -79,4 +79,10 @@ describe('describeActivity', () => {
       'Alex revealed the ratings early',
     )
   })
+
+  it('describes a voided spin', () => {
+    expect(line({ type: 'void', actorId: 'alex', payload: { round: 5, country: 'PE' } })).toBe(
+      'Alex voided round 5’s spin of [PE]',
+    )
+  })
 })

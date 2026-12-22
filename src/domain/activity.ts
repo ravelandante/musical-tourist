@@ -19,6 +19,11 @@ export interface ActivityPayloads {
   'flip-all': { ownerIds: string[] }
   /** An admin revealed the ratings before everyone had rated. */
   'reveal-ratings': Record<string, never>
+  /**
+   * An admin voided the spin of round `round`, which had landed on `country`. Logged in the round
+   * before, which is current again.
+   */
+  void: { round: number; country: string }
 }
 
 export type ActivityType = keyof ActivityPayloads
@@ -61,5 +66,7 @@ export function describeActivity(
       return `${who} flipped the remaining cards: ${entry.payload.ownerIds.map(name).join(', ')}`
     case 'reveal-ratings':
       return `${who} revealed the ratings early`
+    case 'void':
+      return `${who} voided round ${entry.payload.round}’s spin of ${country(entry.payload.country)}`
   }
 }

@@ -451,3 +451,177 @@ describe('the flip-all and reveal-ratings log entries', () => {
     await assertFails(add('alice', 'reveal-ratings', { why: 'Bob is away' }))
   })
 })
+
+describe('voiding the current spin', () => {
+  const R2 = `groups/${G}/rounds/2`
+  const state = (over: Record<string, unknown> = {}) => ({
+    currentRoundId: '1',
+    nextSpinnerId: 'bob',
+    cycle: 1,
+    playedThisCycle: ['ZA'],
+    ...over,
+  })
+
+  // Round 2 (Peru, spun by Bob) is current, with Cara's song, Alice's rating and a log entry.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await db.doc(`groups/${G}`).update({
+        state: {
+          currentRoundId: '2',
+          nextSpinnerId: 'cara',
+          cycle: 1,
+          playedThisCycle: ['ZA', 'PE'],
+        },
+      })
+      await db.doc(R2).set({
+        number: 2,
+        season: 2027,
+        spinnerId: 'bob',
+        turnIndex: 1,
+        spunAt: Timestamp.now(),
+        deadline: Timestamp.now(),
+        country: 'PE',
+        rerolls: [],
+        submissionStatus: { cara: { at: Timestamp.now(), late: false } },
+        flipped: {},
+        ratedBy: { alice: true },
+        ratingsRevealed: false,
+      })
+      await db.doc(`${R2}/submissions/cara`).set({ link: 'https://x.test/a' })
+      await db.doc(`${R2}/ratings/alice`).set({ scores: {} })
+      await db.doc(`${R2}/activity/a1`).set({ type: 'spin' })
+    })
+  })
+
+  /** The app's write: everything in round 2 deleted, and the group rolled back. */
+  const voidAs = (
+    uid: string,
+    newState = state(),
+    extra: (b: ReturnType<typeof writeBatch>, db: ReturnType<typeof dbAs>) => void = () => {},
+  ) => {
+    const db = dbAs(env, uid)
+    const batch = writeBatch(db)
+    batch.delete(doc(db, `${R2}/submissions/cara`))
+    batch.delete(doc(db, `${R2}/ratings/alice`))
+    batch.delete(doc(db, `${R2}/activity/a1`))
+    batch.delete(doc(db, R2))
+    batch.update(doc(db, `groups/${G}`), { state: newState })
+    extra(batch, db)
+    return batch.commit()
+  }
+
+  it('lets an admin delete the round and roll the group back', async () => {
+    await assertSucceeds(voidAs('alice'))
+  })
+
+  it('lets the void be logged in the round before', async () => {
+    await assertSucceeds(
+      voidAs('alice', state(), (batch, db) =>
+        batch.set(doc(collection(db, `groups/${G}/rounds/1/activity`)), {
+          type: 'void',
+          actorId: 'alice',
+          at: serverTimestamp(),
+          payload: { round: 2, country: 'PE' },
+        }),
+      ),
+    )
+  })
+
+  it('refuses members who are not admins', async () => {
+    await assertFails(voidAs('bob'))
+  })
+
+  it('must hand the spin back to the same spinner', async () => {
+    await assertFails(voidAs('alice', state({ nextSpinnerId: 'cara' })))
+    await assertFails(voidAs('alice', state({ nextSpinnerId: 'alice' })))
+  })
+
+  it('must put the country back in the pool, and nothing else', async () => {
+    await assertFails(voidAs('alice', state({ playedThisCycle: ['ZA', 'PE'] })))
+    await assertFails(voidAs('alice', state({ playedThisCycle: [] })))
+  })
+
+  it('must go back exactly one round, in the same cycle', async () => {
+    await assertFails(voidAs('alice', state({ currentRoundId: null })))
+    await assertFails(voidAs('alice', state({ currentRoundId: '0' })))
+    await assertFails(voidAs('alice', state({ cycle: 2 })))
+  })
+
+  it('cannot roll the group back without deleting the round', async () => {
+    await assertFails(updateDoc(doc(dbAs(env, 'alice'), `groups/${G}`), { state: state() }))
+  })
+
+  it('cannot delete the round without rolling the group back', async () => {
+    await assertFails(deleteDoc(doc(dbAs(env, 'alice'), R2)))
+  })
+
+  it('cannot delete a song, rating or log entry on its own', async () => {
+    const db = dbAs(env, 'alice')
+    await assertFails(deleteDoc(doc(db, `${R2}/submissions/cara`)))
+    await assertFails(deleteDoc(doc(db, `${R2}/ratings/alice`)))
+    await assertFails(deleteDoc(doc(db, `${R2}/activity/a1`)))
+  })
+
+  it('cannot delete an older round', async () => {
+    const db = dbAs(env, 'alice')
+    const batch = writeBatch(db)
+    batch.delete(doc(db, `groups/${G}/rounds/1`))
+    batch.update(doc(db, `groups/${G}`), { state: state({ currentRoundId: null }) })
+    await assertFails(batch.commit())
+  })
+
+  it('can void the very first spin, back to no round at all', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({
+          state: { currentRoundId: '1', nextSpinnerId: 'bob', cycle: 1, playedThisCycle: ['ZA'] },
+        })
+    })
+    const db = dbAs(env, 'alice')
+    const batch = writeBatch(db)
+    batch.delete(doc(db, `groups/${G}/rounds/1`))
+    batch.update(doc(db, `groups/${G}`), {
+      state: { currentRoundId: null, nextSpinnerId: 'alice', cycle: 1, playedThisCycle: [] },
+    })
+    await assertSucceeds(batch.commit())
+  })
+
+  it('refuses the first spin of a new cycle', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({
+          state: { currentRoundId: '2', nextSpinnerId: 'cara', cycle: 2, playedThisCycle: ['PE'] },
+        })
+    })
+    await assertFails(voidAs('alice', state({ cycle: 2, playedThisCycle: [] })))
+  })
+})
+
+describe('the void log entry', () => {
+  const add = (uid: string, payload: Record<string, unknown>) =>
+    addDoc(collection(dbAs(env, uid), `groups/${G}/rounds/1/activity`), {
+      type: 'void',
+      actorId: uid,
+      at: serverTimestamp(),
+      payload,
+    })
+
+  it('can be written by an admin', async () => {
+    await assertSucceeds(add('alice', { round: 2, country: 'PE' }))
+  })
+
+  it('cannot be written by other members', async () => {
+    await assertFails(add('bob', { round: 2, country: 'PE' }))
+  })
+
+  it('must name the round and a real country', async () => {
+    await assertFails(add('alice', { round: '2', country: 'PE' }))
+    await assertFails(add('alice', { round: 2, country: 'XX' }))
+    await assertFails(add('alice', { round: 2 }))
+  })
+})
