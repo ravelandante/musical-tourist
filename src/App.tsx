@@ -1,8 +1,56 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { Home } from '@/pages/Home'
+import { Join } from '@/pages/Join'
+import { NotMember } from '@/pages/NotMember'
+import { Profile } from '@/pages/Profile'
+import { SignIn } from '@/pages/SignIn'
+import { MemberContext } from '@/session/MemberContext'
+import { useSession } from '@/session/useSession'
+
 export default function App() {
   return (
-    <main>
-      <h1>musical-tourist</h1>
-      <p>A weekly world-music challenge. Coming soon.</p>
-    </main>
+    <BrowserRouter>
+      <Gate />
+    </BrowserRouter>
+  )
+}
+
+/** Signed out → sign in (on any URL, so invite links survive it); otherwise route by membership. */
+function Gate() {
+  const session = useSession()
+
+  if (session.status === 'loading') {
+    return (
+      <main className="page">
+        <p role="status">Loading…</p>
+      </main>
+    )
+  }
+  if (session.status === 'signed-out') return <SignIn />
+
+  const isMember = session.status === 'member'
+  return (
+    <Routes>
+      <Route
+        path="/join/:token"
+        element={<Join user={session.user} isMember={isMember} onJoined={session.recheck} />}
+      />
+      <Route
+        path="*"
+        element={
+          isMember ? (
+            <MemberContext value={{ user: session.user, group: session.group }}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="*" element={<Home />} />
+              </Routes>
+            </MemberContext>
+          ) : (
+            <NotMember user={session.user} />
+          )
+        }
+      />
+    </Routes>
   )
 }
