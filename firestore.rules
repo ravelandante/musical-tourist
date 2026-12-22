@@ -113,8 +113,8 @@ service cloud.firestore {
 
     // Mirrors drawPool() in src/domain/pool.ts: all − played − rejected. Rejections are ignored
     // when only rejected countries are left; once everything is played the pool refills.
-    function countryAllowed(state, rejected, country) {
-      let unplayed = allCountries().toSet().difference(state.playedThisCycle.toSet());
+    function countryAllowed(played, rejected, country) {
+      let unplayed = allCountries().toSet().difference(played.toSet());
       let pool = unplayed.size() > 0 ? unplayed : allCountries().toSet();
       return country in pool
         && (!(country in rejected) || pool.difference(rejected.toSet()).size() == 0);
@@ -141,7 +141,7 @@ service cloud.firestore {
         && round.deadline > request.time
         && round.deadline <= request.time + duration.value(14, 'd')
         && round.country is string
-        && countryAllowed(state, rejectedBy(g, request.auth.uid), round.country)
+        && countryAllowed(state.playedThisCycle, rejectedBy(g, request.auth.uid), round.country)
         && round.rerolls == []
         && round.submissionStatus == {}
         && round.flipped == {}
@@ -172,17 +172,87 @@ service cloud.firestore {
             && after.cycle == before.cycle);
     }
 
+    // --- Re-rolling ----------------------------------------------------------------------
+    // A re-roll is one batch of three writes, each checking the others:
+    //   1. rounds/{r}:                       country swapped, the old one added to rerolls
+    //   2. seasons/{s}/memberSeason/{uid}:   rerollsUsed + 1, the old country added to rejected
+    //   3. groups/{g}:                       the old country swapped for the new in playedThisCycle
+    // The round rule checks who may re-roll, when, and to what; the other two check that they
+    // follow from the round.
+
+    // The current round is being re-rolled in this batch: its old country moved onto rerolls.
+    function rerollsCurrentRound(g) {
+      let r = get(groupPath(g)).data.state.currentRoundId;
+      let before = get(roundPath(g, r)).data;
+      let after = getAfter(roundPath(g, r)).data;
+      return after.rerolls == before.rerolls.concat([before.country])
+        && before.spinnerId == request.auth.uid;
+    }
+
+    function validReroll(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let group = get(groupPath(g)).data;
+      let seasonPath = memberSeasonPath(g, before.season, request.auth.uid);
+      let usedBefore = exists(seasonPath) ? get(seasonPath).data.rerollsUsed : 0;
+      let seasonAfter = getAfter(seasonPath).data;
+      return r == group.state.currentRoundId
+        && before.spinnerId == request.auth.uid
+        && request.time <= before.spunAt + duration.value(group.config.rerollWindowMins, 'm')
+        && before.submissionStatus.keys().size() == 0
+        && after.diff(before).affectedKeys().hasOnly(['country', 'rerolls', 'lastRerolledAt'])
+        && after.rerolls == before.rerolls.concat([before.country])
+        && after.lastRerolledAt == request.time
+        && after.country is string
+        && seasonAfter.rerollsUsed == usedBefore + 1
+        && countryAllowed(group.state.playedThisCycle.removeAll([before.country]),
+          seasonAfter.rejected, after.country)
+        && getAfter(groupPath(g)).data.state.playedThisCycle
+          == group.state.playedThisCycle.removeAll([before.country]).concat([after.country]);
+    }
+
+    // The spinner's season record takes the re-roll (created on their first of the season).
+    function recordsReroll(g, season, uid) {
+      let before = resource == null ? { 'rerollsUsed': 0, 'rejected': [] } : resource.data;
+      let after = request.resource.data;
+      let group = get(groupPath(g)).data;
+      let round = get(roundPath(g, group.state.currentRoundId)).data;
+      return uid == request.auth.uid
+        && rerollsCurrentRound(g)
+        && season == string(round.season)
+        && after.keys().hasOnly(['rerollsUsed', 'rejected'])
+        && before.rerollsUsed < group.config.rerollsPerSeason
+        && after.rerollsUsed == before.rerollsUsed + 1
+        && after.rejected == before.rejected.concat([round.country]);
+    }
+
+    // The group update half of a re-roll: the old country goes back into the pool.
+    function rerollsInGroup(g) {
+      let before = resource.data.state;
+      let after = request.resource.data.state;
+      let r = before.currentRoundId;
+      return isMember(g)
+        && rerollsCurrentRound(g)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && after.diff(before).affectedKeys().hasOnly(['playedThisCycle'])
+        && after.playedThisCycle == before.playedThisCycle
+          .removeAll([get(roundPath(g, r)).data.country])
+          .concat([getAfter(roundPath(g, r)).data.country]);
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
-      allow update: if joinsGroup(g) || spinsRound(g);
+      allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
 
       match /rounds/{r} {
         allow read: if isMember(g);
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
+        allow update: if isMember(g) && validReroll(g, r);
       }
 
       match /seasons/{season}/memberSeason/{uid} {
         allow read: if isMember(g);
+        allow create, update: if isMember(g) && recordsReroll(g, season, uid);
       }
 
       match /members/{uid} {
