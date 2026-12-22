@@ -16,9 +16,11 @@ import { SpinLanding, type Landing } from './SpinLanding'
 import { SpinLockNote } from './SpinLockNote'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
+import { usePageTitle } from './usePageTitle'
 
 /** This Round: the current round, your song, and the next spin when it's time. */
 export function Home() {
+  usePageTitle('This round')
   const { user, group } = useMember()
   const members = useMembers()
   const round = useRound(group.state.currentRoundId)
@@ -37,7 +39,7 @@ export function Home() {
     (round !== undefined && spinUnlocked({ ...round, deadline: round.deadline.toDate() }, now))
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       {landing && <SpinLanding landing={landing} onClose={() => setLanding(null)} />}
       <h1>Hi {me?.displayName ?? user.displayName}</h1>
 

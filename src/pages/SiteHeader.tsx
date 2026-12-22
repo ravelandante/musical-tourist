@@ -12,6 +12,9 @@ const LINKS = [
 export function SiteHeader() {
   return (
     <header className="site-header">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <p className="site-name">
         <span aria-hidden="true">✈</span> musical-tourist
       </p>

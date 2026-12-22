@@ -5,13 +5,15 @@ import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
 import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { ColourPicker } from './ColourPicker'
+import { usePageTitle } from './usePageTitle'
 
 export function Profile() {
+  usePageTitle('Profile')
   const { user } = useMember()
   const members = useMembers()
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Profile</h1>
       {members === null ? (
         <p role="status">Loading…</p>

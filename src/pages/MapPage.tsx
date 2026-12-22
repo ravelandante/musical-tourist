@@ -7,6 +7,7 @@ import { CountryPanel } from './CountryPanel'
 import { countryLabel } from './format'
 import { reducedMotion } from './motion'
 import { WorldMap } from './WorldMap'
+import { usePageTitle } from './usePageTitle'
 
 /** The longest a leg of the route takes to play, and the longest the whole route takes. */
 export const LEG_MS = 600
@@ -16,6 +17,7 @@ type View = 'ratings' | 'route'
 
 /** The map page. Loaded on demand, since the map and its data are the heaviest part of the app. */
 export default function MapPage() {
+  usePageTitle('Map')
   const { group } = useMember()
   const currentRoundId = group.state.currentRoundId
   const data = useMapData(currentRoundId)
@@ -45,7 +47,7 @@ export default function MapPage() {
   }
 
   return (
-    <main className="page page-wide">
+    <main id="main" tabIndex={-1} className="page page-wide">
       <h1>Map</h1>
       <div className="map-views">
         <div role="group" aria-label="View" className="segmented">

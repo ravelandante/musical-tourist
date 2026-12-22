@@ -19,9 +19,11 @@ import { useMembers } from '@/session/useMembers'
 import { useStatsData } from '@/session/useStatsData'
 import { countryLabel } from './format'
 import type { Members } from './RoundSongs'
+import { usePageTitle } from './usePageTitle'
 
 /** Coverage, the leaderboard, reliability, discovery and the top 5, for a season or all time. */
 export function Stats() {
+  usePageTitle('Stats')
   const { group } = useMember()
   const members = useMembers()
   const data = useStatsData(group.state.currentRoundId)
@@ -29,7 +31,7 @@ export function Stats() {
   const [filter, setFilter] = useState<StatsFilter>(season)
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Stats</h1>
       <div role="group" aria-label="Period" className="segmented">
         {([season, 'all'] as const).map((f) => (

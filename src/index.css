@@ -185,6 +185,29 @@ a:hover {
   box-shadow: var(--shadow);
 }
 
+.site-header .skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--cover-ink);
+  color: var(--cover);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.site-header .skip-link:focus-visible {
+  translate: 0;
+  color: var(--cover);
+  outline-color: var(--cover-ink);
+}
+
+main:focus {
+  outline: none;
+}
+
 .site-name {
   max-width: 64rem;
   margin: 0 auto;
@@ -774,7 +797,7 @@ button.link {
 }
 
 .archive summary::after {
-  content: '▾';
+  content: '▾' / '';
   margin-left: auto;
   color: var(--ink-muted);
   transition: rotate 0.2s;

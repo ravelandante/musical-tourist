@@ -6,17 +6,19 @@ import { useMembers } from '@/session/useMembers'
 import { countryLabel } from './format'
 import { RoundDetail, type Members } from './RoundSongs'
 import { Stamp } from './Stamp'
+import { usePageTitle } from './usePageTitle'
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 
 /** Every finished round, newest first. Each opens to its songs and scores. */
 export function Archive() {
+  usePageTitle('Archive')
   const { group } = useMember()
   const members = useMembers()
   const rounds = useArchive(group.state.currentRoundId)
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Archive</h1>
       {rounds === undefined ? (
         <p role="status">Loading…</p>
