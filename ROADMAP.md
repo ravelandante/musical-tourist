@@ -1,0 +1,158 @@
+# musical-tourist — Roadmap
+
+See [SPEC.md](SPEC.md) for what's being built. This file covers **order** and **why**.
+
+## Prioritisation
+
+There's a hard date: **the Season 1 opening spin is around Sunday 3 January 2027**, 12 days after this was written (22 Dec 2026). After that, the next date is **the first reveal, around Sunday 10 January**. So the order is set by what each Sunday actually needs:
+
+| Milestone | Needed by | Why then |
+|---|---|---|
+| **M1: Opening spin** | Sun 3 Jan | Spin a country, everyone sees it, people can submit |
+| **M2: First reveal** | Sun 10 Jan | Flip cards, rate, next spin |
+| **M3: The map** | ~end of Jan | The payoff. It works once there's data to show |
+| **M4: Stats & polish** | ~Feb | Only meaningful once there are several rounds |
+| **Later** | — | Spotify auto-add, globe, themes, recap, reminders |
+
+Principles:
+- **The core rules and the security rules are built and tested first.** The UI can stay rough until M2. The wheel animation and the passport look are layered on top, never the other way round.
+- **Each step ends in a working, committed state.**
+- **Fallback if M1 slips:** run the opening spin with a plain "Spin" button (no animation). The wheel and its animation aren't needed until the *second* spin.
+
+---
+
+## M0: Foundations (≈1–2 sessions)
+
+1. **Scaffold:**
+   - Vite + React + TS, ESLint + Prettier, Vitest, path aliases.
+   - `npm run dev`, `test` and `build` scripts.
+2. **Firebase project:**
+   - Create `musical-tourist` (note the actual ID if it gets a suffix).
+   - Enable Google sign-in, Firestore and Hosting.
+   - Add `firebase.json`, `.firebaserc`, and a skeleton `firestore.rules`.
+3. **Emulators:**
+   - Auth and Firestore emulators.
+   - `npm run dev` connects to the emulators when in dev mode.
+   - A seed script that creates a group with 2 fake members.
+4. **GitHub + CI:**
+   - Private repo.
+   - A GitHub Action that lints, tests and builds, deploys to Hosting on `main`, and creates preview channels for pull requests.
+
+**Done when:** a blank app is live at `musical-tourist.web.app` and CI is green.
+
+## M1: Opening spin (by Sun 3 Jan)
+
+5. **Country dataset:**
+   - Build a static `countries.json` from Natural Earth 1:50m admin-0: ISO code, name, flag emoji, continent, sub-region, label point, and a "tiny" flag for places that need a dot marker.
+   - Curate the exclusion list.
+   - Ship the TopoJSON for the map later.
+   - *Tests:* the count, that every code is unique, and that every entry has a continent.
+6. **Pure domain logic (`src/domain/`, fully unit-tested):**
+   - `drawPool(allCountries, playedThisCycle, rejectedBySpinner)` and its refill when the pool is empty
+   - `deadlineOptions(spunAt, tz)`: "this Sunday 16:00" and "the Sunday after", with the default being at least 3 days away
+   - `canReroll(round, user, now, memberSeason)`
+   - `nextSpinner(memberIds, currentSpinner)`
+   - `submissionStatus(submittedAt, deadline, nextSpinAt)`, returning on time, late or missed
+   - `seasonOf(spunAt, tz)`
+7. **Auth & membership:**
+   - Google sign-in.
+   - A "not in this group" screen.
+   - Invite link creation and redemption (one-time).
+   - Profile with display name and colour.
+   - *Rules + rules tests:* non-members can read nothing, and an invite can only be used once.
+8. **Spin (plain button):**
+   - The deadline picker.
+   - A transaction that creates the round and updates `group.state`.
+   - *Rules + tests:* only the right spinner can spin, the previous round must be fully flipped, and the country must be allowed.
+9. **Re-roll:**
+   - Re-roll is available to the spinner only, within 60 minutes, with up to 5 per season, and updates the spinner's rejected list.
+   - *Rules + tests* for each of those limits.
+10. **Submit:**
+    - The form (fields from spec §3; title and artist typed by hand for now).
+    - Edit until flipped.
+    - The batch write of the submission and its status entry.
+    - *Rules + tests:*
+      - Others can't read an unflipped song.
+      - Late status is calculated by the server.
+      - No new submissions after the next spin.
+11. **This Round page (rough):**
+    - The country, the deadline in local time, who has submitted (on time or late), and your own submission.
+
+**Done when:** both of you can sign in, one of you spins (and re-rolls if you want), and both of you submit, all in production. *Deploy and smoke-test on real phones before Sunday 3 Jan.*
+
+## M2: First reveal (by Sun 10 Jan)
+
+12. **Reveal mode:**
+    - Face-down postcard cards that any member can flip.
+    - The flip shows the embed and notes.
+    - *Rules + tests* for the flip.
+13. **Embeds:**
+    - Spotify, YouTube, Bandcamp, Apple Music and SoundCloud players from the link.
+    - Fallback to a plain link.
+14. **Ratings:**
+    - Four categories, you can't rate yourself, ratings stay hidden until everyone has rated, and ratings can be edited.
+    - *Rules + tests* for the reveal flag.
+    - Resolve open detail §9: suggested is to reveal ratings at the next spin if someone never rates.
+15. **Next spin unlock and missed status:**
+    - The next spin unlocks once every card is flipped.
+    - Submissions close at the next spin, and anyone without one is marked missed.
+16. **Activity log:** each action writes an entry, shown on the round.
+17. **The wheel:**
+    - An animated SVG wheel with slices coloured by continent and a magnified pointer label.
+    - The result is saved first, then the animation runs.
+    - Rejected countries are greyed.
+    - The animation works properly with `prefers-reduced-motion`.
+18. **Archive:** past rounds, newest first.
+
+**Done when:** the full loop of spin, submit, reveal, rate and spin again works in production.
+
+## M3: The map (~end of Jan)
+
+19. **The base map:**
+    - `react-simple-maps` with the 1:50m TopoJSON.
+    - Pan and zoom that work on mobile.
+    - Dot markers for tiny places.
+20. **Ratings view:**
+    - Countries shaded by average rating, the current country outlined, and a counter.
+21. **Country panel:** tap a country to see its songs, players, notes, ratings and spinner.
+22. **Route view:**
+    - Numbered dots at the label points and great-circle arcs.
+    - **▶ Play route** animation.
+
+## M4: Stats & polish (~Feb)
+
+23. **Stats page:** coverage, the head-to-head leaderboard, reliability, discovery and top 5, with a season filter.
+24. **Passport look:**
+    - The full theme: paper textures, serif headings, and stamps for completed countries.
+    - Dark mode.
+    - An accessibility pass covering contrast, focus and screen reader labels.
+25. **Playlist v1:**
+    - The "Add to our playlist" button (the shared playlist URL lives in group config).
+    - "Search on Spotify" links for YouTube-only songs.
+    - **Play all.**
+26. **Autofill:**
+    - Title and artist pulled from the link (oEmbed).
+    - Spotify direct, YouTube via `noembed.com` or manual entry.
+27. **Edit-after-flip:** only the link can be fixed, with the "edited" marker.
+28. **Settings:**
+    - Change the turn order.
+    - Edit the rating categories (the change applies to new rounds only).
+
+## Later (unscheduled)
+
+- One-tap "add to Spotify playlist" (a Spotify login in the browser; check the Personal-tier rules again first)
+- A 3D globe version of the wheel (`react-globe.gl`, reusing the same draw)
+- Themed weeks
+- A year-end recap ("Wrapped")
+- Reminders (Blaze plan + Cloud Functions)
+- A custom domain
+
+## Risks to watch
+
+| Risk | Mitigation |
+|---|---|
+| The M1 deadline is tight over the holidays | Plain spin button fallback; the wheel waits until M2 |
+| Firestore rules get complex (`getAfter`, map key checks) | Rules tests from step 7 onward, written alongside each feature |
+| The 1:50m TopoJSON is heavy on mobile | Simplify with `mapshaper`, and lazy-load the map route |
+| YouTube oEmbed blocks browser requests | Use `noembed.com`, or keep manual entry (title and artist are typed by hand in M1 anyway) |
+| Natural Earth naming and continents are odd (for example, disputed areas) | A curated override table in the dataset build script |
