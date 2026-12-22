@@ -16,6 +16,7 @@ A small web app for a group of friends doing a weekly world-music challenge: eac
    - Submitted before the deadline → **on time**.
    - Submitted after the deadline but before the next spin → **late**.
    - Nothing submitted by the next spin → **missed**.
+   - Changing the song (link, title or artist) after the deadline makes it **late**. Editing only the notes, tags, year or "how I found it" keeps the original status.
 4. **Reveal.** This is manual and happens while presenting together. Each submission is a face-down card, and **any member can flip any card**. A late submission shows up as a new face-down card.
 5. **Rate.** Once every card for the round is flipped, rating opens and the **next spin unlocks** for the next member in the turn order.
 

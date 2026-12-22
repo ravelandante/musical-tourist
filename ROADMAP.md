@@ -67,7 +67,7 @@ Principles:
 9. ✅ **Re-roll:**
    - Re-roll is available to the spinner only, within 60 minutes, with up to 5 per season, and updates the spinner's rejected list.
    - *Rules + tests* for each of those limits.
-10. **Submit:**
+10. ✅ **Submit:**
     - The form (fields from spec §3; title and artist typed by hand for now).
     - Edit until flipped.
     - The batch write of the submission and its status entry.
