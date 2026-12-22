@@ -89,10 +89,10 @@ Principles:
 13. ✅ **Embeds:**
     - Spotify, YouTube, Bandcamp, Apple Music and SoundCloud players from the link.
     - Fallback to a plain link.
-14. **Ratings:**
+14. ✅ **Ratings:**
     - Four categories, you can't rate yourself, ratings stay hidden until everyone has rated, and ratings can be edited.
     - *Rules + tests* for the reveal flag.
-    - Resolve open detail §9: suggested is to reveal ratings at the next spin if someone never rates.
+    - Resolved open detail §9: ratings are revealed at the next spin if someone never rates.
 15. **Next spin unlock and missed status:**
     - The next spin unlocks once every card is flipped.
     - Submissions close at the next spin, and anyone without one is marked missed.

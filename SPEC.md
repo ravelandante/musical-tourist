@@ -68,7 +68,8 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
   3. **Sense of place:** how much it feels like that country
   4. **Replay:** would you listen again
 - You rate **other members' songs only**, never your own.
-- Ratings stay **hidden until everyone has rated**, and are then shown together.
+- Ratings stay **hidden until everyone who submitted has rated**, and are then shown together. If someone never rates, they're shown at the next spin anyway.
+- Saving rates every other song in every category. Members who didn't submit can rate too, but the reveal doesn't wait for them.
 - Rating is optional and never blocks the next spin. Ratings can be edited at any time.
 - A song's score is the average of its categories, averaged across the people who rated it.
 
@@ -177,7 +178,7 @@ groups/{g}/rounds/{r}/activity/{autoId}
 - Submitting writes the submission and its `submissionStatus` entry in **one batch**. The rules check the pairing using `getAfter`, and calculate `late` from `request.time` compared with `round.deadline`.
 - Flipping a card is a member update that may only set `flippedAt` (checked with `affectedKeys().hasOnly`).
 
-**Ratings hidden until everyone has rated.** A rating document can only be read by others once `round.ratingsRevealed` is true. The rules only allow that flag to be set when `ratedBy` contains every member who submitted in that round.
+**Ratings hidden until everyone has rated.** A rating document can only be read by others once `round.ratingsRevealed` is true. The rules only allow that flag to be set when `ratedBy` contains every member who submitted in that round. Once the round is no longer current (the next spin), ratings are readable regardless.
 
 **Spin integrity.** Spinning is a transaction that creates the round and updates `group.state`. The rules check that:
 - the spinner is `nextSpinnerId`;
@@ -189,7 +190,6 @@ The random draw happens on the spinner's device and can't be verified by the ser
 **Re-roll.** The rules check that it's the spinner, that it's within `spunAt + 60 min`, and that `rerollsUsed < 5`. It swaps the round's country, adds the old country to the spinner's `rejected`, and removes it from `playedThisCycle`.
 
 ## 9. Open details (decide during build)
-- What happens to ratings if one member never rates: reveal them at the next spin anyway? (Suggested: yes.)
 - The exact list of excluded Natural Earth features, and how continents and sub-regions are assigned (Natural Earth `CONTINENT` / `SUBREGION`, with fixes).
 - Whether oEmbed works from the browser: Spotify's oEmbed allows it, but YouTube's doesn't, so it may need `noembed.com` or manual entry.
 - Tie-breaks for "weekly win".
