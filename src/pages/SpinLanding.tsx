@@ -35,7 +35,7 @@ export function SpinLanding({ landing, onClose }: { landing: Landing; onClose: (
         />
         {landed && (
           <p>
-            <button ref={done} onClick={onClose}>
+            <button ref={done} className="primary" onClick={onClose}>
               Done
             </button>
           </p>

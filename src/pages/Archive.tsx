@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Round } from '@/firebase/model'
 import { useArchive } from '@/session/useArchive'
 import { useMember } from '@/session/MemberContext'
@@ -17,9 +16,6 @@ export function Archive() {
 
   return (
     <main className="page">
-      <p>
-        <Link to="/">← This round</Link>
-      </p>
       <h1>Archive</h1>
       {rounds === undefined ? (
         <p role="status">Loading…</p>

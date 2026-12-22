@@ -6,6 +6,7 @@ import { Join } from '@/pages/Join'
 import { NotMember } from '@/pages/NotMember'
 import { Profile } from '@/pages/Profile'
 import { SignIn } from '@/pages/SignIn'
+import { SiteHeader } from '@/pages/SiteHeader'
 import { Stats } from '@/pages/Stats'
 import { MemberContext } from '@/session/MemberContext'
 import { useSession } from '@/session/useSession'
@@ -45,6 +46,7 @@ function Gate() {
         element={
           isMember ? (
             <MemberContext value={{ user: session.user, group: session.group }}>
+              <SiteHeader />
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />

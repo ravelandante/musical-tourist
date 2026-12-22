@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { cleanDisplayName, defaultColour, INVITE_LIFETIME_DAYS, MAX_NAME_LENGTH } from '@/domain'
 import { signOut } from '@/firebase/auth'
 import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
@@ -13,9 +12,6 @@ export function Profile() {
 
   return (
     <main className="page">
-      <p>
-        <Link to="/">← Back</Link>
-      </p>
       <h1>Profile</h1>
       {members === null ? (
         <p role="status">Loading…</p>

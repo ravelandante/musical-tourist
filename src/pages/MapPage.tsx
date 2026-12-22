@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { countries } from '@/data/countries'
 import { countryScores, routeOf, SCORE_STEPS, stepRange, type Route } from '@/domain'
 import { useMapData } from '@/session/useMapData'
@@ -47,9 +46,6 @@ export default function MapPage() {
 
   return (
     <main className="page page-wide">
-      <p>
-        <Link to="/">← This round</Link>
-      </p>
       <h1>Map</h1>
       <div className="map-views">
         <div role="group" aria-label="View" className="segmented">

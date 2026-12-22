@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { countries } from '@/data/countries'
 import {
   coverage,
@@ -31,9 +30,6 @@ export function Stats() {
 
   return (
     <main className="page">
-      <p>
-        <Link to="/">← This round</Link>
-      </p>
       <h1>Stats</h1>
       <div role="group" aria-label="Period" className="segmented">
         {([season, 'all'] as const).map((f) => (

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { previousRoundId, spinUnlocked } from '@/domain'
 import { useActivity } from '@/session/useActivity'
 import { useMember } from '@/session/MemberContext'
@@ -123,10 +122,6 @@ export function Home() {
           </li>
         ))}
       </ol>
-      <p>
-        <Link to="/map">Map</Link> · <Link to="/archive">Archive</Link> ·{' '}
-        <Link to="/stats">Stats</Link> · <Link to="/profile">Profile & invites</Link>
-      </p>
     </main>
   )
 }

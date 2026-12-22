@@ -66,8 +66,8 @@ export function SpinPanel({
         ))}
       </fieldset>
       {memberSeason !== undefined && <Wheel slices={slices} />}
-      <p>
-        <button onClick={onSpin} disabled={status === 'spinning'}>
+      <p className="spin-action">
+        <button className="primary" onClick={onSpin} disabled={status === 'spinning'}>
           {status === 'spinning' ? 'Spinning…' : 'Spin'}
         </button>
       </p>

@@ -101,7 +101,7 @@ function Card({
       ) : confirming ? (
         <div className="confirm">
           <p>Flip {name}&apos;s card? This can&apos;t be undone.</p>
-          <button onClick={flip} disabled={busy}>
+          <button className="primary" onClick={flip} disabled={busy}>
             {busy ? 'Flipping…' : 'Flip it'}
           </button>{' '}
           <button onClick={() => setConfirming(false)} disabled={busy}>
