@@ -56,6 +56,9 @@ async function main() {
   for (const m of members) await upsertUser(m)
 
   const group = db.doc(`groups/${GROUP_ID}`)
+  // Start from no rounds, so the first spin creates round 1 again.
+  await db.recursiveDelete(group.collection('rounds'))
+  await db.recursiveDelete(group.collection('seasons'))
   const batch = db.batch()
   batch.set(group, {
     name: 'Dev group',

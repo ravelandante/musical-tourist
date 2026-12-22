@@ -1,5 +1,5 @@
 import { collection, doc, type Timestamp } from 'firebase/firestore'
-import type { GroupConfig } from '@/domain'
+import type { GroupConfig, MemberSeason } from '@/domain'
 import { db, groupId } from './index'
 
 /** `groups/{groupId}`, as far as the app uses it so far. */
@@ -34,7 +34,31 @@ export interface Invite {
   usedAt?: Timestamp
 }
 
+/** `groups/{g}/rounds/{roundId}`, where the id is the round number. */
+export interface Round {
+  number: number
+  season: number
+  spinnerId: string
+  /** The spinner's position in `memberIds` at the spin (the rules can't look it up). */
+  turnIndex: number
+  spunAt: Timestamp
+  deadline: Timestamp
+  /** ISO code. */
+  country: string
+  rerolls: { country: string; at: Timestamp }[]
+  /** Who has submitted (never what). */
+  submissionStatus: Record<string, { at: Timestamp; late: boolean }>
+  flipped: Record<string, true>
+  ratedBy: Record<string, true>
+  ratingsRevealed: boolean
+}
+
+export type { MemberSeason }
+
 export const groupRef = () => doc(db, 'groups', groupId)
 export const membersRef = () => collection(db, 'groups', groupId, 'members')
 export const memberRef = (uid: string) => doc(db, 'groups', groupId, 'members', uid)
 export const inviteRef = (token: string) => doc(db, 'groups', groupId, 'invites', token)
+export const roundRef = (roundId: string) => doc(db, 'groups', groupId, 'rounds', roundId)
+export const memberSeasonRef = (season: number, uid: string) =>
+  doc(db, 'groups', groupId, 'seasons', String(season), 'memberSeason', uid)
