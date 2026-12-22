@@ -15,6 +15,10 @@ export interface ActivityPayloads {
   'next-spinner': { from: string; to: string }
   /** An admin moved the deadline. Times in epoch milliseconds. */
   deadline: { from: number; to: number }
+  /** An admin flipped every face-down card at once: these members'. */
+  'flip-all': { ownerIds: string[] }
+  /** An admin revealed the ratings before everyone had rated. */
+  'reveal-ratings': Record<string, never>
 }
 
 export type ActivityType = keyof ActivityPayloads
@@ -53,5 +57,9 @@ export function describeActivity(
       return `${who} made ${name(entry.payload.to)} the next spinner, instead of ${name(entry.payload.from)}`
     case 'deadline':
       return `${who} moved the deadline from ${time(entry.payload.from)} to ${time(entry.payload.to)}`
+    case 'flip-all':
+      return `${who} flipped the remaining cards: ${entry.payload.ownerIds.map(name).join(', ')}`
+    case 'reveal-ratings':
+      return `${who} revealed the ratings early`
   }
 }

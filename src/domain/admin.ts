@@ -1,4 +1,6 @@
 /** Admin corrections to the current round (the Admin page). */
+import { ratingOpen, type RatingRound } from './rating'
+import type { RoundProgress } from './round'
 
 /** How far ahead an admin may move a deadline. Keep in sync with changesDeadline() in firestore.rules. */
 export const MAX_DEADLINE_DAYS = 28
@@ -33,4 +35,26 @@ export function restatus(
     if (lateNow !== late) changes[uid] = lateNow
   }
   return changes
+}
+
+/**
+ * The members whose cards are still face down, in turn order (anyone not in `memberIds`, say
+ * someone who has left, comes last). Keep in sync with flipsAllCards() in firestore.rules.
+ */
+export function faceDownCards(round: RoundProgress, memberIds: string[]): string[] {
+  const down = Object.keys(round.submissionStatus).filter((uid) => !(uid in round.flipped))
+  const order = (uid: string) => {
+    const i = memberIds.indexOf(uid)
+    return i === -1 ? memberIds.length : i
+  }
+  return down.sort((a, b) => order(a) - order(b))
+}
+
+/**
+ * An admin can reveal the ratings before everyone has rated: once rating is open (there are
+ * songs, all face up), and if they aren't revealed already. Keep in sync with revealsRatings()
+ * in firestore.rules.
+ */
+export function canRevealRatings(round: RatingRound): boolean {
+  return ratingOpen(round) && !round.ratingsRevealed
 }

@@ -67,4 +67,16 @@ describe('describeActivity', () => {
       'Alex moved the deadline from <2027-01-10> to <2027-01-13>',
     )
   })
+
+  it('names whose cards an admin flipped all at once', () => {
+    expect(
+      line({ type: 'flip-all', actorId: 'alex', payload: { ownerIds: ['sam', 'alex'] } }),
+    ).toBe('Alex flipped the remaining cards: Sam, Alex')
+  })
+
+  it('describes an early reveal of the ratings', () => {
+    expect(line({ type: 'reveal-ratings', actorId: 'alex', payload: {} })).toBe(
+      'Alex revealed the ratings early',
+    )
+  })
 })

@@ -1,10 +1,10 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner() and changeDeadline() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards() and revealRatings() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
-import { changeDeadline, setNextSpinner } from '@/firebase/admin'
+import { changeDeadline, flipAllCards, revealRatings, setNextSpinner } from '@/firebase/admin'
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
@@ -370,6 +370,75 @@ describe("the app's changeDeadline()", () => {
     await spin('alice', thisSunday)
     current.db = dbAs(env, 'bob')
     await expect(changeDeadline('bob', '1', sundayAfter)).rejects.toThrow()
+  })
+})
+
+describe("the app's flipAllCards() and revealRatings()", () => {
+  const song = {
+    link: 'https://example.com/song',
+    title: 'Song',
+    artist: 'Someone',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+
+  // Three members, all submitted, so one transaction flips three cards.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await db
+        .doc(`groups/${G}/members/cara`)
+        .set({ displayName: 'Cara', colour: '#2f6b45', joinedAt: Timestamp.now() })
+      await db
+        .doc(`groups/${G}`)
+        .update({ memberIds: ['alice', 'bob', 'cara'], adminIds: ['alice'] })
+    })
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    for (const uid of ['alice', 'bob', 'cara']) {
+      current.db = dbAs(env, uid)
+      await saveSubmission(uid, '1', song)
+    }
+    current.db = dbAs(env, 'alice')
+  })
+
+  it('flips every card in one go, then reveals the ratings early, logging both', async () => {
+    expect(await flipAllCards('alice', '1')).toEqual(['alice', 'bob', 'cara'])
+    const round = (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
+    expect(round?.flipped).toEqual({ alice: true, bob: true, cara: true })
+    current.db = dbAs(env, 'bob')
+    const sub = (await getDoc(doc(current.db, `groups/${G}/rounds/1/submissions/cara`))).data()
+    expect(sub?.flippedAt).toBeInstanceOf(Timestamp)
+
+    current.db = dbAs(env, 'alice')
+    expect(await flipAllCards('alice', '1')).toEqual([])
+    await revealRatings('alice', '1')
+    const after = (await getDoc(doc(current.db, `groups/${G}/rounds/1`))).data()
+    expect(after?.ratingsRevealed).toBe(true)
+    await expect(revealRatings('alice', '1')).resolves.toBeUndefined()
+
+    const log = await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))
+    const entries = log.docs.map((d) => d.data())
+    expect(entries.find((e) => e.type === 'flip-all')?.payload).toEqual({
+      ownerIds: ['alice', 'bob', 'cara'],
+    })
+    expect(entries.filter((e) => e.type === 'reveal-ratings')).toHaveLength(1)
+  })
+
+  it('flips only the cards still face down', async () => {
+    await flipCard('alice', '1', 'bob')
+    expect(await flipAllCards('alice', '1')).toEqual(['alice', 'cara'])
+  })
+
+  it('refuses to reveal the ratings while a card is face down', async () => {
+    await expect(revealRatings('alice', '1')).rejects.toThrow('Every card has to be face up')
+  })
+
+  it('refuses members who are not admins', async () => {
+    current.db = dbAs(env, 'bob')
+    await expect(flipAllCards('bob', '1')).rejects.toThrow()
   })
 })
 

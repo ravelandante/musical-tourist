@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deadlineProblem, restatus } from './admin'
+import { canRevealRatings, deadlineProblem, faceDownCards, restatus } from './admin'
 
 const t = (iso: string) => new Date(iso)
 const DEADLINE = t('2027-01-10T14:00:00Z')
@@ -49,5 +49,54 @@ describe('deadlineProblem', () => {
 
   it('refuses a date that is not a date', () => {
     expect(deadlineProblem(new Date(NaN), spunAt, now)).toBe('invalid')
+  })
+})
+
+describe('faceDownCards', () => {
+  const members = ['alex', 'sam', 'kim']
+
+  it('lists the submitted cards not yet flipped, in turn order', () => {
+    const round = {
+      submissionStatus: { kim: {}, alex: {}, sam: {} },
+      flipped: { sam: true },
+    }
+    expect(faceDownCards(round, members)).toEqual(['alex', 'kim'])
+  })
+
+  it('is empty when every card is up, or nobody submitted', () => {
+    expect(
+      faceDownCards({ submissionStatus: { sam: {} }, flipped: { sam: true } }, members),
+    ).toEqual([])
+    expect(faceDownCards({ submissionStatus: {}, flipped: {} }, members)).toEqual([])
+  })
+
+  it('puts a former member last', () => {
+    const round = { submissionStatus: { gone: {}, sam: {} }, flipped: {} }
+    expect(faceDownCards(round, members)).toEqual(['sam', 'gone'])
+  })
+})
+
+describe('canRevealRatings', () => {
+  const open = {
+    submissionStatus: { alex: {}, sam: {} },
+    flipped: { alex: true, sam: true },
+    ratedBy: { alex: true },
+    ratingsRevealed: false,
+  }
+
+  it('allows it once every card is up and the ratings are hidden', () => {
+    expect(canRevealRatings(open)).toBe(true)
+  })
+
+  it('refuses while a card is face down', () => {
+    expect(canRevealRatings({ ...open, flipped: { alex: true } })).toBe(false)
+  })
+
+  it('refuses a round with no songs', () => {
+    expect(canRevealRatings({ ...open, submissionStatus: {}, flipped: {} })).toBe(false)
+  })
+
+  it('refuses ratings already revealed', () => {
+    expect(canRevealRatings({ ...open, ratingsRevealed: true })).toBe(false)
   })
 })

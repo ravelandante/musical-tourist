@@ -256,3 +256,198 @@ describe('the deadline log entry', () => {
     await assertFails(add('alice', { from: 1_800_000_000_000, to: 'later' }))
   })
 })
+
+describe('flipping every card', () => {
+  const ROUND = `groups/${G}/rounds/1`
+  const SONG = {
+    link: 'https://open.spotify.com/track/abc123',
+    title: 'Pata Pata',
+    artist: 'Miriam Makeba',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+    edited: false,
+  }
+  const status = () => ({ at: Timestamp.now(), late: false })
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await db.doc(ROUND).update({
+        submissionStatus: { alice: status(), bob: status(), cara: status() },
+        flipped: { bob: true },
+      })
+      for (const uid of ['alice', 'bob', 'cara']) {
+        await db.doc(`${ROUND}/submissions/${uid}`).set(SONG)
+      }
+      await db.doc(`${ROUND}/submissions/bob`).update({ flippedAt: Timestamp.now() })
+    })
+  })
+
+  /** The app's write: every face-down card's flippedAt, and the round's flipped map. */
+  const flipAll = (uid: string, owners: string[], round: Record<string, unknown>) => {
+    const db = dbAs(env, uid)
+    const batch = writeBatch(db)
+    for (const owner of owners) {
+      batch.update(doc(db, `${ROUND}/submissions/${owner}`), { flippedAt: serverTimestamp() })
+    }
+    batch.update(doc(db, ROUND), round)
+    return batch.commit()
+  }
+
+  it('lets an admin flip the rest in one go, making the songs readable', async () => {
+    await assertSucceeds(
+      flipAll('alice', ['alice', 'cara'], { 'flipped.alice': true, 'flipped.cara': true }),
+    )
+    await assertSucceeds(getDoc(doc(dbAs(env, 'bob'), `${ROUND}/submissions/cara`)))
+  })
+
+  it('refuses members who are not admins', async () => {
+    await assertFails(
+      flipAll('bob', ['alice', 'cara'], { 'flipped.alice': true, 'flipped.cara': true }),
+    )
+  })
+
+  it('must flip every face-down card, not some of them', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(ROUND).update({ flipped: {} })
+      await ctx.firestore().doc(`${ROUND}/submissions/bob`).update({ flippedAt: deleteField() })
+    })
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], { 'flipped.alice': true, 'flipped.cara': true }),
+    )
+    // One at a time is still the ordinary flip, open to anyone.
+    await assertSucceeds(flipAll('bob', ['cara'], { 'flipped.cara': true }))
+  })
+
+  it('cannot flip a card for someone who did not submit', async () => {
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], {
+        'flipped.alice': true,
+        'flipped.cara': true,
+        'flipped.dan': true,
+      }),
+    )
+  })
+
+  it('cannot turn a card face down, or set anything but true', async () => {
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], {
+        'flipped.alice': true,
+        'flipped.cara': true,
+        'flipped.bob': false,
+      }),
+    )
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], { 'flipped.alice': true, 'flipped.cara': 'yes' }),
+    )
+  })
+
+  it('only touches the flipped cards', async () => {
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], {
+        'flipped.alice': true,
+        'flipped.cara': true,
+        ratingsRevealed: true,
+      }),
+    )
+  })
+
+  it('only works in the current round', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`groups/${G}`).update({ 'state.currentRoundId': '2' })
+    })
+    await assertFails(
+      flipAll('alice', ['alice', 'cara'], { 'flipped.alice': true, 'flipped.cara': true }),
+    )
+  })
+})
+
+describe('revealing the ratings early', () => {
+  const ROUND = `groups/${G}/rounds/1`
+  const reveal = (uid: string, data: Record<string, unknown> = { ratingsRevealed: true }) =>
+    updateDoc(doc(dbAs(env, uid), ROUND), data)
+
+  beforeEach(async () => {
+    const status = { at: Timestamp.now(), late: false }
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(ROUND)
+        .update({
+          submissionStatus: { alice: status, bob: status },
+          flipped: { alice: true, bob: true },
+          ratedBy: { alice: true },
+        })
+    })
+  })
+
+  it('lets an admin reveal them before everyone has rated', async () => {
+    await assertSucceeds(reveal('alice'))
+  })
+
+  it('refuses members who are not admins', async () => {
+    await assertFails(reveal('bob'))
+  })
+
+  it('needs every card face up', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(ROUND)
+        .update({ flipped: { alice: true } })
+    })
+    await assertFails(reveal('alice'))
+  })
+
+  it('needs at least one song', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(ROUND).update({ submissionStatus: {}, flipped: {} })
+    })
+    await assertFails(reveal('alice'))
+  })
+
+  it('cannot hide them again', async () => {
+    await reveal('alice')
+    await assertFails(reveal('alice', { ratingsRevealed: false }))
+  })
+
+  it('only touches the reveal', async () => {
+    await assertFails(reveal('alice', { ratingsRevealed: true, 'ratedBy.bob': true }))
+  })
+
+  it('only works in the current round', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`groups/${G}`).update({ 'state.currentRoundId': '2' })
+    })
+    await assertFails(reveal('alice'))
+  })
+})
+
+describe('the flip-all and reveal-ratings log entries', () => {
+  const add = (uid: string, type: string, payload: Record<string, unknown>) =>
+    addDoc(collection(dbAs(env, uid), `groups/${G}/rounds/1/activity`), {
+      type,
+      actorId: uid,
+      at: serverTimestamp(),
+      payload,
+    })
+
+  it('can be written by an admin', async () => {
+    await assertSucceeds(add('alice', 'flip-all', { ownerIds: ['bob', 'cara'] }))
+    await assertSucceeds(add('alice', 'reveal-ratings', {}))
+  })
+
+  it('cannot be written by other members', async () => {
+    await assertFails(add('bob', 'flip-all', { ownerIds: ['cara'] }))
+    await assertFails(add('bob', 'reveal-ratings', {}))
+  })
+
+  it('must have the right payload', async () => {
+    await assertFails(add('alice', 'flip-all', { ownerIds: [] }))
+    await assertFails(add('alice', 'flip-all', { ownerIds: 'bob' }))
+    await assertFails(add('alice', 'flip-all', {}))
+    await assertFails(add('alice', 'reveal-ratings', { why: 'Bob is away' }))
+  })
+})

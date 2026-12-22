@@ -7,6 +7,7 @@ import { useRound } from '@/session/useRound'
 import { DeadlineControl } from './DeadlineControl'
 import { countryLabel, formatTime } from './format'
 import { NextSpinnerControl } from './NextSpinnerControl'
+import { RevealControl } from './RevealControl'
 import { usePageTitle } from './usePageTitle'
 
 /**
@@ -49,6 +50,15 @@ export function Admin() {
               tz={group.timezone}
               unlocked={spinUnlocked({ ...round, deadline: round.deadline.toDate() }, now)}
             />
+            {group.state.currentRoundId && (
+              <RevealControl
+                uid={user.uid}
+                roundId={group.state.currentRoundId}
+                round={round}
+                memberIds={group.memberIds}
+                name={name}
+              />
+            )}
             {group.state.currentRoundId && (
               <DeadlineControl
                 key={round.deadline.toMillis()}

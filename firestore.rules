@@ -511,12 +511,15 @@ service cloud.firestore {
           && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
         || (type == 'deadline' && p.keys().hasOnly(['from', 'to'])
           && p.keys().hasAll(['from', 'to']) && p.from is int && p.to is int)
+        || (type == 'flip-all' && p.keys().hasOnly(['ownerIds'])
+          && p.keys().hasAll(['ownerIds']) && p.ownerIds is list && p.ownerIds.size() > 0)
+        || (type == 'reveal-ratings' && p.keys().size() == 0)
       );
     }
 
     // Entries for admin corrections, which only admins may write.
     function adminOnlyType(type) {
-      return type in ['next-spinner', 'deadline'];
+      return type in ['next-spinner', 'deadline', 'flip-all', 'reveal-ratings'];
     }
 
     function validActivity(g, r) {
@@ -564,6 +567,38 @@ service cloud.firestore {
         && status.removedKeys().size() == 0;
     }
 
+    // Every face-down card in the current round, flipped in one go. Each submission's flippedAt
+    // goes in the same transaction, passed by flipsCard() as for a single flip. Rules can't loop
+    // over the submissions, so admins are trusted to include them all.
+    // Mirrors faceDownCards() in src/domain/admin.ts.
+    function flipsAllCards(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let change = after.flipped.diff(before.flipped);
+      return isAdmin(g)
+        && isCurrentRound(g, r)
+        && after.diff(before).affectedKeys().hasOnly(['flipped'])
+        && change.addedKeys().size() > 0
+        && change.changedKeys().size() == 0
+        && change.removedKeys().size() == 0
+        && after.flipped.keys().hasOnly(before.submissionStatus.keys())
+        && after.flipped.keys().hasAll(before.submissionStatus.keys())
+        && after.flipped.values().toSet().hasOnly([true]);
+    }
+
+    // The ratings, revealed before everyone has rated: once every card is face up, and for good.
+    // Mirrors canRevealRatings() in src/domain/admin.ts.
+    function revealsRatings(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return isAdmin(g)
+        && isCurrentRound(g, r)
+        && after.diff(before).affectedKeys().hasOnly(['ratingsRevealed'])
+        && before.ratingsRevealed == false
+        && after.ratingsRevealed == true
+        && ratingOpenIn(before);
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
@@ -574,7 +609,8 @@ service cloud.firestore {
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
         allow update: if isMember(g)
           && (validReroll(g, r) || recordsSubmission(g, r) || recordsFlip(g, r)
-            || recordsRating(g, r) || changesDeadline(g, r));
+            || recordsRating(g, r) || changesDeadline(g, r) || flipsAllCards(g, r)
+            || revealsRatings(g, r));
 
         match /submissions/{uid} {
           // Hidden from everyone but its owner until its card is flipped.
