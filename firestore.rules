@@ -21,6 +21,14 @@ service cloud.firestore {
       return /databases/$(database)/documents/groups/$(g)/members/$(uid);
     }
 
+    function roundPath(g, r) {
+      return /databases/$(database)/documents/groups/$(g)/rounds/$(r);
+    }
+
+    function memberSeasonPath(g, season, uid) {
+      return /databases/$(database)/documents/groups/$(g)/seasons/$(season)/memberSeason/$(uid);
+    }
+
     function isMember(g) {
       return signedIn() && request.auth.uid in get(groupPath(g)).data.memberIds;
     }
@@ -55,14 +63,127 @@ service cloud.firestore {
         && after.data.get('usedBy', null) == request.auth.uid;
     }
 
-    match /groups/{g} {
-      allow read: if isMember(g);
-
-      allow update: if signedIn()
+    // The group update half of joining.
+    function joinsGroup(g) {
+      return signedIn()
         && !(request.auth.uid in resource.data.memberIds)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
         && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
         && redeemsInvite(g, getAfter(memberPath(g, request.auth.uid)).data.joinedVia);
+    }
+
+    // --- Spinning ------------------------------------------------------------------------
+    // A spin is one batch of two writes, each checking the other:
+    //   1. rounds/{n}: created, where n is the previous round's number + 1
+    //   2. groups/{g}: state moves on to round n (current round, next spinner, played countries)
+    // The round rule checks who may spin and what; the group rule checks that the new state
+    // follows from the round.
+
+    // The group's time zone is Africa/Johannesburg: UTC+2 all year, with no daylight saving.
+    function groupLocal(t) {
+      return t + duration.value(2, 'h');
+    }
+
+    function seasonAt(t) {
+      return groupLocal(t).year();
+    }
+
+    // Sunday 16:00 SAST is Sunday 14:00 UTC. The epoch fell on a Thursday, so the first such
+    // moment was 3 days 14 hours in (309600000 ms); they repeat every week (604800000 ms).
+    function isSundayDeadline(t) {
+      return t.toMillis() % 604800000 == 309600000;
+    }
+
+    function nextRoundId(currentRoundId) {
+      return currentRoundId == null ? '1' : string(int(currentRoundId) + 1);
+    }
+
+    // The spinner's rejected countries this season ([] before their first re-roll).
+    function rejectedBy(g, uid) {
+      let path = memberSeasonPath(g, seasonAt(request.time), uid);
+      return exists(path) ? get(path).data.rejected : [];
+    }
+
+    // Every card of the current round has been flipped (true if there is no round yet).
+    function currentRoundDone(g, state) {
+      return state.currentRoundId == null || (
+        get(roundPath(g, state.currentRoundId)).data.flipped.keys()
+          .hasAll(get(roundPath(g, state.currentRoundId)).data.submissionStatus.keys()));
+    }
+
+    // Mirrors drawPool() in src/domain/pool.ts: all − played − rejected. Rejections are ignored
+    // when only rejected countries are left; once everything is played the pool refills.
+    function countryAllowed(state, rejected, country) {
+      let unplayed = allCountries().toSet().difference(state.playedThisCycle.toSet());
+      let pool = unplayed.size() > 0 ? unplayed : allCountries().toSet();
+      return country in pool
+        && (!(country in rejected) || pool.difference(rejected.toSet()).size() == 0);
+    }
+
+    function validNewRound(g, r, round) {
+      let state = get(groupPath(g)).data.state;
+      let memberIds = get(groupPath(g)).data.memberIds;
+      return round.keys().hasOnly(['number', 'season', 'spinnerId', 'turnIndex', 'spunAt',
+          'deadline', 'country', 'rerolls', 'submissionStatus', 'flipped', 'ratedBy',
+          'ratingsRevealed'])
+        && r == nextRoundId(state.currentRoundId)
+        && round.number == int(r)
+        && round.spinnerId == request.auth.uid
+        && state.nextSpinnerId == request.auth.uid
+        && round.turnIndex is int
+        && round.turnIndex >= 0
+        && round.turnIndex < memberIds.size()
+        && memberIds[round.turnIndex] == request.auth.uid
+        && round.spunAt == request.time
+        && round.season == seasonAt(request.time)
+        && round.deadline is timestamp
+        && isSundayDeadline(round.deadline)
+        && round.deadline > request.time
+        && round.deadline <= request.time + duration.value(14, 'd')
+        && round.country is string
+        && countryAllowed(state, rejectedBy(g, request.auth.uid), round.country)
+        && round.rerolls == []
+        && round.submissionStatus == {}
+        && round.flipped == {}
+        && round.ratedBy == {}
+        && round.ratingsRevealed == false
+        && currentRoundDone(g, state)
+        && getAfter(groupPath(g)).data.state.currentRoundId == r;
+    }
+
+    // The group update half of a spin: the state moves on to the round created in the same batch.
+    function spinsRound(g) {
+      let before = resource.data.state;
+      let after = request.resource.data.state;
+      let r = nextRoundId(before.currentRoundId);
+      let round = getAfter(roundPath(g, r)).data;
+      let refill = allCountries().toSet().difference(before.playedThisCycle.toSet()).size() == 0;
+      return isMember(g)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && after.keys().hasOnly(['currentRoundId', 'nextSpinnerId', 'cycle', 'playedThisCycle'])
+        && !exists(roundPath(g, r))
+        && after.currentRoundId == r
+        && round.spinnerId == request.auth.uid
+        && after.nextSpinnerId
+          == resource.data.memberIds[(round.turnIndex + 1) % resource.data.memberIds.size()]
+        && (refill
+          ? after.playedThisCycle == [round.country] && after.cycle == before.cycle + 1
+          : after.playedThisCycle == before.playedThisCycle.concat([round.country])
+            && after.cycle == before.cycle);
+    }
+
+    match /groups/{g} {
+      allow read: if isMember(g);
+      allow update: if joinsGroup(g) || spinsRound(g);
+
+      match /rounds/{r} {
+        allow read: if isMember(g);
+        allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
+      }
+
+      match /seasons/{season}/memberSeason/{uid} {
+        allow read: if isMember(g);
+      }
 
       match /members/{uid} {
         allow read: if isMember(g);
