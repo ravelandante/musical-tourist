@@ -9,16 +9,15 @@ import { useRound } from '@/session/useRound'
 import { ActionCard } from './ActionCard'
 import { ActivityLog } from './ActivityLog'
 import { countryLabel } from './format'
-import { RatingPanel } from './RatingPanel'
+import { Postcards } from './Postcards'
 import { RerollPanel } from './RerollPanel'
-import { RevealPanel } from './RevealPanel'
 import { RoundTicket } from './RoundTicket'
 import { SpinLanding, type Landing } from './SpinLanding'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
 import { usePageTitle } from './usePageTitle'
 
-/** This Round: the round's ticket, the one thing to do now, then the cards and the log. */
+/** This Round: the round's ticket, the one thing to do now, then the postcards and the log. */
 export function Home() {
   usePageTitle('This round')
   const { user, group } = useMember()
@@ -100,24 +99,14 @@ export function Home() {
       />
 
       {round && roundId && (
-        <>
-          <RevealPanel
-            uid={user.uid}
-            roundId={roundId}
-            round={round}
-            memberIds={group.memberIds}
-            members={members}
-          />
-          <RatingPanel
-            uid={user.uid}
-            roundId={roundId}
-            round={round}
-            isCurrentRound
-            memberIds={group.memberIds}
-            members={members}
-            configCategories={group.config.ratingCategories}
-          />
-        </>
+        <Postcards
+          uid={user.uid}
+          roundId={roundId}
+          round={round}
+          memberIds={group.memberIds}
+          members={members}
+          configCategories={group.config.ratingCategories}
+        />
       )}
 
       <footer className="round-footer">

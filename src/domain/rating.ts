@@ -73,6 +73,15 @@ export function scoresComplete(
   )
 }
 
+/** How many of the target songs have a star count in every category. */
+export function ratedCount(
+  scores: Scores,
+  targets: string[],
+  categories: RatingCategory[],
+): number {
+  return targets.filter((t) => categories.every((c) => isStar(scores[t]?.[c.id]))).length
+}
+
 /** Everyone who submitted has rated. */
 export function everyoneRated(round: RatingRound): boolean {
   return Object.keys(round.submissionStatus).every((uid) => uid in round.ratedBy)
@@ -106,4 +115,17 @@ export function categoryScore(ratings: Rating[], owner: string, categoryId: stri
     .map((r) => r.scores[owner]?.[categoryId])
     .filter((s): s is number => s !== undefined)
   return stars.length === 0 ? null : mean(stars)
+}
+
+/**
+ * The round's best find: the owner of the top-scoring song, or several if they tie. None when
+ * fewer than two songs have scores, since there's nothing to beat.
+ */
+export function bestFinds(ratings: Rating[], owners: string[]): string[] {
+  const scored = owners
+    .map((owner) => ({ owner, score: songScore(ratings, owner) }))
+    .filter((s): s is { owner: string; score: number } => s.score !== null)
+  if (scored.length < 2) return []
+  const top = Math.max(...scored.map((s) => s.score))
+  return scored.filter((s) => top - s.score < 1e-9).map((s) => s.owner)
 }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  bestFinds,
   categoryScore,
   DEFAULT_RATING_CATEGORIES,
   everyoneRated,
   isStar,
+  ratedCount,
   ratingOpen,
   ratingsVisible,
   ratingTargets,
@@ -142,5 +144,42 @@ describe('categoryScore', () => {
     ]
     expect(categoryScore(ratings, 'alice', 'vibe')).toBe(3.5)
     expect(categoryScore(ratings, 'alice', 'replay')).toBeNull()
+  })
+})
+
+describe('ratedCount', () => {
+  it('counts the songs with every category scored', () => {
+    const scores = { bob: { vibe: 4, replay: 2 }, cara: { vibe: 5 } }
+    expect(ratedCount(scores, ['bob', 'cara'], cats)).toBe(1)
+    expect(ratedCount({}, ['bob', 'cara'], cats)).toBe(0)
+  })
+
+  it('only counts the targets', () => {
+    expect(ratedCount({ dan: { vibe: 1, replay: 1 } }, ['bob'], cats)).toBe(0)
+  })
+})
+
+describe('bestFinds', () => {
+  const rating = (scores: Rating['scores']): Rating => ({ scores, categoriesSnapshot: cats })
+
+  it('picks the top-scoring song', () => {
+    const ratings = [
+      rating({ bob: { vibe: 5, replay: 4 }, cara: { vibe: 2, replay: 2 } }),
+      rating({ alice: { vibe: 3, replay: 3 }, cara: { vibe: 4, replay: 4 } }),
+    ]
+    expect(bestFinds(ratings, ['alice', 'bob', 'cara'])).toEqual(['bob'])
+  })
+
+  it('shares it between songs that tie', () => {
+    const ratings = [
+      rating({ bob: { vibe: 4, replay: 2 } }),
+      rating({ alice: { vibe: 3, replay: 3 } }),
+    ]
+    expect(bestFinds(ratings, ['alice', 'bob'])).toEqual(['alice', 'bob'])
+  })
+
+  it('gives none when fewer than two songs have scores', () => {
+    expect(bestFinds([rating({ bob: { vibe: 4, replay: 2 } })], ['alice', 'bob'])).toEqual([])
+    expect(bestFinds([], ['alice', 'bob'])).toEqual([])
   })
 })

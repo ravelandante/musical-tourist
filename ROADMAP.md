@@ -175,7 +175,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - The link first, with the embed previewed as soon as it's valid. Then title and artist. Notes stay visible.
     - Tags, year and "how I found it" go under "Add details (optional)".
     - Once submitted, your song shows as a checked-in luggage tag: title, artist, embed, on time or late, and Edit.
-37. **Postcards (reveal and rating together):**
+37. ✅ **Postcards (reveal and rating together):**
     - Face-down postcards with the owner's colour and a "late" airmail sticker. "Tap again to flip" replaces the separate confirm.
     - A flipped postcard shows the embed, title, artist and notes.
     - Once every card is flipped, stars appear on each postcard you can rate, with a sticky "Save ratings · n of m" bar.

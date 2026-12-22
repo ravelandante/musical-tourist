@@ -39,7 +39,7 @@ export function ActionCard({
         <>
           {spin}
           {phase.unrated && (
-            <p className="note">You haven't rated this round yet. The songs are below.</p>
+            <p className="note">You haven't rated this round yet. The postcards are below.</p>
           )}
           {song}
         </>
@@ -91,7 +91,7 @@ export function ActionCard({
       body = (
         <>
           <h2>Rate {phase.count === 1 ? 'the other song' : `${phase.count} songs`}</h2>
-          <p className="action-lead">The stars are below the cards.</p>
+          <p className="action-lead">The stars are on the postcards below.</p>
         </>
       )
       break

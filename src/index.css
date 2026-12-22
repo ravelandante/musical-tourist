@@ -669,13 +669,31 @@ button.link {
   color: var(--ink-muted);
 }
 
-/* Reveal cards: postcards. Face down, the back (airmail edge, address lines, stamp box);
-   face up, the front, with a stripe in the owner's colour. */
+/* Postcards. Face down, the back (airmail edge, address lines, stamp box) as one big button;
+   face up, the front, with a stripe in the owner's colour. Phones get one column, laptops two
+   or three, wider than the page so a round can be presented on a big screen. */
+.postcards {
+  margin-inline: calc((100% - min(100vw - 2rem, 72rem)) / 2);
+}
+
 .cards {
   list-style: none;
   padding: 0;
   display: grid;
   gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  .cards:has(> li:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .card {
@@ -693,9 +711,7 @@ button.link {
 }
 
 .card[data-flipped='false'] {
-  min-height: 8.5rem;
-  display: grid;
-  align-content: space-between;
+  padding: 0;
   border: 7px solid transparent;
   background:
     linear-gradient(var(--paper-raised), var(--paper-raised)) padding-box,
@@ -709,8 +725,30 @@ button.link {
       border-box;
 }
 
-/* The back's furniture: address lines on the right, a stamp box above them. */
-.card[data-flipped='false']::before {
+.card-back {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  width: 100%;
+  min-height: 8.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-back:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--member, var(--line)) 8%, transparent);
+}
+
+/* The back's furniture: address lines on the right, a stamp box above them in the owner's
+   colour. */
+.card-back::before {
   content: '';
   position: absolute;
   right: 1rem;
@@ -725,42 +763,78 @@ button.link {
   pointer-events: none;
 }
 
-.card[data-flipped='false']::after {
+.card-back::after {
   content: '';
   position: absolute;
   top: 0.75rem;
   right: 1rem;
   width: 2.6rem;
   height: 3rem;
-  border: 1.5px dashed var(--ink-faint);
+  border: 1.5px dashed var(--member, var(--ink-faint));
   border-radius: 2px;
   pointer-events: none;
 }
 
-.card[data-flipped='false'] > * {
-  position: relative;
-  z-index: 1;
-  max-width: 55%;
-  justify-self: start;
-}
-
-.card[data-flipped='false'] .card-owner {
+.card-back .card-owner {
   font-family: var(--font-display);
   font-size: 1.15rem;
 }
 
-.card[data-flipped='false'] .card-owner .state {
-  margin-left: 0.5rem;
+.card-hint {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
 }
 
-.card[data-flipped='false'] .confirm {
-  max-width: 100%;
-  margin-right: 0;
+.card-back[data-armed] .card-hint {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.card[data-flipped='false']:has(.confirm)::before,
-.card[data-flipped='false']:has(.confirm)::after {
-  display: none;
+.card-back[data-armed] {
+  background: color-mix(in srgb, var(--member, var(--line)) 14%, transparent);
+}
+
+.card[data-flipped='false'] > .error {
+  padding: 0 1rem 0.75rem;
+}
+
+/* A late song's airmail sticker, tilted on the corner. */
+.late-sticker {
+  position: absolute;
+  z-index: 1;
+  top: -0.6rem;
+  right: 4.25rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--airmail-red);
+  outline: 2px solid var(--paper-raised);
+  background: var(--airmail-blue);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+/* The round's best song: a rubber stamp pressed on its postcard. */
+.best-find {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  right: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border: 2.5px double var(--stamp-0);
+  border-radius: 4px;
+  color: var(--stamp-0);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .card[data-turning] {
@@ -819,15 +893,45 @@ button.link {
   border-radius: 0.75rem;
 }
 
-.rating-form {
-  display: grid;
-  gap: 0.75rem;
+.rating-song {
+  border: none;
+  border-top: 1px dashed var(--line);
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0 0;
 }
 
-.rating-song {
+.rating-song > legend {
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* Save ratings: stuck to the bottom of the screen, above the tab bar on phones. */
+.rating-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+
+.rating-bar p {
+  margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .rating-bar {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 .stars {
@@ -869,23 +973,31 @@ button.link {
   outline: 2px dashed currentColor;
 }
 
-.rating-results {
-  list-style: none;
-  padding: 0;
+.postcard-scores {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
 }
 
-.rating-results table {
+.postcard-scores summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.postcard-scores table {
   border-collapse: collapse;
   font-size: 0.9em;
+  margin-top: 0.25rem;
 }
 
-.rating-results th,
-.rating-results td {
+.postcard-scores th,
+.postcard-scores td {
   padding: 0.125rem 0.5rem;
   text-align: center;
 }
 
-.rating-results th[scope='row'] {
+.postcard-scores th[scope='row'] {
   text-align: left;
 }
 
