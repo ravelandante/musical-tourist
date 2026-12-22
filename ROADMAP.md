@@ -93,9 +93,11 @@ Principles:
     - Four categories, you can't rate yourself, ratings stay hidden until everyone has rated, and ratings can be edited.
     - *Rules + tests* for the reveal flag.
     - Resolved open detail §9: ratings are revealed at the next spin if someone never rates.
-15. **Next spin unlock and missed status:**
+15. ✅ **Next spin unlock and missed status:**
     - The next spin unlocks once every card is flipped.
     - Submissions close at the next spin, and anyone without one is marked missed.
+    - A round with no songs unlocks at its deadline, so a fresh spin can't be skipped by accident.
+    - Members who joined after the spin can't miss that round.
 16. **Activity log:** each action writes an entry, shown on the round.
 17. **The wheel:**
     - An animated SVG wheel with slices coloured by continent and a magnified pointer label.

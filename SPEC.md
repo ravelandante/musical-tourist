@@ -18,7 +18,7 @@ A small web app for a group of friends doing a weekly world-music challenge: eac
    - Nothing submitted by the next spin → **missed**.
    - Changing the song (link, title or artist) after the deadline makes it **late**. Editing only the notes, tags, year or "how I found it" keeps the original status.
 4. **Reveal.** This is manual and happens while presenting together. Each submission is a face-down card, and **any member can flip any card**. A late submission shows up as a new face-down card.
-5. **Rate.** Once every card for the round is flipped, rating opens and the **next spin unlocks** for the next member in the turn order.
+5. **Rate.** Once every card for the round is flipped, rating opens and the **next spin unlocks** for the next member in the turn order. If nobody has submitted, the next spin unlocks at the deadline instead.
 
 Rounds are not calendar weeks. The group only moves on when someone spins, so a missed week pauses the group rather than skipping a country.
 
