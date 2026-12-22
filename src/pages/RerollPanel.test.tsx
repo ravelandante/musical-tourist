@@ -7,6 +7,7 @@ import type { Round } from '@/firebase/model'
 import { RerollPanel } from './RerollPanel'
 
 const reroll = vi.hoisted(() => vi.fn())
+const onRerolled = vi.fn()
 const memberSeason = vi.hoisted(() => ({ current: null as MemberSeason | null }))
 vi.mock('@/firebase/reroll', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/firebase/reroll')>()),
@@ -49,16 +50,21 @@ describe('RerollPanel', () => {
 
   it('offers a re-roll with the count left', async () => {
     memberSeason.current = { rerollsUsed: 2, rejected: ['FR', 'DE'] }
-    render(<RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} />)
+    const result = { country: 'PE', slices: [] }
+    reroll.mockResolvedValueOnce(result)
+    render(
+      <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
+    )
     expect(screen.getByText(/3 of 5 left this season/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Re-roll' }))
     expect(reroll).toHaveBeenCalledWith('alice')
+    expect(onRerolled).toHaveBeenCalledWith(result)
   })
 
   it('is gone once the window has closed', () => {
     vi.setSystemTime(minutesAfterSpin(61))
     const { container } = render(
-      <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} />,
+      <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
     )
     expect(container).toBeEmptyDOMElement()
   })
@@ -67,21 +73,27 @@ describe('RerollPanel', () => {
     const submitted = round({
       submissionStatus: { bob: { at: Timestamp.now(), late: false } },
     })
-    render(<RerollPanel uid="alice" round={submitted} config={DEFAULT_CONFIG} />)
+    render(
+      <RerollPanel uid="alice" round={submitted} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
+    )
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByText(/already submitted/)).toBeInTheDocument()
   })
 
   it('explains when the season’s re-rolls are used up', () => {
     memberSeason.current = { rerollsUsed: 5, rejected: ['A', 'B', 'C', 'D', 'E'] }
-    render(<RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} />)
+    render(
+      <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
+    )
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByText(/used all 5 re-rolls/)).toBeInTheDocument()
   })
 
   it('shows an error if the re-roll fails', async () => {
     reroll.mockRejectedValueOnce(new Error('denied'))
-    render(<RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} />)
+    render(
+      <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Re-roll' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The re-roll failed')
   })

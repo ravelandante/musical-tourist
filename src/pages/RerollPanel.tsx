@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { canReroll, type GroupConfig } from '@/domain'
+import { canReroll, type GroupConfig, type WheelSlice } from '@/domain'
 import { reroll, RerollError } from '@/firebase/reroll'
 import type { Round } from '@/firebase/model'
 import { useMemberSeason } from '@/session/useMemberSeason'
@@ -11,10 +11,13 @@ export function RerollPanel({
   uid,
   round,
   config,
+  onRerolled,
 }: {
   uid: string
   round: Round
   config: GroupConfig
+  /** Hands the saved re-roll over for the wheel to land on. */
+  onRerolled: (result: { country: string; slices: WheelSlice[] }) => void
 }) {
   const memberSeason = useMemberSeason(round.season, uid)
   const [status, setStatus] = useState<'idle' | 'rerolling' | 'error'>('idle')
@@ -40,7 +43,7 @@ export function RerollPanel({
   async function onReroll() {
     setStatus('rerolling')
     try {
-      await reroll(uid)
+      onRerolled(await reroll(uid))
       setStatus('idle')
     } catch (err) {
       setError(err instanceof RerollError ? err.message : 'The re-roll failed. Try again.')

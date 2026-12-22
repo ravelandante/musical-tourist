@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { previousRoundId, spinUnlocked } from '@/domain'
 import { useActivity } from '@/session/useActivity'
@@ -12,6 +13,7 @@ import { RatingPanel } from './RatingPanel'
 import { RerollPanel } from './RerollPanel'
 import { RevealPanel } from './RevealPanel'
 import { RoundStatus } from './RoundStatus'
+import { SpinLanding, type Landing } from './SpinLanding'
 import { SpinLockNote } from './SpinLockNote'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
@@ -24,6 +26,9 @@ export function Home() {
   const lastRound = useRound(previousRoundId(group.state.currentRoundId))
   const now = useNow()
   const activity = useActivity(group.state.currentRoundId)
+  const [landing, setLanding] = useState<Landing | null>(null)
+  const land = (kind: Landing['kind']) => (result: Omit<Landing, 'id' | 'kind'>) =>
+    setLanding({ id: Date.now(), kind, country: result.country, slices: result.slices })
   const me = members?.get(user.uid)
   const name = (uid: string) => members?.get(uid)?.displayName ?? '…'
 
@@ -34,6 +39,7 @@ export function Home() {
 
   return (
     <main className="page">
+      {landing && <SpinLanding landing={landing} onClose={() => setLanding(null)} />}
       <h1>Hi {me?.displayName ?? user.displayName}</h1>
 
       {round === undefined ? (
@@ -78,7 +84,12 @@ export function Home() {
                 </>
               )}
               {round.spinnerId === user.uid && (
-                <RerollPanel uid={user.uid} round={round} config={group.config} />
+                <RerollPanel
+                  uid={user.uid}
+                  round={round}
+                  config={group.config}
+                  onRerolled={land('reroll')}
+                />
               )}
               <ActivityLog entries={activity} members={members} />
             </section>
@@ -91,7 +102,7 @@ export function Home() {
           )}
           {canMoveOn &&
             (nextSpinner === user.uid ? (
-              <SpinPanel uid={user.uid} group={group} />
+              <SpinPanel uid={user.uid} group={group} onSpun={land('spin')} />
             ) : (
               <p>
                 Waiting for <strong>{name(nextSpinner)}</strong> to spin.

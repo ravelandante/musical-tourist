@@ -13,15 +13,16 @@ const CONTINENT_COLOURS: Record<Continent, string> = {
 }
 const GREYED = '#d9d6d0'
 const R = 100
+const TICK_FROM = 82
 
 function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 /** A point on the rim, `deg` clockwise from 12 o'clock. */
-function rim(deg: number): string {
+function rim(deg: number, radius = R): string {
   const rad = (deg * Math.PI) / 180
-  return `${(R * Math.sin(rad)).toFixed(3)} ${(-R * Math.cos(rad)).toFixed(3)}`
+  return `${(radius * Math.sin(rad)).toFixed(3)} ${(-radius * Math.cos(rad)).toFixed(3)}`
 }
 
 /** The slices themselves: hundreds of paths, so drawn once and left alone while turning. */
@@ -30,13 +31,20 @@ const Slices = memo(function Slices({ slices }: { slices: WheelSlice[] }) {
   if (slices.length === 1) {
     return <circle r={R} fill={CONTINENT_COLOURS[slices[0].continent]} />
   }
-  return slices.map((s, i) => (
-    <path
-      key={s.code}
-      d={`M0 0L${rim(i * width)}A${R} ${R} 0 0 1 ${rim((i + 1) * width)}Z`}
-      fill={s.greyed ? GREYED : CONTINENT_COLOURS[s.continent]}
-    />
-  ))
+  // Tick marks between slices, on the rim only (full-length lines blur into the centre).
+  const ticks = slices.map((_, i) => `M${rim(i * width, TICK_FROM)}L${rim(i * width)}`).join('')
+  return (
+    <>
+      {slices.map((s, i) => (
+        <path
+          key={s.code}
+          d={`M0 0L${rim(i * width)}A${R} ${R} 0 0 1 ${rim((i + 1) * width)}Z`}
+          fill={s.greyed ? GREYED : CONTINENT_COLOURS[s.continent]}
+        />
+      ))}
+      <path d={ticks} stroke="#fff" strokeWidth="0.35" opacity="0.8" />
+    </>
+  )
 })
 
 /**
@@ -124,7 +132,10 @@ export function Wheel({
         className="wheel-label"
         data-greyed={under?.greyed}
         aria-hidden={phase === 'spinning'}
-        style={{ borderColor: country ? CONTINENT_COLOURS[country.continent] : undefined }}
+        style={{
+          borderColor:
+            phase !== 'still' && country ? CONTINENT_COLOURS[country.continent] : undefined,
+        }}
       >
         {phase === 'still' ? (
           `${count} ${count === 1 ? 'country' : 'countries'} on the wheel`
@@ -139,7 +150,8 @@ export function Wheel({
           <Slices slices={slices} />
         </g>
         <circle r={R} fill="none" stroke="#333" strokeWidth="1.5" />
-        <circle r="6" fill="#333" />
+        <circle r="22" fill="#faf8f3" stroke="#333" strokeWidth="1.5" />
+        <circle r="4" fill="#333" />
         <path d="M-7 -111L7 -111L0 -94Z" fill="#333" />
       </svg>
       {phase === 'spinning' && (

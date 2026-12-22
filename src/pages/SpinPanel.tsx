@@ -1,18 +1,37 @@
-import { useState } from 'react'
-import { deadlineOptions } from '@/domain'
-import { spin, SpinError } from '@/firebase/spin'
+import { useMemo, useState } from 'react'
+import { countries } from '@/data/countries'
+import { deadlineOptions, seasonOf, wheelSlices } from '@/domain'
+import { spin, SpinError, type SpinResult } from '@/firebase/spin'
 import type { Group } from '@/firebase/model'
+import { useMemberSeason } from '@/session/useMemberSeason'
 import { formatTime } from './format'
+import { Wheel } from './Wheel'
 
 type Choice = 'thisSunday' | 'sundayAfter'
 
-/** The deadline picker and a plain Spin button (the wheel comes in roadmap step 17). */
-export function SpinPanel({ uid, group }: { uid: string; group: Group }) {
+/**
+ * The deadline picker, a still preview of the wheel, and the Spin button. The spin is saved
+ * first; `onSpun` then hands the result over for the wheel to land on.
+ */
+export function SpinPanel({
+  uid,
+  group,
+  onSpun,
+}: {
+  uid: string
+  group: Group
+  onSpun: (result: SpinResult) => void
+}) {
   const [choice, setChoice] = useState<Choice | null>(null)
   const [status, setStatus] = useState<'idle' | 'spinning' | 'error'>('idle')
   const [error, setError] = useState('')
 
   const tz = group.timezone
+  const memberSeason = useMemberSeason(seasonOf(new Date(), tz), uid)
+  const slices = useMemo(
+    () => wheelSlices(countries, group.state.playedThisCycle, memberSeason?.rejected ?? []),
+    [group.state.playedThisCycle, memberSeason],
+  )
   const options = deadlineOptions(new Date(), tz, group.config.minDeadlineDays)
   const defaultChoice: Choice =
     options.default.getTime() === options.thisSunday.getTime() ? 'thisSunday' : 'sundayAfter'
@@ -21,8 +40,7 @@ export function SpinPanel({ uid, group }: { uid: string; group: Group }) {
   async function onSpin() {
     setStatus('spinning')
     try {
-      await spin(uid, options[selected])
-      // The round appears through the live group listener.
+      onSpun(await spin(uid, options[selected]))
     } catch (err) {
       setError(err instanceof SpinError ? err.message : 'The spin failed. Try again.')
       setStatus('error')
@@ -47,6 +65,7 @@ export function SpinPanel({ uid, group }: { uid: string; group: Group }) {
           </label>
         ))}
       </fieldset>
+      {memberSeason !== undefined && <Wheel slices={slices} />}
       <p>
         <button onClick={onSpin} disabled={status === 'spinning'}>
           {status === 'spinning' ? 'Spinning…' : 'Spin'}
