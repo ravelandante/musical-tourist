@@ -130,7 +130,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
   - `@firebase/rules-unit-testing` against the emulator for the security rules.
 - **Dev:** Firebase Local Emulator Suite.
 - **Repo / CI:**
-  - Private GitHub repo.
+  - Public GitHub repo (for the larger free GitHub Actions allowance). Nothing in it is secret: the Firebase web config is public by design.
   - A GitHub Action deploys on every push to `main`.
   - Pull requests get Hosting preview channels.
 

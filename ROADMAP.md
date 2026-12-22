@@ -35,7 +35,7 @@ Principles:
    - `npm run dev` connects to the emulators when in dev mode.
    - A seed script that creates a group with 2 fake members.
 4. **GitHub + CI:**
-   - Private repo.
+   - Public repo (`ravelandante/musical-tourist`), for the larger free GitHub Actions allowance.
    - A GitHub Action that lints, tests and builds, deploys to Hosting on `main`, and creates preview channels for pull requests.
 
 **Done when:** a blank app is live at `musical-tourist.web.app` and CI is green.
