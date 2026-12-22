@@ -3,10 +3,13 @@ import type { GroupConfig, MemberSeason } from '@/domain/types'
 export interface RerollableRound {
   spinnerId: string
   spunAt: Date
+  /** Who has submitted. Once anyone has, the country is settled. */
+  submissionStatus: Record<string, unknown>
 }
 
 export type RerollCheck =
-  { ok: true } | { ok: false; reason: 'not-spinner' | 'window-closed' | 'no-rerolls-left' }
+  | { ok: true }
+  | { ok: false; reason: 'not-spinner' | 'window-closed' | 'has-submissions' | 'no-rerolls-left' }
 
 /**
  * Whether `userId` may re-roll `round` at `now`. `memberSeason` is the spinner's record for the
@@ -23,6 +26,10 @@ export function canReroll(
 
   const closesAt = round.spunAt.getTime() + config.rerollWindowMins * 60 * 1000
   if (now.getTime() > closesAt) return { ok: false, reason: 'window-closed' }
+
+  if (Object.keys(round.submissionStatus).length > 0) {
+    return { ok: false, reason: 'has-submissions' }
+  }
 
   if ((memberSeason?.rerollsUsed ?? 0) >= config.rerollsPerSeason) {
     return { ok: false, reason: 'no-rerolls-left' }

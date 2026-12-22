@@ -45,7 +45,10 @@ export interface Round {
   deadline: Timestamp
   /** ISO code. */
   country: string
-  rerolls: { country: string; at: Timestamp }[]
+  /** Countries re-rolled away, oldest first. */
+  rerolls: string[]
+  /** Set by the server on each re-roll (an array can't hold server timestamps). */
+  lastRerolledAt?: Timestamp
   /** Who has submitted (never what). */
   submissionStatus: Record<string, { at: Timestamp; late: boolean }>
   flipped: Record<string, true>

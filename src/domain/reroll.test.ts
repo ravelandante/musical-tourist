@@ -3,7 +3,7 @@ import { canReroll } from '@/domain/reroll'
 import { DEFAULT_CONFIG } from '@/domain/types'
 
 const spunAt = new Date('2027-01-03T18:00+02:00')
-const round = { spinnerId: 'alice', spunAt }
+const round = { spinnerId: 'alice', spunAt, submissionStatus: {} }
 const minutesLater = (m: number) => new Date(spunAt.getTime() + m * 60 * 1000)
 const season = (rerollsUsed: number) => ({ rerollsUsed, rejected: [] })
 
@@ -45,5 +45,13 @@ describe('canReroll', () => {
     const config = { rerollsPerSeason: 1, rerollWindowMins: 10 }
     expect(canReroll(round, 'alice', minutesLater(11), season(0), config).ok).toBe(false)
     expect(canReroll(round, 'alice', minutesLater(5), season(1), config).ok).toBe(false)
+  })
+
+  it('refuses once anyone has submitted', () => {
+    const submitted = { ...round, submissionStatus: { bob: { late: false } } }
+    expect(canReroll(submitted, 'alice', minutesLater(5), season(0), DEFAULT_CONFIG)).toEqual({
+      ok: false,
+      reason: 'has-submissions',
+    })
   })
 })

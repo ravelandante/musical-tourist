@@ -1,8 +1,10 @@
-// Runs the app's own spin() transaction against the rules, as a check that the two agree.
+// Runs the app's own spin() and reroll() transactions against the rules, as a check that the
+// two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
+import { reroll } from '@/firebase/reroll'
 import { spin } from '@/firebase/spin'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
 
@@ -63,5 +65,35 @@ describe("the app's spin()", () => {
     await expect(spin('bob', deadlineOptions(new Date(), tz).default)).rejects.toThrow(
       "It's not your turn",
     )
+  })
+})
+
+describe("the app's reroll()", () => {
+  it('passes the rules and rejects the old country', async () => {
+    current.db = dbAs(env, 'alice')
+    const { country: first } = await spin('alice', deadlineOptions(new Date(), tz).default)
+    const { country: second } = await reroll('alice')
+    const { country: third } = await reroll('alice')
+    expect(new Set([first, second, third]).size).toBe(3)
+
+    const round = (await getDoc(doc(current.db, `groups/${G}/rounds/1`))).data()
+    expect(round?.country).toBe(third)
+    expect(round?.rerolls).toEqual([first, second])
+
+    const season = round?.season
+    const record = (
+      await getDoc(doc(current.db, `groups/${G}/seasons/${season}/memberSeason/alice`))
+    ).data()
+    expect(record).toEqual({ rerollsUsed: 2, rejected: [first, second] })
+
+    const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
+    expect(group?.state.playedThisCycle).toEqual([third])
+  })
+
+  it('refuses anyone but the spinner', async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    current.db = dbAs(env, 'bob')
+    await expect(reroll('bob')).rejects.toThrow('Only the spinner can re-roll')
   })
 })
