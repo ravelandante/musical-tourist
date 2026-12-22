@@ -349,3 +349,25 @@ button {
   background: #faf8f3;
   text-align: center;
 }
+
+.archive {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.archive summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+
+.archive-round {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+}
+
+.scores {
+  margin-bottom: 0;
+}

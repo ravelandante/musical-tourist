@@ -9,7 +9,7 @@ const STATE_LABEL: Record<MemberOutcome['state'], string> = {
   missed: '✗ missed',
 }
 
-/** How everyone did in the round the last spin closed (until the archive, step 18, exists). */
+/** A quick look at how everyone did in the round the last spin closed (the full round is in the archive). */
 export function LastRound({
   round,
   memberIds,

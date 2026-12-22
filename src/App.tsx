@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { Archive } from '@/pages/Archive'
 import { Home } from '@/pages/Home'
 import { Join } from '@/pages/Join'
 import { NotMember } from '@/pages/NotMember'
@@ -43,6 +44,7 @@ function Gate() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/archive" element={<Archive />} />
                 <Route path="*" element={<Home />} />
               </Routes>
             </MemberContext>
