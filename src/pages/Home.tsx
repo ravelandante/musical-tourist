@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { previousRoundId, spinUnlocked } from '@/domain'
+import { useActivity } from '@/session/useActivity'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
+import { ActivityLog } from './ActivityLog'
 import { countryLabel } from './format'
 import { LastRound } from './LastRound'
 import { RatingPanel } from './RatingPanel'
@@ -21,6 +23,7 @@ export function Home() {
   const round = useRound(group.state.currentRoundId)
   const lastRound = useRound(previousRoundId(group.state.currentRoundId))
   const now = useNow()
+  const activity = useActivity(group.state.currentRoundId)
   const me = members?.get(user.uid)
   const name = (uid: string) => members?.get(uid)?.displayName ?? '…'
 
@@ -77,6 +80,7 @@ export function Home() {
               {round.spinnerId === user.uid && (
                 <RerollPanel uid={user.uid} round={round} config={group.config} />
               )}
+              <ActivityLog entries={activity} members={members} />
             </section>
           )}
           {round && (

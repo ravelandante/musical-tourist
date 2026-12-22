@@ -100,6 +100,19 @@ button {
   background: #ccc;
 }
 
+.activity {
+  margin-top: 1rem;
+}
+
+.activity summary {
+  cursor: pointer;
+}
+
+.activity ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 0;
+}
+
 .invite-link {
   display: flex;
   gap: 0.5rem;

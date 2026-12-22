@@ -20,3 +20,8 @@ export function countryLabel(code: string): string {
   const country = countriesByCode.get(code)
   return country ? `${country.flag} ${country.name}` : code
 }
+
+/** A short time in the viewer's zone, for log lines: "Sun 16:02". */
+export function formatShortTime(date: Date): string {
+  return date.toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+}
