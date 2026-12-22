@@ -84,7 +84,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - Activity log.
 
 ### Map
-- **Ratings view (default):** completed countries are shaded by average song rating. The current round's country is outlined or pulsing, and countries not yet played are neutral.
+- **Ratings view (default):** completed countries are shaded by average song rating. The current round's country is outlined or pulsing, and countries not yet played are neutral. A country played but not rated yet is hatched. A round where nobody submitted leaves its country unvisited: it isn't shaded and doesn't count towards the visited counter.
 - **Route view:** a numbered dot on each completed country (placed at the Natural Earth label point, not the geographic centre), joined in round order by great-circle arcs, with a **▶ Play route** animation.
 - Clicking a country opens a panel with every song for it: players, notes, ratings, and who spun it.
 - Counter: "23 / 231 countries · 4 / 6 continents".
