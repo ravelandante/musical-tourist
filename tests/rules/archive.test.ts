@@ -96,3 +96,11 @@ describe('the archive', () => {
     await assertFails(getDocs(collection(db, `groups/${G}/rounds/1/ratings`)))
   })
 })
+
+describe('the map', () => {
+  it("reads past rounds' ratings, but not the current round's before they're revealed", async () => {
+    const db = dbAs(env, 'alice')
+    await assertSucceeds(getDocs(collection(db, `groups/${G}/rounds/1/ratings`)))
+    await assertFails(getDocs(collection(db, `groups/${G}/rounds/2/ratings`)))
+  })
+})
