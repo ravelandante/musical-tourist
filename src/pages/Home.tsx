@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { countriesByCode } from '@/data/countries'
 import { isRoundDone } from '@/domain'
@@ -6,6 +7,7 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useRound } from '@/session/useRound'
 import { formatTime } from './format'
+import { RerollPanel } from './RerollPanel'
 import { SpinPanel } from './SpinPanel'
 
 /** Rough until the This Round page (roadmap step 11). */
@@ -28,7 +30,11 @@ export function Home() {
       ) : (
         <>
           {round && (
-            <CurrentRound round={round} spinner={name(round.spinnerId)} tz={group.timezone} />
+            <CurrentRound round={round} spinner={name(round.spinnerId)} tz={group.timezone}>
+              {round.spinnerId === user.uid && (
+                <RerollPanel uid={user.uid} round={round} config={group.config} />
+              )}
+            </CurrentRound>
           )}
           {canMoveOn &&
             (nextSpinner === user.uid ? (
@@ -57,16 +63,34 @@ export function Home() {
   )
 }
 
-function CurrentRound({ round, spinner, tz }: { round: Round; spinner: string; tz: string }) {
-  const country = countriesByCode.get(round.country)
+const countryLabel = (code: string) => {
+  const country = countriesByCode.get(code)
+  return country ? `${country.flag} ${country.name}` : code
+}
+
+function CurrentRound({
+  round,
+  spinner,
+  tz,
+  children,
+}: {
+  round: Round
+  spinner: string
+  tz: string
+  children?: ReactNode
+}) {
   return (
     <section aria-labelledby="round-heading">
       <h2 id="round-heading">
-        Round {round.number}: {country?.flag} {country?.name ?? round.country}
+        Round {round.number}: {countryLabel(round.country)}
       </h2>
       <p>
         Spun by {spinner}. Deadline: <strong>{formatTime(round.deadline.toDate(), tz)}</strong>
       </p>
+      {round.rerolls.length > 0 && (
+        <p className="note">Re-rolled from {round.rerolls.map(countryLabel).join(', ')}</p>
+      )}
+      {children}
     </section>
   )
 }

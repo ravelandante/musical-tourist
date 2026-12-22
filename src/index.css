@@ -107,3 +107,8 @@ button {
   gap: 0.5rem;
   align-items: center;
 }
+
+.note {
+  color: #555;
+  font-size: 0.9em;
+}
