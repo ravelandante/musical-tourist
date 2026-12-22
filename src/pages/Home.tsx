@@ -5,6 +5,7 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { useRound } from '@/session/useRound'
 import { RerollPanel } from './RerollPanel'
+import { RevealPanel } from './RevealPanel'
 import { RoundStatus } from './RoundStatus'
 import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
@@ -45,7 +46,15 @@ export function Home() {
                 tz={group.timezone}
               />
               {group.state.currentRoundId && (
-                <SubmitPanel uid={user.uid} roundId={group.state.currentRoundId} round={round} />
+                <>
+                  <SubmitPanel uid={user.uid} roundId={group.state.currentRoundId} round={round} />
+                  <RevealPanel
+                    roundId={group.state.currentRoundId}
+                    round={round}
+                    memberIds={group.memberIds}
+                    members={members}
+                  />
+                </>
               )}
               {round.spinnerId === user.uid && (
                 <RerollPanel uid={user.uid} round={round} config={group.config} />

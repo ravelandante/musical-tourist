@@ -1,9 +1,10 @@
-// Runs the app's own spin(), reroll() and saveSubmission() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission() and flipCard() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deadlineOptions } from '@/domain'
+import { flipCard } from '@/firebase/flip'
 import { reroll } from '@/firebase/reroll'
 import { spin } from '@/firebase/spin'
 import { saveSubmission } from '@/firebase/submit'
@@ -157,5 +158,43 @@ describe("the app's saveSubmission()", () => {
 
   it('refuses a round that is no longer current', async () => {
     await expect(saveSubmission('bob', '0', song)).rejects.toThrow('This round has closed')
+  })
+})
+
+describe("the app's flipCard()", () => {
+  const song = {
+    link: 'https://youtu.be/abc',
+    title: 'Pata Pata',
+    artist: 'Miriam Makeba',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+
+  beforeEach(async () => {
+    current.db = dbAs(env, 'alice')
+    await spin('alice', deadlineOptions(new Date(), tz).default)
+    current.db = dbAs(env, 'bob')
+    await saveSubmission('bob', '1', song)
+    current.db = dbAs(env, 'alice')
+  })
+
+  it("flips someone else's card, making their song readable", async () => {
+    await flipCard('1', 'bob')
+    const round = (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
+    expect(round?.flipped).toEqual({ bob: true })
+    const sub = (await getDoc(doc(current.db!, `groups/${G}/rounds/1/submissions/bob`))).data()
+    expect(sub?.title).toBe('Pata Pata')
+    expect(sub?.flippedAt).toBeInstanceOf(Timestamp)
+  })
+
+  it('does nothing for a card that is already flipped', async () => {
+    await flipCard('1', 'bob')
+    await expect(flipCard('1', 'bob')).resolves.toBeUndefined()
+  })
+
+  it('refuses a round that is no longer current', async () => {
+    await expect(flipCard('0', 'bob')).rejects.toThrow('This round has closed')
   })
 })
