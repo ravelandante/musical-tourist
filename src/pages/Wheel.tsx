@@ -1,0 +1,157 @@
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { countriesByCode, type Continent } from '@/data/countries'
+import { easeOut, landingRotation, sliceAtRotation, SPIN_MS, type WheelSlice } from '@/domain'
+import { countryLabel } from './format'
+
+const CONTINENT_COLOURS: Record<Continent, string> = {
+  Africa: '#e3a72f',
+  Asia: '#c8553d',
+  Europe: '#3d7ea6',
+  'North America': '#5a9e6f',
+  'South America': '#8e5ba6',
+  Oceania: '#2fa5a0',
+}
+const GREYED = '#d9d6d0'
+const R = 100
+
+function reducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+/** A point on the rim, `deg` clockwise from 12 o'clock. */
+function rim(deg: number): string {
+  const rad = (deg * Math.PI) / 180
+  return `${(R * Math.sin(rad)).toFixed(3)} ${(-R * Math.cos(rad)).toFixed(3)}`
+}
+
+/** The slices themselves: hundreds of paths, so drawn once and left alone while turning. */
+const Slices = memo(function Slices({ slices }: { slices: WheelSlice[] }) {
+  const width = 360 / slices.length
+  if (slices.length === 1) {
+    return <circle r={R} fill={CONTINENT_COLOURS[slices[0].continent]} />
+  }
+  return slices.map((s, i) => (
+    <path
+      key={s.code}
+      d={`M0 0L${rim(i * width)}A${R} ${R} 0 0 1 ${rim((i + 1) * width)}Z`}
+      fill={s.greyed ? GREYED : CONTINENT_COLOURS[s.continent]}
+    />
+  ))
+})
+
+/**
+ * The spin wheel. Without a `target` it sits still as a preview. Given one (already drawn and
+ * saved), it spins for SPIN_MS and lands on it, then calls `onLanded`. With reduced motion it
+ * lands straight away. The target is fixed for the wheel's lifetime: remount it (with a `key`)
+ * to spin again.
+ */
+export function Wheel({
+  slices,
+  target,
+  onLanded,
+}: {
+  slices: WheelSlice[]
+  target?: string
+  onLanded?: () => void
+}) {
+  const count = slices.length
+  const [plan] = useState(() => {
+    const index = slices.findIndex((s) => s.code === target)
+    if (index < 0) return null
+    return { index, end: landingRotation(0, index, count), instant: reducedMotion() }
+  })
+  const [phase, setPhase] = useState<'still' | 'spinning' | 'landed'>(
+    plan === null ? 'still' : plan.instant ? 'landed' : 'spinning',
+  )
+  const [pointer, setPointer] = useState(plan?.instant ? plan.index : 0)
+  const turning = useRef<SVGGElement>(null)
+  const frame = useRef(0)
+  const landedRef = useRef(onLanded)
+  useLayoutEffect(() => {
+    landedRef.current = onLanded
+  })
+
+  function turnTo(rotation: number) {
+    turning.current?.setAttribute('transform', `rotate(${rotation})`)
+  }
+
+  function land() {
+    if (!plan) return
+    cancelAnimationFrame(frame.current)
+    turnTo(plan.end)
+    setPointer(plan.index)
+    setPhase('landed')
+    landedRef.current?.()
+  }
+
+  useEffect(() => {
+    if (!plan) return
+    if (plan.instant) {
+      turnTo(plan.end)
+      landedRef.current?.()
+      return
+    }
+    let start: number | null = null
+    let shown = -1
+    const step = (now: number) => {
+      start ??= now
+      const t = (now - start) / SPIN_MS
+      if (t >= 1) {
+        land()
+        return
+      }
+      const rotation = plan.end * easeOut(t)
+      turnTo(rotation)
+      const under = sliceAtRotation(rotation, count)
+      if (under !== shown) {
+        shown = under
+        setPointer(under)
+      }
+      frame.current = requestAnimationFrame(step)
+    }
+    frame.current = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame.current)
+    // Runs once: the plan is fixed for the wheel's lifetime, and `land` only reads refs and it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const under = slices[pointer]
+  const country = under && countriesByCode.get(under.code)
+
+  return (
+    <div className="wheel">
+      <p
+        className="wheel-label"
+        data-greyed={under?.greyed}
+        aria-hidden={phase === 'spinning'}
+        style={{ borderColor: country ? CONTINENT_COLOURS[country.continent] : undefined }}
+      >
+        {phase === 'still' ? (
+          `${count} ${count === 1 ? 'country' : 'countries'} on the wheel`
+        ) : (
+          <>
+            <span className="wheel-flag">{country?.flag}</span> {country?.name ?? under?.code}
+          </>
+        )}
+      </p>
+      <svg viewBox="-105 -112 210 217" role="img" aria-label="Spin wheel">
+        <g ref={turning}>
+          <Slices slices={slices} />
+        </g>
+        <circle r={R} fill="none" stroke="#333" strokeWidth="1.5" />
+        <circle r="6" fill="#333" />
+        <path d="M-7 -111L7 -111L0 -94Z" fill="#333" />
+      </svg>
+      {phase === 'spinning' && (
+        <button type="button" className="link" onClick={land}>
+          Skip
+        </button>
+      )}
+      {phase === 'landed' && target && (
+        <p role="status" className="wheel-result">
+          {countryLabel(target)}!
+        </p>
+      )}
+    </div>
+  )
+}

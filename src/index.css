@@ -291,3 +291,61 @@ button {
 .rating-results th[scope='row'] {
   text-align: left;
 }
+
+.wheel {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.wheel svg {
+  width: min(100%, 22rem);
+  height: auto;
+}
+
+.wheel-label {
+  margin: 0;
+  min-height: 2.6rem;
+  padding: 0.25rem 1rem;
+  border: 3px solid #333;
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.wheel-label[data-greyed='true'] {
+  color: #888;
+}
+
+.wheel-flag {
+  font-size: 1.8rem;
+  vertical-align: middle;
+}
+
+.wheel-result {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.overlay > [role='dialog'] {
+  width: min(100%, 26rem);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #faf8f3;
+  text-align: center;
+}
