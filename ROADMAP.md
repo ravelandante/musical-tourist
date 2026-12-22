@@ -30,7 +30,7 @@ Principles:
    - Create `musical-tourist` (note the actual ID if it gets a suffix).
    - Enable Google sign-in, Firestore and Hosting.
    - Add `firebase.json`, `.firebaserc`, and a skeleton `firestore.rules`.
-3. **Emulators:**
+3. ✅ **Emulators:**
    - Auth and Firestore emulators.
    - `npm run dev` connects to the emulators when in dev mode.
    - A seed script that creates a group with 2 fake members.
