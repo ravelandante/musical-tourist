@@ -11,6 +11,8 @@
   --line-strong: #3d322a;
   --accent: #7a2430;
   --accent-hover: #631c26;
+  --link: #7a2430;
+  --link-hover: #631c26;
   --on-accent: #fbf6eb;
   --focus: #1f6fb2;
   --danger: #a3302a;
@@ -63,6 +65,60 @@
   --swatch-edge: #0002;
 }
 
+/* Dark mode: a leather-bound passport by lamplight. Only the tokens change. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1d1916;
+    --paper-raised: #29231f;
+    --ink: #ede4d4;
+    --ink-muted: #bcae99;
+    --ink-faint: #998b77;
+    --line: #4a4036;
+    --line-strong: #d8cab1;
+    --accent: #9c3442;
+    --accent-hover: #b23e4e;
+    --link: #f0a7a7;
+    --link-hover: #f8c6c2;
+    --on-accent: #fdf6ec;
+    --focus: #79b8f0;
+    --danger: #f19a8f;
+    --star: #e8bb4c;
+    --star-off: #5c5045;
+    --backdrop: rgb(0 0 0 / 0.7);
+    --airmail-red: #c4444c;
+    --airmail-blue: #4f7cc0;
+    --stamp-0: #ea8076;
+    --stamp-1: #8db2ea;
+    --stamp-2: #85c99d;
+    --stamp-3: #c3a3df;
+    --card-back-1: #3a312a;
+    --card-back-2: #322a24;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
+
+    --cover: #3b141c;
+    --cover-ink: #e9cc8e;
+    --cover-ink-muted: #cbb488;
+
+    --wheel-greyed: #4d453d;
+    --wheel-tick: #1d1916;
+
+    --map-sea: #17262b;
+    --map-land: #3b342d;
+    --map-border: #1d1916;
+    --map-dot: #a3957f;
+    --map-unrated: #3a2d20;
+    --map-current: #6db3f2;
+    --map-selected: #fff;
+    --map-visited: #5e4a33;
+    --map-route: #ee8f99;
+    --swatch-edge: #fff3;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+}
+
 html {
   font-family: var(--font-body);
   line-height: 1.5;
@@ -102,12 +158,12 @@ h3 {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
   text-underline-offset: 0.15em;
 }
 
 a:hover {
-  color: var(--accent-hover);
+  color: var(--link-hover);
 }
 
 :focus-visible {
@@ -252,7 +308,7 @@ button.link {
   background: none;
   padding: 0.25rem;
   min-height: 0;
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
 }
 
@@ -1086,8 +1142,8 @@ button.link {
 }
 
 .segmented button[aria-pressed='true'] {
-  background: var(--map-route);
-  border-color: var(--map-route);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--on-accent);
 }
 
