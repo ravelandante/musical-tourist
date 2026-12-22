@@ -240,6 +240,105 @@ service cloud.firestore {
           .concat([getAfter(roundPath(g, r)).data.country]);
     }
 
+    // --- Submitting -----------------------------------------------------------------------
+    // A first submission is one batch of two writes, each checking the other:
+    //   1. rounds/{r}/submissions/{uid}: created
+    //   2. rounds/{r}:                   submissionStatus[uid] = { at: now, late: now > deadline }
+    // Changing the song (link, title or artist) after the deadline is the same pair, with the
+    // status entry overwritten: the song now counts as late. Any other edit is the submission
+    // write alone. Only the current round takes submissions: the next spin closes them.
+
+    function submissionPath(g, r, uid) {
+      return /databases/$(database)/documents/groups/$(g)/rounds/$(r)/submissions/$(uid);
+    }
+
+    function isCurrentRound(g, r) {
+      return r == get(groupPath(g)).data.state.currentRoundId;
+    }
+
+    function statusNow(deadline) {
+      return { 'at': request.time, 'late': request.time > deadline };
+    }
+
+    function songChanged(before, after) {
+      return after.diff(before).affectedKeys().hasAny(['link', 'title', 'artist']);
+    }
+
+    function validText(s, min, max) {
+      return s is string && s.trim().size() >= min && s.size() <= max;
+    }
+
+    function validTag(tags, i) {
+      return tags.size() <= i || validText(tags[i], 1, 40);
+    }
+
+    // Rules can't loop, so the 10 tags are checked one by one.
+    function validTags(tags) {
+      return tags is list && tags.size() <= 10 && tags.toSet().size() == tags.size()
+        && validTag(tags, 0) && validTag(tags, 1) && validTag(tags, 2) && validTag(tags, 3)
+        && validTag(tags, 4) && validTag(tags, 5) && validTag(tags, 6) && validTag(tags, 7)
+        && validTag(tags, 8) && validTag(tags, 9);
+    }
+
+    // Keep in sync with parseSubmissionForm() in src/domain/submission.ts.
+    function validSong(s) {
+      return s.link is string && s.link.size() <= 500 && s.link.matches('^https://[^ ]+$')
+        && validText(s.title, 1, 200)
+        && validText(s.artist, 1, 200)
+        && validText(s.notes, 0, 2000)
+        && validTags(s.tags)
+        && (s.year == null
+          || (s.year is int && s.year >= 1000 && s.year <= request.time.year() + 1))
+        && validText(s.foundHow, 0, 500);
+    }
+
+    function validNewSubmission(g, r, uid) {
+      let sub = request.resource.data;
+      let round = get(roundPath(g, r)).data;
+      return uid == request.auth.uid
+        && isCurrentRound(g, r)
+        && sub.keys().hasOnly(['link', 'title', 'artist', 'notes', 'tags', 'year', 'foundHow',
+          'edited'])
+        && sub.keys().hasAll(['link', 'title', 'artist', 'notes', 'tags', 'year', 'foundHow',
+          'edited'])
+        && validSong(sub)
+        && sub.edited == false
+        && getAfter(roundPath(g, r)).data.submissionStatus.get(uid, null)
+          == statusNow(round.deadline);
+    }
+
+    function validEdit(g, r, uid) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let round = get(roundPath(g, r)).data;
+      return uid == request.auth.uid
+        && isCurrentRound(g, r)
+        && !('flippedAt' in before)
+        && after.diff(before).affectedKeys()
+          .hasOnly(['link', 'title', 'artist', 'notes', 'tags', 'year', 'foundHow'])
+        && validSong(after)
+        && (!songChanged(before, after)
+          || request.time <= round.deadline
+          || getAfter(roundPath(g, r)).data.submissionStatus.get(uid, null)
+            == statusNow(round.deadline));
+    }
+
+    // The round half of a submission: the submitter's own status entry, paired with a new
+    // submission or a song changed after the deadline.
+    function recordsSubmission(g, r) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      let path = submissionPath(g, r, uid);
+      return isCurrentRound(g, r)
+        && after.diff(before).affectedKeys().hasOnly(['submissionStatus'])
+        && after.submissionStatus.diff(before.submissionStatus).affectedKeys().hasOnly([uid])
+        && after.submissionStatus[uid] == statusNow(before.deadline)
+        && existsAfter(path)
+        && (!exists(path)
+          || (request.time > before.deadline && songChanged(get(path).data, getAfter(path).data)));
+    }
+
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g);
@@ -247,7 +346,15 @@ service cloud.firestore {
       match /rounds/{r} {
         allow read: if isMember(g);
         allow create: if isMember(g) && validNewRound(g, r, request.resource.data);
-        allow update: if isMember(g) && validReroll(g, r);
+        allow update: if isMember(g) && (validReroll(g, r) || recordsSubmission(g, r));
+
+        match /submissions/{uid} {
+          // Hidden from everyone but its owner until its card is flipped.
+          allow read: if isMember(g)
+            && (uid == request.auth.uid || 'flippedAt' in resource.data);
+          allow create: if isMember(g) && validNewSubmission(g, r, uid);
+          allow update: if isMember(g) && validEdit(g, r, uid);
+        }
       }
 
       match /seasons/{season}/memberSeason/{uid} {
