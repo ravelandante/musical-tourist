@@ -124,7 +124,8 @@ export function Home() {
         ))}
       </ol>
       <p>
-        <Link to="/archive">Archive</Link> · <Link to="/profile">Profile & invites</Link>
+        <Link to="/map">Map</Link> · <Link to="/archive">Archive</Link> ·{' '}
+        <Link to="/profile">Profile & invites</Link>
       </p>
     </main>
   )

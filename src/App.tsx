@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Archive } from '@/pages/Archive'
 import { Home } from '@/pages/Home'
@@ -7,6 +8,8 @@ import { Profile } from '@/pages/Profile'
 import { SignIn } from '@/pages/SignIn'
 import { MemberContext } from '@/session/MemberContext'
 import { useSession } from '@/session/useSession'
+
+const MapPage = lazy(() => import('@/pages/MapPage'))
 
 export default function App() {
   return (
@@ -45,6 +48,14 @@ function Gate() {
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/archive" element={<Archive />} />
+                <Route
+                  path="/map"
+                  element={
+                    <Suspense fallback={<p role="status">Loading the map…</p>}>
+                      <MapPage />
+                    </Suspense>
+                  }
+                />
                 <Route path="*" element={<Home />} />
               </Routes>
             </MemberContext>
