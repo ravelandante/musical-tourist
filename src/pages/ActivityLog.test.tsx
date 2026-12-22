@@ -22,7 +22,7 @@ const entries: Activity[] = [
 describe('ActivityLog', () => {
   it('lists every entry in order once opened', async () => {
     render(<ActivityLog entries={entries} members={members} />)
-    await userEvent.click(screen.getByText('Activity (4)'))
+    await userEvent.click(screen.getByText('Round log (4)'))
     const lines = screen.getAllByRole('listitem').map((li) => li.textContent)
     expect(lines).toHaveLength(4)
     expect(lines[0]).toMatch(/^Alice spun 🇵🇪 Peru · /)

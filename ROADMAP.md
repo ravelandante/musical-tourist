@@ -166,7 +166,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Four destinations: **Round · Map · Journal · Stats**. A bottom tab bar with icons on phones, tabs in the header on laptops.
     - Archive is renamed **Journal** (`/archive` redirects to `/journal`). The Admin link moves into Profile, for admins only.
     - Widths per page instead of one 36rem column: wide on Round and Map, two columns on Stats on laptops.
-35. **Round ticket and action card (Home):**
+35. ✅ **Round ticket and action card (Home):**
     - A ticket-style round header: number, country and flag, spinner, deadline countdown, and an itinerary strip for the turn order (`● Fynn → ○ Alex`).
     - One action card for the current phase and your place in it (submit, waiting, flip, rate, spin or waiting for a spin). The re-roll offer sits inside it. It cross-fades between phases.
     - A finished round's ticket gets a "visited" stamp and the card switches to the spin.

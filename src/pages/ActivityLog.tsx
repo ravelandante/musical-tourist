@@ -15,7 +15,7 @@ export function ActivityLog({
 
   return (
     <details className="activity">
-      <summary>Activity ({entries.length})</summary>
+      <summary>Round log ({entries.length})</summary>
       <ol>
         {entries.map((entry, i) => (
           <li key={i}>

@@ -478,10 +478,6 @@ button.link {
   outline-offset: 2px;
 }
 
-.members {
-  padding-left: 1.5rem;
-}
-
 .dot {
   display: inline-block;
   width: 0.75rem;
@@ -492,7 +488,7 @@ button.link {
 }
 
 .activity {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 .activity summary {
@@ -1345,4 +1341,291 @@ button.link {
   border-radius: 4px;
   margin: 0 0 0.5rem;
   padding: 0.5rem 0.75rem 0.75rem;
+}
+
+/* The round as a travel ticket: the main part, a stub behind a perforated edge, and the turn
+   order along the foot. An airmail stripe runs along the top. */
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'main stub'
+    'itinerary itinerary';
+  margin: 1.25rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.ticket::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 10px,
+    transparent 10px 15px,
+    var(--airmail-blue) 15px 25px,
+    transparent 25px 30px
+  );
+}
+
+.ticket-label {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ticket-main {
+  grid-area: main;
+  padding: 1.1rem 1rem 1rem 1.25rem;
+  min-width: 0;
+}
+
+.ticket-title {
+  margin: 0.1rem 0 0.2rem;
+  font-size: clamp(1.5rem, 6.5vw, 2.5rem);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.ticket-flag {
+  margin-right: 0.35em;
+  font-size: 0.85em;
+}
+
+.ticket-meta {
+  margin: 0 0 0.9rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.ticket-deadline {
+  display: grid;
+  gap: 0.05rem;
+  margin: 0;
+}
+
+.ticket-deadline > span:nth-child(2) {
+  font-weight: 600;
+}
+
+.ticket-stub {
+  grid-area: stub;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 5.5rem;
+  padding: 1.1rem 1rem 1rem;
+  border-left: 2px dashed var(--line);
+  text-align: center;
+}
+
+.ticket-count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.checkins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  max-width: 6rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkin-dot {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.checkins [data-state='pending'] .checkin-dot {
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.checkins [data-state='late'] .checkin-dot {
+  outline: 1.5px solid var(--danger);
+  outline-offset: 1.5px;
+}
+
+/* The narrowest phones: a slimmer stub, so a long country name keeps its words whole. */
+@media (max-width: 24rem) {
+  .ticket-main {
+    padding-right: 0.75rem;
+  }
+
+  .ticket-stub {
+    min-width: 0;
+    padding-inline: 0.6rem;
+  }
+
+  .ticket-stub .ticket-label {
+    letter-spacing: 0.06em;
+  }
+}
+
+/* The foot: a perforation with a notch at each end, then the turn order. */
+.itinerary {
+  grid-area: itinerary;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0.6rem 1.25rem 0.7rem;
+  border-top: 2px dashed var(--line);
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.itinerary::before,
+.itinerary::after {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.itinerary::before {
+  left: -0.6rem;
+}
+
+.itinerary::after {
+  right: -0.6rem;
+}
+
+.itinerary li {
+  display: flex;
+  align-items: center;
+}
+
+.itinerary li + li::before {
+  content: '→';
+  margin-right: 0.5rem;
+  color: var(--ink-faint);
+}
+
+.itinerary .dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+}
+
+.itinerary [data-role='next'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.itinerary-role {
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  border: 1px solid currentColor;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itinerary [data-role='next'] .itinerary-role {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Once every card is flipped, the ticket is stamped. */
+.ticket-stamp .stamp {
+  width: 5.5rem;
+}
+
+.ticket[data-visited='true'] .ticket-stub > .ticket-label,
+.ticket[data-visited='true'] .ticket-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The one thing to do now. Each new phase fades in. */
+.action-card {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  animation: action-in 0.35s ease-out;
+}
+
+.action-card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+}
+
+.action-card > section > h2:first-child {
+  margin-top: 0;
+}
+
+.action-lead {
+  margin: 0 0 0.75rem;
+  color: var(--ink-muted);
+}
+
+.action-card > :last-child {
+  margin-bottom: 0;
+}
+
+@keyframes action-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-card {
+    animation: none;
+  }
+}
+
+/* The quiet foot of the round page: the last round and the log. */
+.round-footer {
+  margin-top: 2.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.round-footer p {
+  margin: 0;
 }

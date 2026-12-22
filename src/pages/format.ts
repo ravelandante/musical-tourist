@@ -30,3 +30,8 @@ export function countryLabel(code: string): string {
 export function formatShortTime(date: Date): string {
   return date.toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
 }
+
+/** "Bob", "Bob and Cat", "Bob, Cat and Dan". */
+export function listNames(names: string[]): string {
+  return new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
+}
