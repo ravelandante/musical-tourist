@@ -12,6 +12,7 @@ import {
 } from 'react-simple-maps'
 import type { Topology } from 'topojson-specification'
 import { countries, countriesByCode, type Country } from '@/data/countries'
+import { scoreStep, type CountryScore } from '@/domain'
 
 /** Served from public/; built by `npm run build:countries`. */
 export const MAP_URL = '/world-50m.topo.json'
@@ -24,22 +25,31 @@ const MAX_ZOOM = 8
 const START = { center: [0, 0] as [number, number], zoom: 1 }
 
 const tinyPlaces = countries.filter((c) => c.tiny)
+const NO_SCORES: ReadonlyMap<string, CountryScore> = new Map()
 
 interface Props {
   /** The map file: a URL, or the parsed TopoJSON (tests pass it directly). */
   geography?: string | Topology
+  /** Played places, by code. Places missing from it are unvisited. */
+  scores?: ReadonlyMap<string, CountryScore>
+  /** The current round's country, outlined. */
+  current?: string | null
   selected: string | null
   onSelect: (code: string) => void
 }
 
 /** The world, one shape per place, with dots for places too small to tap. Pans and zooms. */
-export function WorldMap({ geography = MAP_URL, selected, onSelect }: Props) {
+export function WorldMap(props: Props) {
+  const { geography = MAP_URL, scores = NO_SCORES, current = null, selected, onSelect } = props
   const [view, setView] = useState(START)
   const zoomBy = (factor: number) =>
     setView((v) => ({
       ...v,
       zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom * factor)),
     }))
+  const look = (country: Country) => lookOf(country, scores.get(country.code), current, selected)
+  // Drawn again on top, so neighbouring shapes can't cover their outline.
+  const raised = [current, selected].filter((code) => code && !countriesByCode.get(code)?.tiny)
 
   return (
     <div className="world-map">
@@ -50,6 +60,18 @@ export function WorldMap({ geography = MAP_URL, selected, onSelect }: Props) {
         role="group"
         aria-label="World map"
       >
+        <defs>
+          <pattern
+            id="map-unrated"
+            width="4"
+            height="4"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="4" height="4" className="map-unrated-bg" />
+            <line x1="0" y1="0" x2="0" y2="4" className="map-unrated-line" />
+          </pattern>
+        </defs>
         <Sphere className="map-sea" />
         <ZoomableGroup
           center={view.center}
@@ -66,29 +88,51 @@ export function WorldMap({ geography = MAP_URL, selected, onSelect }: Props) {
         >
           {/* The library reads TopoJSON, though its type only names GeoJSON. */}
           <Geographies geography={geography as string | GeoJsonObject}>
-            {({ geographies }) =>
-              geographies.map((geo) => {
-                const country = countriesByCode.get(String(geo.id))
-                if (!country) return null
-                return (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    className="map-country"
-                    data-selected={country.code === selected}
-                    data-code={country.code}
-                    // Tiny places are tapped through their dot instead.
-                    {...(country.tiny
-                      ? { 'aria-hidden': true }
-                      : pressable(country, selected, onSelect))}
-                  />
-                )
-              })
-            }
+            {({ geographies }) => (
+              <>
+                {geographies.map((geo) => {
+                  const country = countriesByCode.get(String(geo.id))
+                  if (!country) return null
+                  const { attrs, label } = look(country)
+                  return (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      className="map-country"
+                      {...attrs}
+                      // Tiny places are tapped through their dot instead.
+                      {...(country.tiny
+                        ? { 'aria-hidden': true }
+                        : pressable(country, label, selected, onSelect))}
+                    />
+                  )
+                })}
+                {geographies
+                  .filter((geo) => raised.includes(String(geo.id)))
+                  .map((geo) => (
+                    <Geography
+                      key={`raised-${geo.rsmKey}`}
+                      geography={geo}
+                      className="map-raised"
+                      data-current={geo.id === current}
+                      data-selected={geo.id === selected}
+                      aria-hidden
+                    />
+                  ))}
+              </>
+            )}
           </Geographies>
-          {tinyPlaces.map((c) => (
-            <TinyDot key={c.code} country={c} selected={selected} onSelect={onSelect} />
-          ))}
+          {tinyPlaces.map((c) => {
+            const { attrs, label } = look(c)
+            return (
+              <TinyDot
+                key={c.code}
+                country={c}
+                attrs={attrs}
+                press={pressable(c, label, selected, onSelect)}
+              />
+            )
+          })}
         </ZoomableGroup>
       </ComposableMap>
       <div className="map-controls">
@@ -106,34 +150,56 @@ export function WorldMap({ geography = MAP_URL, selected, onSelect }: Props) {
   )
 }
 
+type Attrs = Record<`data-${string}`, string | number | boolean>
+
+/** How a place is drawn (as data attributes the stylesheet colours) and what it's called. */
+function lookOf(
+  country: Country,
+  played: CountryScore | undefined,
+  current: string | null,
+  selected: string | null,
+): { attrs: Attrs; label: string } {
+  const isCurrent = country.code === current
+  const attrs: Attrs = {
+    'data-code': country.code,
+    'data-status': !played ? 'unplayed' : played.score === null ? 'unrated' : 'rated',
+    'data-current': isCurrent,
+    'data-selected': country.code === selected,
+  }
+  if (played?.score != null) attrs['data-step'] = scoreStep(played.score)
+
+  const parts = [country.name]
+  if (played) {
+    parts.push(
+      played.score === null ? 'not rated yet' : `${played.score.toFixed(1)} stars on average`,
+    )
+  }
+  if (isCurrent) parts.push('this round')
+  return { attrs, label: parts.join(', ') }
+}
+
 /** A dot that stays the same size on screen at any zoom, with a larger invisible tap area. */
-function TinyDot(props: {
-  country: Country
-  selected: string | null
-  onSelect: Props['onSelect']
-}) {
-  const { country, selected, onSelect } = props
+function TinyDot(props: { country: Country; attrs: Attrs; press: ReturnType<typeof pressable> }) {
   const { k } = useZoomPanContext()
   return (
-    <Marker
-      coordinates={country.label}
-      className="map-dot"
-      data-selected={country.code === selected}
-      data-code={country.code}
-      {...pressable(country, selected, onSelect)}
-    >
+    <Marker coordinates={props.country.label} className="map-dot" {...props.attrs} {...props.press}>
       <circle className="map-dot-hit" r={10 / k} />
       <circle className="map-dot-mark" r={3 / k} />
     </Marker>
   )
 }
 
-/** Makes a shape behave like a toggle button named after its place. */
-function pressable(country: Country, selected: string | null, onSelect: Props['onSelect']) {
+/** Makes a shape behave like a toggle button, named after its place. */
+function pressable(
+  country: Country,
+  label: string,
+  selected: string | null,
+  onSelect: Props['onSelect'],
+) {
   return {
     role: 'button',
     tabIndex: 0,
-    'aria-label': country.name,
+    'aria-label': label,
     'aria-pressed': country.code === selected,
     onClick: () => onSelect(country.code),
     onKeyDown: (e: KeyboardEvent) => {

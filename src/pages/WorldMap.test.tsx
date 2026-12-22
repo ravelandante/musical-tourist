@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 import type { Topology } from 'topojson-specification'
 import { describe, expect, it, vi } from 'vitest'
 import { countries } from '@/data/countries'
@@ -8,9 +9,14 @@ import { WorldMap } from './WorldMap'
 
 const topology = JSON.parse(raw) as Topology
 
-function renderMap(selected: string | null = null) {
+function renderMap(
+  selected: string | null = null,
+  extra: Partial<ComponentProps<typeof WorldMap>> = {},
+) {
   const onSelect = vi.fn()
-  const view = render(<WorldMap geography={topology} selected={selected} onSelect={onSelect} />)
+  const view = render(
+    <WorldMap geography={topology} selected={selected} onSelect={onSelect} {...extra} />,
+  )
   return { ...view, onSelect }
 }
 
@@ -83,5 +89,61 @@ describe('WorldMap', () => {
     expect(radius()).toBe('3')
     await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
     expect(radius()).toBe('1.5')
+  })
+
+  describe('ratings view', () => {
+    const scores = new Map([
+      ['FR', { score: 4.2, songs: 2, rounds: ['1'] }],
+      ['PE', { score: null, songs: 1, rounds: ['2'] }],
+      ['VA', { score: 1.5, songs: 1, rounds: ['3'] }],
+    ])
+    const shape = (container: HTMLElement, code: string) =>
+      container.querySelector(`path.map-country[data-code='${code}']`)!
+
+    it('shades rated places by their step, and marks played-but-unrated ones', () => {
+      const { container } = renderMap(null, { scores })
+      expect(shape(container, 'FR')).toHaveAttribute('data-status', 'rated')
+      expect(shape(container, 'FR')).toHaveAttribute('data-step', '5')
+      expect(shape(container, 'PE')).toHaveAttribute('data-status', 'unrated')
+      expect(shape(container, 'PE')).not.toHaveAttribute('data-step')
+      expect(shape(container, 'JP')).toHaveAttribute('data-status', 'unplayed')
+    })
+
+    it('shades tiny places through their dot', () => {
+      renderMap(null, { scores })
+      const dot = screen.getByRole('button', { name: /^Vatican City/ })
+      expect(dot).toHaveAttribute('data-status', 'rated')
+      expect(dot).toHaveAttribute('data-step', '1')
+    })
+
+    it("says the score in each place's name", () => {
+      renderMap(null, { scores, current: 'PE' })
+      screen.getByRole('button', { name: 'France, 4.2 stars on average' })
+      screen.getByRole('button', { name: 'Peru, not rated yet, this round' })
+      screen.getByRole('button', { name: 'Japan' })
+    })
+
+    it('outlines the current place on top of the others', () => {
+      const { container } = renderMap(null, { scores, current: 'PE' })
+      const raised = container.querySelectorAll('path.map-raised')
+      expect(raised).toHaveLength(1)
+      expect(raised[0]).toHaveAttribute('data-current', 'true')
+      expect(raised[0]).toHaveAttribute('aria-hidden', 'true')
+      expect(shape(container, 'PE')).toHaveAttribute('data-current', 'true')
+    })
+
+    it('raises the selected place too', () => {
+      const { container } = renderMap('FR', { scores, current: 'PE' })
+      expect(container.querySelectorAll('path.map-raised')).toHaveLength(2)
+    })
+
+    it('outlines a tiny current place through its dot instead', () => {
+      const { container } = renderMap(null, { scores, current: 'VA' })
+      expect(container.querySelectorAll('path.map-raised')).toHaveLength(0)
+      expect(screen.getByRole('button', { name: /^Vatican City/ })).toHaveAttribute(
+        'data-current',
+        'true',
+      )
+    })
   })
 })
