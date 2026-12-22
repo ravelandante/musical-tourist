@@ -104,7 +104,7 @@ Principles:
     - The result is saved first, then the animation runs.
     - Rejected countries are greyed.
     - The animation works properly with `prefers-reduced-motion`.
-18. **Archive:** past rounds, newest first.
+18. ✅ **Archive:** past rounds, newest first.
 
 **Done when:** the full loop of spin, submit, reveal, rate and spin again works in production.
 
