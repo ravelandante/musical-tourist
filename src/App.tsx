@@ -11,6 +11,7 @@ import { SignIn } from '@/pages/SignIn'
 import { MemberSiteHeader } from '@/pages/SiteHeader'
 import { SpinPage } from '@/pages/SpinPage'
 import { Stats } from '@/pages/Stats'
+import { useScrollMemory } from '@/pages/useScrollMemory'
 import { MemberContext } from '@/session/MemberContext'
 import { useSession } from '@/session/useSession'
 
@@ -28,6 +29,7 @@ export default function App() {
 
 /** Signed out → sign in (on any URL, so invite links survive it); otherwise route by membership. */
 function Gate() {
+  useScrollMemory()
   const session = useSession()
 
   if (session.status === 'loading') {

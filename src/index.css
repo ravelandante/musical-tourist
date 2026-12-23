@@ -306,8 +306,25 @@ main:focus {
 
 /* Phones: the nav moves to a tab bar along the bottom, within reach of a thumb. */
 @media (max-width: 47.99rem) {
+  /*
+   * The page scrolls inside #root, above the tab bar, rather than as a document: scrolling the
+   * document slides the browser's own toolbar in and out, which makes the tab bar jump.
+   * pages/useScrollMemory.ts looks after the scroll position.
+   */
+  html,
   body {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  #root:has(.site-nav) {
+    height: calc(100% - 4rem - env(safe-area-inset-bottom));
   }
 
   .site-nav {
@@ -1153,7 +1170,7 @@ button.link {
   color: var(--ink-muted);
 }
 
-/* Save ratings: stuck to the bottom of the screen, above the tab bar on phones. */
+/* Save ratings: stuck to the bottom of the screen, or on phones of #root, above the tab bar. */
 .rating-bar {
   position: sticky;
   bottom: 0.75rem;
@@ -1173,12 +1190,6 @@ button.link {
 
 .rating-bar p {
   margin: 0;
-}
-
-@media (max-width: 47.99rem) {
-  .rating-bar {
-    bottom: calc(4.5rem + env(safe-area-inset-bottom));
-  }
 }
 
 .stars {

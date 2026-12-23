@@ -27,7 +27,7 @@ export function SpinPage() {
   const [busy, setBusy] = useState(false)
   const [landing, setLanding] = useState<Landing | null>(null)
 
-  // The button that leads here can be far down the round's page.
+  // The button that leads here can be far down the round's page. (On phones, see useScrollMemory.)
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0
   }, [])

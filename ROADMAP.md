@@ -217,6 +217,11 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Drag to spin (north stays up); pinch, scroll or + and − to zoom. It opens on the current round's country, and Reset faces Africa and Europe.
     - Places on the far side are hidden but still reachable by keyboard.
     - It turns to a place when it's tapped or focused, and follows ▶ Play route. Under reduced motion it jumps instead.
+49. ✅ **A steady tab bar on phones:**
+    - The content scrolls in its own area above the tab bar, so the browser's toolbar stays put and the bar doesn't jump.
+    - The map and short pages don't scroll at all.
+    - New pages open at the top; Back, Forward and reload return to where you were.
+50. **Momentum on the globe:** it glides on after a flick and slows to a stop. A touch stops it, and there's none under reduced motion.
 
 ## Later (unscheduled)
 
