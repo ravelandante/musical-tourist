@@ -293,9 +293,13 @@ service cloud.firestore {
         && validTag(tags, 8) && validTag(tags, 9);
     }
 
-    // Keep in sync with parseSubmissionForm() in src/domain/submission.ts.
+    function validLink(link) {
+      return link is string && link.size() <= 500 && link.matches('^https://[^ ]+$');
+    }
+
+    // Keep in sync with parseSongForm() in src/domain/submission.ts.
     function validSong(s) {
-      return s.link is string && s.link.size() <= 500 && s.link.matches('^https://[^ ]+$')
+      return validLink(s.link)
         && validText(s.title, 1, 200)
         && validText(s.artist, 1, 200)
         && validText(s.notes, 0, 2000)
@@ -348,8 +352,24 @@ service cloud.firestore {
         && after.submissionStatus.diff(before.submissionStatus).affectedKeys().hasOnly([uid])
         && after.submissionStatus[uid] == statusNow(before.deadline)
         && existsAfter(path)
+        // Fixing a flipped song's link leaves its status alone: see fixesLink().
+        && !('flippedAt' in getAfter(path).data)
         && (!exists(path)
           || (request.time > before.deadline && songChanged(get(path).data, getAfter(path).data)));
+    }
+
+    // Once a song is flipped its owner can still replace the link, and nothing else, which marks
+    // it as edited for good. Any round, since links go dead over time. Whether it was on time or
+    // late doesn't change.
+    function fixesLink(uid) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return uid == request.auth.uid
+        && 'flippedAt' in before
+        && after.diff(before).affectedKeys().hasOnly(['link', 'edited'])
+        && after.link != before.link
+        && validLink(after.link)
+        && after.edited == true;
     }
 
     // --- Flipping ---------------------------------------------------------------------------
@@ -510,7 +530,7 @@ service cloud.firestore {
           && p.late is bool)
         || (type == 'flip' && p.keys().hasOnly(['ownerId']) && p.keys().hasAll(['ownerId'])
           && p.ownerId is string)
-        || ((type == 'late-edit' || type == 'rate') && p.keys().size() == 0)
+        || (type in ['late-edit', 'link-fix', 'rate'] && p.keys().size() == 0)
         || (type == 'next-spinner' && p.keys().hasOnly(['from', 'to'])
           && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
         || (type == 'deadline' && p.keys().hasOnly(['from', 'to'])
@@ -673,7 +693,8 @@ service cloud.firestore {
           allow read: if isMember(g)
             && (uid == request.auth.uid || 'flippedAt' in resource.data);
           allow create: if isMember(g) && validNewSubmission(g, r, uid);
-          allow update: if isMember(g) && (validEdit(g, r, uid) || flipsCard(g, r, uid));
+          allow update: if isMember(g) && (validEdit(g, r, uid)
+            || flipsCard(g, r, uid) || fixesLink(uid));
           allow delete: if deletedWithRound(g, r);
         }
 

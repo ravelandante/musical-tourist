@@ -72,15 +72,21 @@ export function normaliseLink(text: string): string {
   return link && !/^[a-z][a-z0-9+.-]*:/i.test(link) ? `https://${link}` : link
 }
 
+const tooLong = (max: number) => `Keep it under ${max} characters`
+
+/** What's wrong with a normalised link, or null if it can be saved. */
+export function linkProblem(link: string): string | null {
+  if (!link) return 'Paste a link to the song'
+  if (!/^https:\/\/\S+$/.test(link)) return 'Use an https:// link'
+  return link.length > SONG_LIMITS.link ? tooLong(SONG_LIMITS.link) : null
+}
+
 /** Cleans up the form and checks it against the same limits as the rules. */
 export function parseSongForm(form: SongForm, now: Date): ParsedSong {
   const errors: Partial<Record<keyof Song, string>> = {}
-  const tooLong = (max: number) => `Keep it under ${max} characters`
-
   const link = normaliseLink(form.link)
-  if (!link) errors.link = 'Paste a link to the song'
-  else if (!/^https:\/\/\S+$/.test(link)) errors.link = 'Use an https:// link'
-  else if (link.length > SONG_LIMITS.link) errors.link = tooLong(SONG_LIMITS.link)
+  const badLink = linkProblem(link)
+  if (badLink) errors.link = badLink
 
   const title = form.title.trim()
   if (!title) errors.title = 'Add the title'

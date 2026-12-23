@@ -29,6 +29,12 @@ describe('describeActivity', () => {
     )
   })
 
+  it('describes a link fix without giving the link', () => {
+    expect(line({ type: 'link-fix', actorId: 'sam', payload: {} })).toBe(
+      'Sam fixed their song’s link',
+    )
+  })
+
   it('names whose card was flipped', () => {
     expect(line({ type: 'flip', actorId: 'alex', payload: { ownerId: 'sam' } })).toBe(
       'Alex flipped Sam’s card',

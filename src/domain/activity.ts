@@ -8,6 +8,8 @@ export interface ActivityPayloads {
   submit: { late: boolean }
   /** An edit after the deadline that changed the song, so it now counts as late. */
   'late-edit': Record<string, never>
+  /** The member replaced their song's link after its card was flipped. */
+  'link-fix': Record<string, never>
   flip: { ownerId: string }
   /** The member's first save of their ratings (later edits aren't logged). */
   rate: Record<string, never>
@@ -52,6 +54,8 @@ export function describeActivity(
       return entry.payload.late ? `${who} submitted late` : `${who} submitted`
     case 'late-edit':
       return `${who} changed their song after the deadline`
+    case 'link-fix':
+      return `${who} fixed their song’s link`
     case 'flip':
       return entry.payload.ownerId === entry.actorId
         ? `${who} flipped their own card`

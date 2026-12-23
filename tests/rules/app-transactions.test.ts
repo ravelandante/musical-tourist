@@ -1,4 +1,4 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings() and voidSpin() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), fixLink(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings() and voidSpin() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
@@ -15,7 +15,7 @@ import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
 import { spin } from '@/firebase/spin'
-import { saveSubmission } from '@/firebase/submit'
+import { fixLink, saveSubmission } from '@/firebase/submit'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
 
 const current = vi.hoisted(() => ({ db: null as Firestore | null }))
@@ -231,6 +231,25 @@ describe("the app's flipCard()", () => {
     await passDeadline()
     await flipCard('alice', '1', 'bob')
     await expect(flipCard('alice', '1', 'bob')).resolves.toBeUndefined()
+  })
+
+  it('leaves the owner able to fix the link, and nothing before the flip', async () => {
+    current.db = dbAs(env, 'bob')
+    await expect(fixLink('bob', '1', 'https://youtu.be/new')).rejects.toThrow("hasn't been flipped")
+    await passDeadline()
+    await flipCard('bob', '1', 'bob')
+
+    const read = async () =>
+      (await getDoc(doc(current.db!, `groups/${G}/rounds/1/submissions/bob`))).data()
+    await fixLink('bob', '1', song.link)
+    expect(await read()).toMatchObject({ link: song.link, edited: false })
+    await fixLink('bob', '1', 'https://youtu.be/new')
+    expect(await read()).toMatchObject({ ...song, link: 'https://youtu.be/new', edited: true })
+
+    const round = (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
+    expect(round?.submissionStatus.bob.late).toBe(false)
+    const log = await getDocs(collection(current.db!, `groups/${G}/rounds/1/activity`))
+    expect(log.docs.filter((d) => d.data().type === 'link-fix')).toHaveLength(1)
   })
 
   it('refuses a round that is no longer current', async () => {

@@ -68,7 +68,7 @@ export interface Round {
 
 /** `groups/{g}/rounds/{r}/submissions/{uid}`: readable by its owner until flipped. */
 export interface Submission extends Song {
-  /** Set when the link is fixed after the flip (roadmap step 27). */
+  /** Set when the link is fixed after the flip, for good. */
   edited: boolean
   flippedAt?: Timestamp
 }

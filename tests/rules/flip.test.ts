@@ -224,3 +224,69 @@ describe('flipping a card', () => {
     await assertFails(updateDoc(doc(bob(), sub('bob')), { notes: 'One more thing' }))
   })
 })
+
+describe("fixing a flipped song's link", () => {
+  const LINK = 'https://youtu.be/xyz'
+  const fix = { link: LINK, edited: true }
+
+  beforeEach(async () => {
+    await flipBatch(alice(), 'bob')
+  })
+
+  it('lets the owner replace the link, more than once', async () => {
+    await assertSucceeds(updateDoc(doc(bob(), sub('bob')), fix))
+    await assertSucceeds(updateDoc(doc(bob(), sub('bob')), { link: 'https://youtu.be/again' }))
+  })
+
+  it('works in a past round too', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`groups/${G}`).update({ 'state.currentRoundId': '2' })
+    })
+    await assertSucceeds(updateDoc(doc(bob(), sub('bob')), fix))
+  })
+
+  it("refuses anyone else, and a card that isn't flipped", async () => {
+    await assertFails(updateDoc(doc(alice(), sub('bob')), fix))
+    await assertFails(updateDoc(doc(dbAs(env, 'mallory'), sub('bob')), fix))
+    await assertFails(updateDoc(doc(alice(), sub('alice')), fix))
+  })
+
+  it('refuses changing anything else with it', async () => {
+    for (const extra of [
+      { title: 'Malaika' },
+      { artist: 'Someone' },
+      { notes: 'One more thing' },
+      { flippedAt: serverTimestamp() },
+    ]) {
+      await assertFails(updateDoc(doc(bob(), sub('bob')), { ...fix, ...extra }))
+    }
+  })
+
+  it('needs the edited marker, which then stays', async () => {
+    await assertFails(updateDoc(doc(bob(), sub('bob')), { link: LINK }))
+    await assertFails(updateDoc(doc(bob(), sub('bob')), { edited: true }))
+    await updateDoc(doc(bob(), sub('bob')), fix)
+    await assertFails(updateDoc(doc(bob(), sub('bob')), { edited: false }))
+    await assertFails(updateDoc(doc(bob(), sub('bob')), { link: SONG.link, edited: false }))
+  })
+
+  it('refuses a bad link', async () => {
+    for (const link of [
+      '',
+      'http://youtu.be/xyz',
+      'https://a b',
+      `https://${'a'.repeat(500)}`,
+      7,
+    ]) {
+      await assertFails(updateDoc(doc(bob(), sub('bob')), { ...fix, link }))
+    }
+  })
+
+  it('refuses changing the on time or late status with it', async () => {
+    const db = bob()
+    const batch = writeBatch(db)
+    batch.update(doc(db, sub('bob')), fix)
+    batch.update(doc(db, ROUND), { 'submissionStatus.bob': { at: serverTimestamp(), late: true } })
+    await assertFails(batch.commit())
+  })
+})

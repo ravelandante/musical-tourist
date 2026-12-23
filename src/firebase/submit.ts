@@ -4,11 +4,12 @@ import { logActivity } from './activity'
 import { db } from './index'
 import { groupRef, roundRef, submissionRef, type Group, type Round, type Submission } from './model'
 
-export type SubmitErrorReason = 'round-closed' | 'flipped'
+export type SubmitErrorReason = 'round-closed' | 'flipped' | 'not-flipped'
 
 const MESSAGES: Record<SubmitErrorReason, string> = {
   'round-closed': 'This round has closed: the next country has been spun',
   flipped: "Your card has been flipped, so the song can't be changed now",
+  'not-flipped': "Your card hasn't been flipped, so edit the song instead",
 }
 
 export class SubmitError extends Error {
@@ -57,5 +58,19 @@ export function saveSubmission(uid: string, roundId: string, song: Song): Promis
       return { created: false, late: true }
     }
     return { created: false, late: round.submissionStatus[uid]?.late ?? late }
+  })
+}
+
+/**
+ * Replaces the link of the member's own flipped song, in any round, and marks it as edited. Its
+ * on time or late status stays as it was. Saving the link it already has does nothing.
+ */
+export function fixLink(uid: string, roundId: string, link: string): Promise<void> {
+  return runTransaction(db, async (tx) => {
+    const song = (await tx.get(submissionRef(roundId, uid))).data() as Submission | undefined
+    if (!song?.flippedAt) throw new SubmitError('not-flipped')
+    if (song.link === link) return
+    tx.update(submissionRef(roundId, uid), { link, edited: true })
+    logActivity(tx, roundId, uid, 'link-fix', {})
   })
 }

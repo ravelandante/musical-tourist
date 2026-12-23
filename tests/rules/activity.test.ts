@@ -82,6 +82,7 @@ describe('writing an entry', () => {
     await assertSucceeds(add('alice', entry('reroll', { from: 'PE', to: 'MN' })))
     await assertSucceeds(add('alice', entry('submit', { late: true })))
     await assertSucceeds(add('alice', entry('late-edit', {})))
+    await assertSucceeds(add('alice', entry('link-fix', {})))
     await assertSucceeds(add('alice', entry('flip', { ownerId: 'bob' })))
     await assertSucceeds(add('alice', entry('rate', {})))
   })
