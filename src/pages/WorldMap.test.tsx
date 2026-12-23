@@ -10,7 +10,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import type { Topology } from 'topojson-specification'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { countries } from '@/data/countries'
 import type { Route } from '@/domain'
 import raw from '../../public/world-50m.topo.json?raw'
@@ -199,32 +199,52 @@ describe('WorldMap', () => {
       send('pointerMove', 350, 48)
       send('pointerUp', 350, 64)
     }
-    const frames = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
+    // Frames are drawn by hand, 16 ms apart, so a slow machine can't end the glide early.
+    let queued = new Map<number, FrameRequestCallback>()
+    let ids = 0
+    let clock = 0
+    beforeEach(() => {
+      queued = new Map()
+      vi.stubGlobal('requestAnimationFrame', (draw: FrameRequestCallback) => {
+        queued.set(++ids, draw)
+        return ids
+      })
+      vi.stubGlobal('cancelAnimationFrame', (id: number) => queued.delete(id))
+    })
+    afterEach(() => vi.unstubAllGlobals())
+    const frames = (count: number) => {
+      for (let i = 0; i < count; i++) {
+        const due = [...queued.values()]
+        queued.clear()
+        clock += 16
+        act(() => due.forEach((draw) => draw(clock)))
+      }
+    }
 
-    it('glides on until it is caught, by a tap that selects nothing', async () => {
+    it('glides on until it is caught, by a tap that selects nothing', () => {
       const { container, onSelect } = renderMap()
       const chad = screen.getByRole('button', { name: 'Chad' })
       flick(container.querySelector('svg')!)
       const released = outline('Chad')
-      await waitFor(() => expect(outline('Chad')).not.toBe(released))
+      frames(3)
+      expect(outline('Chad')).not.toBe(released)
 
       fireEvent.pointerDown(chad, { pointerId: 2, clientX: 400, clientY: 300 })
       fireEvent.pointerUp(chad, { pointerId: 2, clientX: 400, clientY: 300 })
       fireEvent.click(chad, { detail: 1 })
       const caught = outline('Chad')
-      await frames(80)
+      frames(5)
       expect(outline('Chad')).toBe(caught)
       expect(onSelect).not.toHaveBeenCalled()
     })
 
-    it('stays put when motion is reduced', async () => {
+    it('stays put when motion is reduced', () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }))
       const { container } = renderMap()
       flick(container.querySelector('svg')!)
       const released = outline('Chad')
-      await frames(80)
+      frames(5)
       expect(outline('Chad')).toBe(released)
-      vi.unstubAllGlobals()
     })
   })
 
