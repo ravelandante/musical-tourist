@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { homePhase, previousRoundId } from '@/domain'
+import { homePhase } from '@/domain'
 import { useActivity } from '@/session/useActivity'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
@@ -24,7 +23,6 @@ export function Home() {
   const members = useMembers()
   const roundId = group.state.currentRoundId
   const round = useRound(roundId)
-  const lastRound = useRound(previousRoundId(roundId))
   const now = useNow()
   const activity = useActivity(roundId)
   const [landing, setLanding] = useState<Landing | null>(null)
@@ -78,7 +76,6 @@ export function Home() {
         key={phase.kind}
         phase={phase}
         countryName={round ? countryLabel(round.country) : undefined}
-        deadline={round?.deadline.toDate()}
         name={name}
         spin={<SpinPanel uid={user.uid} group={group} onSpun={land('spin')} />}
         song={
@@ -110,13 +107,6 @@ export function Home() {
       )}
 
       <footer className="round-footer">
-        {lastRound && (
-          <p>
-            <Link to="/journal">
-              Last round: {lastRound.number} · {countryLabel(lastRound.country)}
-            </Link>
-          </p>
-        )}
         <ActivityLog entries={activity} members={members} />
       </footer>
     </main>

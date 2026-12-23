@@ -797,30 +797,10 @@ button.link {
   font-size: 0.9em;
 }
 
-.submitted {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.25rem;
-}
-
-.submitted li {
-  display: flex;
-  align-items: center;
-}
-
-.submitted .state {
-  margin-left: auto;
-  font-size: 0.9em;
-}
-
-.submitted [data-state='pending'] .state {
-  color: var(--ink-muted);
-}
-
 /* Postcards. Face down, the back (airmail edge, address lines, stamp box) as one big button;
    face up, the front, with a stripe in the owner's colour. Phones get one column, laptops two
-   or three, wider than the page so a round can be presented on a big screen. */
+   or three, wider than the page so a round can be presented on a big screen, with a row that
+   isn't full centred. */
 .postcards {
   margin-inline: calc((100% - min(100vw - 2rem, 72rem)) / 2);
 }
@@ -828,20 +808,30 @@ button.link {
 .cards {
   list-style: none;
   padding: 0;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  align-items: start;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.cards > li {
+  width: 100%;
 }
 
 @media (min-width: 48rem) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .postcards > h3 {
+    text-align: center;
+  }
+
+  .cards > li {
+    width: calc((100% - 1rem) / 2);
   }
 }
 
 @media (min-width: 72rem) {
-  .cards:has(> li:nth-child(3)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .cards:has(> li:nth-child(3)) > li {
+    width: calc((100% - 2rem) / 3);
   }
 }
 
@@ -2194,7 +2184,6 @@ button.map-chip {
   margin: 0 0 1.5rem;
   padding: 1rem 1.25rem 1.1rem;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
   border-radius: 0.75rem;
   background: var(--paper-raised);
   box-shadow: var(--shadow);
@@ -2232,17 +2221,13 @@ button.map-chip {
   }
 }
 
-/* The quiet foot of the round page: the last round and the log. */
+/* The quiet foot of the round page: the log. */
 .round-footer {
   margin-top: 2.5rem;
   padding-top: 0.75rem;
   border-top: 1px dashed var(--line);
   color: var(--ink-muted);
   font-size: 0.9rem;
-}
-
-.round-footer p {
-  margin: 0;
 }
 
 /*

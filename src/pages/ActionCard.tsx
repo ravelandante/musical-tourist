@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { timeLeft, type HomePhase } from '@/domain'
-import { useNow } from '@/session/useNow'
+import type { HomePhase } from '@/domain'
 import { listNames } from './format'
 
 /**
@@ -11,7 +10,6 @@ import { listNames } from './format'
 export function ActionCard({
   phase,
   countryName,
-  deadline,
   name,
   spin,
   song,
@@ -20,7 +18,6 @@ export function ActionCard({
   phase: HomePhase
   /** The current round's country, flag included. */
   countryName?: string
-  deadline?: Date
   name: (uid: string) => string
   spin: ReactNode
   /** Your song: the form or what you sent. Always shown when submitting or checked in; in the
@@ -29,9 +26,6 @@ export function ActionCard({
   song: ReactNode
   reroll?: ReactNode
 }) {
-  const now = useNow()
-  const left = deadline && timeLeft(deadline, now)
-
   let body: ReactNode
   switch (phase.kind) {
     case 'spin':
@@ -60,7 +54,7 @@ export function ActionCard({
           <p className="action-lead">
             {phase.late
               ? 'The deadline has passed, but a late song still counts until the next spin.'
-              : `Something you've never heard before.${left ? ` Due in ${left}.` : ''}`}
+              : "Something you've never heard before."}
           </p>
           {song}
         </>

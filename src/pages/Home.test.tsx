@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import type { User } from 'firebase/auth'
 import { Timestamp } from 'firebase/firestore'
 import { MemoryRouter } from 'react-router'
@@ -89,6 +89,8 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Round 2: 🇵🇪Peru')
     expect(screen.getByRole('heading', { name: /Find a song from .*Peru/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
+    // The time left is on the ticket only.
+    expect(screen.getAllByText(/Due in/)).toHaveLength(1)
   })
 
   it('checks you in once your song is in, naming who is still to come', () => {
@@ -118,14 +120,6 @@ describe('Home', () => {
     renderHome('ann', group('2', 'cat'))
     expect(screen.getByRole('heading', { name: 'Waiting for Cat to spin' })).toBeInTheDocument()
     expect(screen.getByText('Visited')).toBeInTheDocument()
-  })
-
-  it('links the last round, quietly, at the foot', () => {
-    state.rounds = { '1': round({ number: 1, country: 'FR' }), '2': round() }
-    renderHome('bob', group('2'))
-    const link = screen.getByRole('link', { name: /Last round: 1/ })
-    expect(link).toHaveAttribute('href', '/journal')
-    expect(within(link).getByText(/France/)).toBeInTheDocument()
   })
 
   it('still takes a late song from the next spinner who never sent one', () => {
