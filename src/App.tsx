@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Admin } from '@/pages/Admin'
-import { Archive } from '@/pages/Archive'
 import { Home } from '@/pages/Home'
 import { Join } from '@/pages/Join'
+import { Journal } from '@/pages/Journal'
+import { JournalRound } from '@/pages/JournalRound'
 import { NotMember } from '@/pages/NotMember'
 import { Profile } from '@/pages/Profile'
 import { SignIn } from '@/pages/SignIn'
@@ -51,7 +52,8 @@ function Gate() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/profile" element={<Profile />} />
-                <Route path="/journal" element={<Archive />} />
+                <Route path="/journal" element={<Journal />} />
+                <Route path="/journal/:n" element={<JournalRound />} />
                 <Route path="/archive" element={<Navigate to="/journal" replace />} />
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/admin" element={<Admin />} />

@@ -1098,39 +1098,60 @@ button.link {
   text-align: center;
 }
 
-.archive {
+/* The Journal: finished rounds as a grid of passport stamps, one block per season. */
+.journal-season h2 {
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 0.25rem;
+}
+
+.journal-stamps {
   list-style: none;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.journal-stamp {
+  display: grid;
+  justify-items: center;
   gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
 }
 
-.archive > li {
-  border-bottom: 1px dashed var(--line);
+.journal-stamp:hover .journal-stamp-label {
+  text-decoration: underline;
 }
 
-.archive summary {
-  cursor: pointer;
-  padding: 0.5rem 0;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  list-style: none;
+.journal-stamp .stamp {
+  transition: scale 0.15s;
 }
 
-.archive summary::-webkit-details-marker {
-  display: none;
+.journal-stamp:hover .stamp {
+  scale: 1.05;
 }
 
-.archive summary::after {
-  content: '▾' / '';
-  margin-left: auto;
+.journal-stamp-label {
+  display: grid;
+  font-size: 0.9rem;
+}
+
+.journal-outcome {
   color: var(--ink-muted);
-  transition: rotate 0.2s;
 }
 
-.archive details[open] > summary::after {
-  rotate: 180deg;
+.back-link {
+  margin-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-stamp .stamp {
+    transition: none;
+  }
 }
 
 /* Passport stamps, in one of four inks. */

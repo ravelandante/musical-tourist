@@ -342,3 +342,43 @@ describe('Postcards: revealed', () => {
     expect(screen.getByRole('button', { name: 'Save ratings · 0 of 2' })).toBeDisabled()
   })
 })
+
+describe('Postcards: a closed round', () => {
+  const closedDeck = (r: Round) =>
+    render(
+      <Postcards
+        uid="alice"
+        roundId="1"
+        round={r}
+        memberIds={['alice', 'bob', 'cara']}
+        members={members}
+        configCategories={cats}
+        closed
+      />,
+    )
+
+  it('shows every postcard face up with its scores, and no way to rate', () => {
+    songs.current = flippedSongs()
+    ratings.current = {
+      mine: null,
+      all: new Map<string, Rating>([
+        [
+          'bob',
+          {
+            scores: { alice: { vibe: 4, replay: 5 }, cara: { vibe: 2, replay: 3 } },
+            categoriesSnapshot: cats,
+          },
+        ],
+      ]),
+    }
+    // Bob's card was never flipped, and the ratings were never revealed: it's closed anyway.
+    closedDeck(round({ flipped: { alice: true, cara: true } }))
+    expect(screen.getByRole('heading', { name: 'Postcards' })).toBeInTheDocument()
+    expect(within(postcard('Bob')).getByText('Qongqothwane')).toBeInTheDocument()
+    expect(within(postcard('Alice')).getByText(/4\.5 ★/)).toBeInTheDocument()
+    expect(within(postcard('Alice')).getByText('Best find')).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Your ratings' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Flip/ })).not.toBeInTheDocument()
+  })
+})

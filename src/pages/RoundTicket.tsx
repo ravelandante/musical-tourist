@@ -11,7 +11,8 @@ const STATE_TEXT = { 'on-time': 'in', late: 'in, late', pending: 'not yet' } as 
 /**
  * The round as a travel ticket: where to (the page's heading), who spun it and the deadline;
  * a stub of who's checked in; the turn order along the foot. A stamp lands on it once every
- * card is flipped, in place of the check-in count.
+ * card is flipped, in place of the check-in count. A past round's ticket (in the Journal) is
+ * always stamped, gives the deadline as a plain date and leaves out the turn order.
  */
 export function RoundTicket({
   round,
@@ -19,12 +20,14 @@ export function RoundTicket({
   members,
   nextSpinnerId,
   tz,
+  past = false,
 }: {
   round: Round
   memberIds: string[]
   members: Map<string, MemberWithId> | null
-  nextSpinnerId: string
+  nextSpinnerId?: string
   tz: string
+  past?: boolean
 }) {
   const now = useNow()
   const country = countriesByCode.get(round.country)
@@ -32,7 +35,7 @@ export function RoundTicket({
   const left = timeLeft(deadline, now)
   const summary = submissionSummary(memberIds, round.submissionStatus)
   const inCount = summary.filter((s) => s.state !== 'pending').length
-  const visited = inCount > 0 && allCardsFlipped(round)
+  const visited = past || (inCount > 0 && allCardsFlipped(round))
   const name = (uid: string) => members?.get(uid)?.displayName ?? '…'
   const colour = (uid: string) => members?.get(uid)?.colour
 
@@ -57,9 +60,11 @@ export function RoundTicket({
         <p className="ticket-deadline">
           <span className="ticket-label">Deadline</span>
           <span>{formatTime(deadline, tz)}</span>
-          <span className="note">
-            {left ? `Due in ${left}` : 'Passed: late songs still count until the next spin'}
-          </span>
+          {!past && (
+            <span className="note">
+              {left ? `Due in ${left}` : 'Passed: late songs still count until the next spin'}
+            </span>
+          )}
         </p>
       </div>
 
@@ -100,18 +105,23 @@ export function RoundTicket({
         </ul>
       </div>
 
-      <ol className="itinerary" aria-label="Turn order">
-        {memberIds.map((uid) => {
-          const role = uid === nextSpinnerId ? 'next' : uid === round.spinnerId ? 'spun' : undefined
-          return (
-            <li key={uid} data-role={role}>
-              <span className="dot" style={{ background: colour(uid) }} />
-              {name(uid)}
-              {role && <span className="itinerary-role">{role === 'next' ? 'next' : 'spun'}</span>}
-            </li>
-          )
-        })}
-      </ol>
+      {!past && (
+        <ol className="itinerary" aria-label="Turn order">
+          {memberIds.map((uid) => {
+            const role =
+              uid === nextSpinnerId ? 'next' : uid === round.spinnerId ? 'spun' : undefined
+            return (
+              <li key={uid} data-role={role}>
+                <span className="dot" style={{ background: colour(uid) }} />
+                {name(uid)}
+                {role && (
+                  <span className="itinerary-role">{role === 'next' ? 'next' : 'spun'}</span>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
     </section>
   )
 }

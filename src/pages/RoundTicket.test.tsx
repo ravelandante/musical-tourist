@@ -85,4 +85,19 @@ describe('RoundTicket', () => {
     renderTicket(round({ submissionStatus: {} }))
     expect(screen.queryByText('Visited')).not.toBeInTheDocument()
   })
+
+  it('as a past round: always stamped, the deadline as a date, and no turn order', () => {
+    render(
+      <RoundTicket
+        round={round()}
+        memberIds={['ann', 'bob', 'cat']}
+        members={members}
+        tz="Africa/Johannesburg"
+        past
+      />,
+    )
+    expect(screen.getByText('Visited')).toBeInTheDocument()
+    expect(screen.queryByText('Due in 2 days')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Turn order' })).not.toBeInTheDocument()
+  })
 })

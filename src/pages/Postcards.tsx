@@ -33,6 +33,8 @@ interface Props {
   memberIds: string[]
   members: Map<string, MemberWithId> | null
   configCategories: RatingCategory[] | undefined
+  /** A past round, in the Journal: every card face up with its scores, and no more rating. */
+  closed?: boolean
 }
 
 /**
@@ -42,7 +44,7 @@ interface Props {
  */
 export function Postcards(props: Props) {
   const { uid, roundId, round } = props
-  const visible = ratingsVisible(round, true)
+  const visible = ratingsVisible(round, !props.closed)
   const ratings = useRatings(roundId, uid, visible)
   if (Object.keys(round.submissionStatus).length === 0) return null
   // The deck keeps your unsaved stars, so it starts afresh only once your saved rating loads.
@@ -64,18 +66,22 @@ function Deck({
   memberIds,
   members,
   configCategories,
+  closed = false,
   mine,
   all,
   visible,
 }: Props & { mine: Rating | null | undefined; all: Map<string, Rating> | null; visible: boolean }) {
-  const cards = revealCards(memberIds, round.submissionStatus, round.flipped)
+  // A closed round's songs can all be read, so any card nobody flipped is shown face up too.
+  const cards = revealCards(memberIds, round.submissionStatus, round.flipped).map((c) =>
+    closed ? { ...c, flipped: true } : c,
+  )
   const songs = useFlippedSubmissions(
     roundId,
     cards.filter((c) => c.flipped).map((c) => c.uid),
   )
   const name = (u: string) => members?.get(u)?.displayName ?? '…'
 
-  const open = ratingOpen(round)
+  const open = !closed && ratingOpen(round)
   const categories = mine?.categoriesSnapshot ?? configCategories ?? DEFAULT_RATING_CATEGORIES
   const targets = ratingTargets(memberIds, round.submissionStatus, uid)
   const [scores, setScores] = useState<Scores>(() => mine?.scores ?? {})
@@ -127,7 +133,7 @@ function Deck({
 
   return (
     <section className="postcards" aria-labelledby="postcards-heading">
-      <h3 id="postcards-heading">Postcards · {progress}</h3>
+      <h3 id="postcards-heading">{closed ? 'Postcards' : `Postcards · ${progress}`}</h3>
       <ul className="cards">
         {cards.map((card) => {
           const song = songs.get(card.uid)

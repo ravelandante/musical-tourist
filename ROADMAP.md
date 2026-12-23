@@ -181,7 +181,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Once every card is flipped, stars appear on each postcard you can rate, with a sticky "Save ratings · n of m" bar.
     - Once ratings are revealed, each postcard shows its scores, and the best song gets a "best find" stamp.
     - A 2–3 column grid on laptops for presenting.
-38. **Journal:**
+38. ✅ **Journal:**
     - A grid of stamps by season, newest first.
     - A page per round at `/journal/:n`: the ticket, the postcards with scores, the on time / late / missed summary, and the round's log.
 39. **Map:**
