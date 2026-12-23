@@ -1865,7 +1865,7 @@ button.link {
   white-space: nowrap;
 }
 
-/* Phones: the counter wraps rather than run under the view toggle. */
+/* Phones: the loading note wraps rather than run under the view toggle. */
 @media (max-width: 47.99rem) {
   .map-float-end {
     max-width: calc(100% - 13rem);

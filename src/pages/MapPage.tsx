@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { countries } from '@/data/countries'
-import { countryScores, coverage, routeOf, SCORE_STEPS, stepRange, type Route } from '@/domain'
+import { countryScores, routeOf, SCORE_STEPS, stepRange, type Route } from '@/domain'
 import { useMapData } from '@/session/useMapData'
 import { useMember } from '@/session/MemberContext'
 import { CountryPanel } from './CountryPanel'
@@ -36,12 +35,6 @@ export default function MapPage() {
   const keyButton = useRef<HTMLButtonElement>(null)
 
   const scores = data ? countryScores(data.rounds, data.ratingsByRound) : undefined
-  const covered = data
-    ? coverage(
-        data.rounds.map(([, r]) => r),
-        countries,
-      )
-    : undefined
   const current = data?.rounds.find(([id]) => id === currentRoundId)?.[1].country ?? null
   const route = data ? routeOf(data.rounds, currentRoundId) : undefined
   const legCount = route?.legs.length ?? 0
@@ -102,9 +95,6 @@ export default function MapPage() {
     e.preventDefault()
   }
 
-  const continentsVisited = covered?.continents.filter((c) => c.done > 0).length ?? 0
-  const continentsTotal = covered?.continents.length ?? 0
-
   return (
     <main id="main" tabIndex={-1} className="page-map" onKeyDown={onKeyDown}>
       <h1 className="visually-hidden">Map</h1>
@@ -142,23 +132,11 @@ export default function MapPage() {
       </div>
 
       <div className="map-float map-float-end">
-        <p role="status" className="map-chip">
-          {covered ? (
-            <>
-              <span aria-hidden>
-                {covered.done} / {covered.total} · {continentsVisited}
-                {'\u00a0/\u00a0'}
-                {continentsTotal} continents
-              </span>
-              <span className="visually-hidden">
-                {covered.done} of {covered.total} places visited, on {continentsVisited} of{' '}
-                {continentsTotal} continents
-              </span>
-            </>
-          ) : (
-            'Loading the rounds…'
-          )}
-        </p>
+        {!data && (
+          <p role="status" className="map-chip">
+            Loading the rounds…
+          </p>
+        )}
         {view === 'ratings' && (
           <div className="map-key">
             <button
@@ -181,12 +159,8 @@ export default function MapPage() {
       </div>
 
       {view === 'route' && route && <RouteList route={route} />}
-      {!selected && (
-        <p className="map-hint">
-          {view === 'route' && route?.places.length === 0
-            ? 'The route starts at the first spin.'
-            : 'Tap a country to see its songs.'}
-        </p>
+      {!selected && view === 'route' && route?.places.length === 0 && (
+        <p className="map-hint">The route starts at the first spin.</p>
       )}
 
       {selected && data && (

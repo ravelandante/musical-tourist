@@ -6,7 +6,6 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { countries } from '@/data/countries'
 import { DEFAULT_CONFIG, type Route } from '@/domain'
 import type { Group, Rating, Round } from '@/firebase/model'
 import type { MapData } from '@/session/useMapData'
@@ -93,19 +92,12 @@ describe('MapPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading')
   })
 
-  it('counts places and continents with songs, not rounds with none', () => {
+  it('scores places with songs, not rounds with none', () => {
     state.data = {
       rounds: [round(1, 'FR', ['alice', 'bob']), round(2, 'JP', []), round(3, 'PE', ['bob'])],
       ratingsByRound: new Map([['1', [rating({ bob: { vibe: 4 } })]]]),
     }
     renderPage()
-    const total = countries.length
-    const continents = new Set(countries.map((c) => c.continent)).size
-    const counter = screen.getByRole('status')
-    expect(counter).toHaveTextContent(`2 / ${total} · 2 / ${continents} continents`)
-    expect(counter).toHaveTextContent(
-      `2 of ${total} places visited, on 2 of ${continents} continents`,
-    )
     expect(screen.getByTestId('map')).toHaveTextContent('current PE, scored FR PE')
   })
 
@@ -130,7 +122,6 @@ describe('MapPage', () => {
   it('opens a tapped place, and closes it on a second tap or Close', async () => {
     state.data = { rounds: [round(1, 'FR', ['alice'])], ratingsByRound: new Map() }
     renderPage()
-    expect(screen.getByText('Tap a country to see its songs.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
     expect(screen.getByRole('region', { name: 'Panel' })).toHaveTextContent('FR')
     expect(screen.getByTestId('facing')).toHaveTextContent('FR')
@@ -147,7 +138,6 @@ describe('MapPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
-    expect(screen.getByText('Tap a country to see its songs.')).toBeInTheDocument()
   })
 
   describe('route view', () => {

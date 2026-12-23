@@ -93,8 +93,7 @@ describe('WorldMap', () => {
     expect(radius(container)).toBe(whole * 2)
     for (let i = 0; i < 5; i++) await userEvent.click(zoomIn)
     expect(radius(container)).toBe(whole * 8)
-    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    await userEvent.click(zoomOut)
+    for (let i = 0; i < 5; i++) await userEvent.click(zoomOut)
     expect(radius(container)).toBe(whole)
   })
 
@@ -122,13 +121,10 @@ describe('WorldMap', () => {
     expect(outline('New Zealand')).toBeNull()
   })
 
-  it('opens on the current place, and Reset turns back to Africa and Europe', async () => {
+  it('opens on the current place', () => {
     renderMap(null, { current: 'NZ' })
     expect(outline('New Zealand, this round')).toBeTruthy()
     expect(outline('Chad')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    await waitFor(() => expect(outline('New Zealand, this round')).toBeNull())
-    expect(outline('Chad')).toBeTruthy()
   })
 
   it('spins by dragging, without selecting the place the drag ends on', () => {

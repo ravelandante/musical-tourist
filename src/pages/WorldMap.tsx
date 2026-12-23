@@ -211,15 +211,6 @@ export function WorldMap(props: Props) {
         <button type="button" onClick={() => zoomBy(0.5)} aria-label="Zoom out">
           −
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            turnTo(START_CENTER)
-            setZoom(MIN_ZOOM)
-          }}
-        >
-          Reset
-        </button>
       </div>
     </div>
   )

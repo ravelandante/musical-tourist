@@ -90,10 +90,10 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - **Wheel:** one wheel with a thin slice for each country in the spinner's pool, coloured by continent, with a magnified label next to the pointer. The result is drawn and saved **before** the animation starts, and the animation lands on it. Countries the spinner has rejected show as greyed slices. Countries already played this cycle aren't on the wheel at all. The spin takes 8 seconds (it can be skipped), and re-rolls land on the same wheel, over This Round.
 
 ### Map
-- **Ratings view (default):** completed countries are shaded by average song rating. The current round's country is outlined or pulsing, and countries not yet played are neutral. A country played but not rated yet is hatched. A round where nobody submitted leaves its country unvisited: it isn't shaded and doesn't count towards the visited counter.
+- **Ratings view (default):** completed countries are shaded by average song rating. The current round's country is outlined or pulsing, and countries not yet played are neutral. A country played but not rated yet is hatched. A round where nobody submitted leaves its country unvisited: it isn't shaded and doesn't count as visited in Stats.
 - **Route view:** a numbered dot on each completed country (placed at the Natural Earth label point, not the geographic centre), joined in round order by great-circle arcs, with a **▶ Play route** animation.
 - Clicking a country opens a panel with every song for it: players, notes, ratings, and who spun it.
-- Counter: "23 / 231 countries · 4 / 6 continents".
+- The count of countries and continents is in Stats, not on the map.
 
 ### Archive
 - Rounds, newest first, each with the country, songs and scores.
