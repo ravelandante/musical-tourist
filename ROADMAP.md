@@ -203,6 +203,10 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - A pasted link that's recognised moves on by itself. Back loses nothing, and an error on submit goes to its step.
     - A "1 · 2 · 3" marker, a gentle slide (none under reduced motion), and focus that follows the step.
     - Edit stays on one page.
+45. ✅ **Flips wait for the deadline:**
+    - Nobody can flip a card before the deadline, checked in the rules. An admin's "Flip all cards" still can.
+    - Until then the postcards show whose song is in and when they open, and unlock without a reload.
+    - If everyone submits early the action card stays on "You're checked in".
 
 ## Later (unscheduled)
 

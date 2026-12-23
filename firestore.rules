@@ -357,7 +357,9 @@ service cloud.firestore {
     //   1. rounds/{r}/submissions/{uid}: flippedAt = now
     //   2. rounds/{r}:                   flipped[uid] = true
     // Any member may flip any card, their own included, in the current round only (the next
-    // spin needs every card flipped, so older rounds have none left). A flip can't be undone.
+    // spin needs every card flipped, so older rounds have none left), and only once its deadline
+    // has passed. A flip can't be undone. An admin's flip-all isn't held to the deadline: see
+    // flipsAllCards().
 
     // The submission half: the card goes face up, once, at the server's time.
     function flipsCard(g, r, uid) {
@@ -370,7 +372,8 @@ service cloud.firestore {
         && getAfter(roundPath(g, r)).data.flipped.get(uid, false) == true;
     }
 
-    // The round half: exactly one submitted, face-down card is added to `flipped`.
+    // The round half: after the deadline, exactly one submitted, face-down card is added to
+    // `flipped`. Mirrors flipsOpen() in src/domain/reveal.ts.
     function recordsFlip(g, r) {
       let before = resource.data;
       let after = request.resource.data;
@@ -379,6 +382,7 @@ service cloud.firestore {
       let uid = after.flipped.keys().removeAll(before.flipped.keys())[0];
       let path = submissionPath(g, r, uid);
       return isCurrentRound(g, r)
+        && request.time > before.deadline
         && after.diff(before).affectedKeys().hasOnly(['flipped'])
         && change.addedKeys().size() == 1
         && change.changedKeys().size() == 0
@@ -570,7 +574,7 @@ service cloud.firestore {
         && status.removedKeys().size() == 0;
     }
 
-    // Every face-down card in the current round, flipped in one go. Each submission's flippedAt
+    // Every face-down card in the current round, flipped in one go, before the deadline too. Each submission's flippedAt
     // goes in the same transaction, passed by flipsCard() as for a single flip. Rules can't loop
     // over the submissions, so admins are trusted to include them all.
     // Mirrors faceDownCards() in src/domain/admin.ts.

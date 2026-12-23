@@ -3,6 +3,7 @@ import {
   bestFinds,
   categoryScore,
   DEFAULT_RATING_CATEGORIES,
+  flipsOpen,
   ratedCount,
   ratingOpen,
   ratingsVisible,
@@ -19,8 +20,9 @@ import { saveRatings } from '@/firebase/rate'
 import type { Rating, Round } from '@/firebase/model'
 import { useFlippedSubmissions } from '@/session/useFlippedSubmissions'
 import type { MemberWithId } from '@/session/useMembers'
+import { useNow } from '@/session/useNow'
 import { useRatings } from '@/session/useRatings'
-import { listNames } from './format'
+import { formatLocalTime, listNames } from './format'
 import { SongDetails } from './SongDetails'
 
 /** How long a face-down postcard waits for the second tap before it settles back. */
@@ -38,7 +40,8 @@ interface Props {
 }
 
 /**
- * The current round's songs as postcards: face down until someone flips them, then the song.
+ * The current round's songs as postcards: face down until the deadline has passed and someone
+ * flips them, then the song.
  * Once every card is face up you rate the others on their postcards, and once the ratings are
  * revealed each postcard shows its scores.
  */
@@ -79,6 +82,9 @@ function Deck({
     roundId,
     cards.filter((c) => c.flipped).map((c) => c.uid),
   )
+  const deadline = round.deadline.toDate()
+  const now = useNow(deadline.getTime())
+  const locked = !closed && !flipsOpen(deadline, now)
   const name = (u: string) => members?.get(u)?.displayName ?? '…'
 
   const open = !closed && ratingOpen(round)
@@ -134,6 +140,9 @@ function Deck({
   return (
     <section className="postcards" aria-labelledby="postcards-heading">
       <h3 id="postcards-heading">{closed ? 'Postcards' : `Postcards · ${progress}`}</h3>
+      {locked && cards.some((c) => !c.flipped) && (
+        <p className="note">Cards can be flipped from {formatLocalTime(deadline)}.</p>
+      )}
       <ul className="cards">
         {cards.map((card) => {
           const song = songs.get(card.uid)
@@ -143,6 +152,7 @@ function Deck({
                 uid={uid}
                 roundId={roundId}
                 card={card}
+                locked={locked}
                 member={members?.get(card.uid)}
                 best={best.includes(card.uid)}
               >
@@ -220,6 +230,7 @@ function Postcard({
   uid,
   roundId,
   card,
+  locked,
   member,
   best,
   children,
@@ -227,6 +238,8 @@ function Postcard({
   uid: string
   roundId: string
   card: RevealCard
+  /** The deadline hasn't passed, so a face-down card can't be flipped yet. */
+  locked: boolean
   member: MemberWithId | undefined
   best: boolean
   children: React.ReactNode
@@ -258,6 +271,14 @@ function Postcard({
           </p>
           {children}
         </>
+      ) : locked ? (
+        <div className="card-back" data-locked>
+          <p className="card-owner">
+            <span className="dot" />
+            {name}
+          </p>
+          <span className="card-hint">Checked in</span>
+        </div>
       ) : (
         <FlipButton uid={uid} roundId={roundId} owner={card.uid} name={name} />
       )}

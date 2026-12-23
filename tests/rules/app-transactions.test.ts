@@ -48,6 +48,16 @@ beforeEach(async () => {
 
 const tz = 'Africa/Johannesburg'
 
+/** Moves a round's deadline into the past, so its cards can be flipped. */
+async function passDeadline(roundId = '1') {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await ctx
+      .firestore()
+      .doc(`groups/${G}/rounds/${roundId}`)
+      .update({ deadline: Timestamp.fromMillis(Date.now() - 1000) })
+  })
+}
+
 describe("the app's spin()", () => {
   it('passes the rules and moves the turn on', async () => {
     current.db = dbAs(env, 'alice')
@@ -203,7 +213,12 @@ describe("the app's flipCard()", () => {
     current.db = dbAs(env, 'alice')
   })
 
+  it('refuses before the deadline', async () => {
+    await expect(flipCard('alice', '1', 'bob')).rejects.toThrow('until the deadline has passed')
+  })
+
   it("flips someone else's card, making their song readable", async () => {
+    await passDeadline()
     await flipCard('alice', '1', 'bob')
     const round = (await getDoc(doc(current.db!, `groups/${G}/rounds/1`))).data()
     expect(round?.flipped).toEqual({ bob: true })
@@ -213,6 +228,7 @@ describe("the app's flipCard()", () => {
   })
 
   it('does nothing for a card that is already flipped', async () => {
+    await passDeadline()
     await flipCard('alice', '1', 'bob')
     await expect(flipCard('alice', '1', 'bob')).resolves.toBeUndefined()
   })
@@ -241,6 +257,7 @@ describe("the app's saveRatings()", () => {
     await saveSubmission('alice', '1', song)
     current.db = dbAs(env, 'bob')
     await saveSubmission('bob', '1', song)
+    await passDeadline()
     await flipCard('bob', '1', 'alice')
     await flipCard('bob', '1', 'bob')
   })
@@ -434,6 +451,7 @@ describe("the app's flipAllCards() and revealRatings()", () => {
   })
 
   it('flips only the cards still face down', async () => {
+    await passDeadline()
     await flipCard('alice', '1', 'bob')
     expect(await flipAllCards('alice', '1')).toEqual(['alice', 'cara'])
   })
@@ -473,6 +491,7 @@ describe("the app's voidSpin()", () => {
     current.db = dbAs(env, 'alice')
     await spin('alice', deadlineOptions(new Date(), tz).default)
     await saveSubmission('alice', '1', song)
+    await passDeadline()
     await flipCard('alice', '1', 'alice')
   }
 
@@ -553,6 +572,7 @@ describe('the activity log', () => {
     await saveSubmission('alice', '1', { ...song, notes: 'edited on time: not logged' })
     current.db = dbAs(env, 'bob')
     await saveSubmission('bob', '1', song)
+    await passDeadline()
     await flipCard('bob', '1', 'alice')
     await flipCard('bob', '1', 'bob')
     await flipCard('bob', '1', 'bob')

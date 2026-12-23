@@ -62,7 +62,11 @@ export function ActionCard({
       body = (
         <>
           <h2>You're checked in</h2>
-          <p className="action-lead">Waiting on {listNames(phase.pending.map(name))}.</p>
+          <p className="action-lead">
+            {phase.pending.length > 0
+              ? `Waiting on ${listNames(phase.pending.map(name))}.`
+              : "Everyone's in. Cards can be flipped after the deadline."}
+          </p>
           {song}
         </>
       )

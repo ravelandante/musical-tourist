@@ -6,6 +6,15 @@ export interface RevealCard {
 }
 
 /**
+ * Whether the round's cards can be flipped yet: only once the deadline has passed, even if every
+ * song is in early. (An admin can still flip them all at once.) Mirrors recordsFlip() in
+ * firestore.rules.
+ */
+export function flipsOpen(deadline: Date, now: Date): boolean {
+  return now.getTime() > deadline.getTime()
+}
+
+/**
  * The round's cards, in turn order: one per member who has submitted. Members without a song
  * get no card. Anyone who has left the group but still submitted comes last.
  */

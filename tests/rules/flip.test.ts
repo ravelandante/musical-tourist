@@ -125,9 +125,10 @@ describe('flipping a card', () => {
     await assertSucceeds(flipBatch(bob(), 'bob'))
   })
 
-  it('lets a card be flipped before the deadline', async () => {
+  it('refuses a flip before the deadline, even of your own card', async () => {
     await seedRound({ deadline: Timestamp.fromMillis(Date.now() + DAY_MS) })
-    await assertSucceeds(flipBatch(alice(), 'bob'))
+    await assertFails(flipBatch(alice(), 'bob'))
+    await assertFails(flipBatch(bob(), 'bob'))
   })
 
   it('makes the song readable by the other members', async () => {

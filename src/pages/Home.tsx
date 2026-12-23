@@ -23,7 +23,7 @@ export function Home() {
   const members = useMembers()
   const roundId = group.state.currentRoundId
   const round = useRound(roundId)
-  const now = useNow()
+  const now = useNow(round?.deadline.toMillis())
   const activity = useActivity(roundId)
   const [landing, setLanding] = useState<Landing | null>(null)
   const land = (kind: Landing['kind']) => (result: Omit<Landing, 'id' | 'kind'>) =>

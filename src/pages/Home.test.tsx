@@ -71,6 +71,8 @@ function renderHome(uid: string, g: Group) {
   )
 }
 
+const AFTER_DEADLINE = new Date('2027-01-10T15:00:00Z')
+
 describe('Home', () => {
   beforeEach(() => {
     state.rounds = {}
@@ -111,7 +113,17 @@ describe('Home', () => {
     expect(screen.getByText('Waiting on Ann and Cat.')).toBeInTheDocument()
   })
 
-  it('moves to presenting once everyone is in', () => {
+  it('keeps you checked in until the deadline once everyone is in', () => {
+    const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
+    state.rounds = { '2': round({ submissionStatus: all }) }
+    renderHome('bob', group('2'))
+    expect(screen.getByRole('heading', { name: "You're checked in" })).toBeInTheDocument()
+    expect(screen.getByText(/Everyone's in\. Cards can be flipped after/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Flip/ })).not.toBeInTheDocument()
+  })
+
+  it('moves to presenting once the deadline has passed', () => {
+    state.now = AFTER_DEADLINE
     const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
     state.rounds = { '2': round({ submissionStatus: all, flipped: { ann: true } }) }
     renderHome('bob', group('2'))
@@ -142,6 +154,7 @@ describe('Home', () => {
   })
 
   it('keeps your song editable while presenting, until your card is flipped', () => {
+    state.now = AFTER_DEADLINE
     const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
     state.rounds = { '2': round({ submissionStatus: all, flipped: { ann: true } }) }
     renderHome('bob', group('2'))
@@ -150,6 +163,7 @@ describe('Home', () => {
   })
 
   it('drops your song from the card once your card is flipped', () => {
+    state.now = AFTER_DEADLINE
     const all = { ann: { at, late: false }, bob: { at, late: false }, cat: { at, late: false } }
     state.rounds = { '2': round({ submissionStatus: all, flipped: { bob: true } }) }
     renderHome('bob', group('2'))

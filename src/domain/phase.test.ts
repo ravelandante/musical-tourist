@@ -42,8 +42,14 @@ describe('homePhase', () => {
     })
   })
 
-  it('moves to presenting once everyone is in, or the deadline has passed', () => {
-    expect(phase({ round: round(['ann', 'bob', 'cat'], ['bob']) })).toEqual({
+  it('keeps you checked in until the deadline, even once everyone is in', () => {
+    const r = round(['ann', 'bob', 'cat'])
+    expect(phase({ round: r })).toEqual({ kind: 'checked-in', pending: [] })
+    expect(phase({ round: r, now: deadline })).toEqual({ kind: 'checked-in', pending: [] })
+  })
+
+  it('moves to presenting once the deadline has passed', () => {
+    expect(phase({ round: round(['ann', 'bob', 'cat'], ['bob']), now: after })).toEqual({
       kind: 'present',
       faceDown: 2,
     })

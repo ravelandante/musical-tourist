@@ -17,7 +17,7 @@ A small web app for a group of friends doing a weekly world-music challenge: eac
    - Submitted after the deadline but before the next spin → **late**.
    - Nothing submitted by the next spin → **missed**.
    - Changing the song (link, title or artist) after the deadline makes it **late**. Editing only the notes, tags, year or "how I found it" keeps the original status.
-4. **Reveal.** This is manual and happens while presenting together. Each submission is a face-down card, and **any member can flip any card**. A late submission shows up as a new face-down card.
+4. **Reveal.** This is manual and happens while presenting together. Each submission is a face-down card, and **any member can flip any card** once the deadline has passed, even if every song is in early. A late submission shows up as a new face-down card.
 5. **Rate.** Once every card for the round is flipped, rating opens and the **next spin unlocks** for the next member in the turn order. If nobody has submitted, the next spin unlocks at the deadline instead.
 
 Rounds are not calendar weeks. The group only moves on when someone spins, so a missed week pauses the group rather than skipping a country.
@@ -28,7 +28,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - Any number of members (two at launch). Nothing is hard-coded to two.
 - **Turn order** is the join order and can be edited in settings.
 - All members have equal powers in the game itself.
-- **Admins** (a list on the group, set by hand in the Firebase console and never from the app) also get an **Admin** page for correcting the current round: set who spins next, change the deadline (to any time from the spin to four weeks ahead, not only a Sunday; songs already in are re-marked on time or late against it), flip every card and reveal ratings early, or void the spin.
+- **Admins** (a list on the group, set by hand in the Firebase console and never from the app) also get an **Admin** page for correcting the current round: set who spins next, change the deadline (to any time from the spin to four weeks ahead, not only a Sunday; songs already in are re-marked on time or late against it), flip every card (before the deadline too) and reveal ratings early, or void the spin.
 
 ### Country pool
 - Every place drawn as its **own shape on the Natural Earth 1:50m admin-0 map** (about 230 places, after a small curated list of exclusions such as Antarctica and uninhabited specks).
@@ -79,7 +79,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 ### This Round (home)
 - The country, the deadline (shown in local time, with the group time if different), and who has submitted (on time or late).
 - The submit/edit form for your own song.
-- Reveal mode: face-down cards that any member can flip.
+- Reveal mode: face-down cards that any member can flip after the deadline.
 - Rating panel (opens once every card is flipped).
 - **Wheel:** one wheel with a thin slice for each country in the spinner's pool, coloured by continent, with a magnified label next to the pointer. The result is drawn and saved **before** the animation starts, and the animation lands on it. Countries the spinner has rejected show as greyed slices. Countries already played this cycle aren't on the wheel at all. The spin takes 8 seconds (it can be skipped), and re-rolls land on the same wheel.
 - Activity log.
@@ -182,7 +182,7 @@ groups/{g}/rounds/{r}/activity/{autoId}
 **Hidden until reveal.** Firestore rules can only hide whole documents, not individual fields, so the song lives in its own `submissions/{uid}` document:
 - It can be read by its **owner**, or by any member once `flippedAt` is set.
 - Submitting writes the submission and its `submissionStatus` entry in **one batch**. The rules check the pairing using `getAfter`, and calculate `late` from `request.time` compared with `round.deadline`.
-- Flipping a card is a member update that may only set `flippedAt` (checked with `affectedKeys().hasOnly`).
+- Flipping a card is a member update that may only set `flippedAt` (checked with `affectedKeys().hasOnly`), and only after `round.deadline`. An admin flipping every card at once isn't held to the deadline.
 
 **Ratings hidden until everyone has rated.** A rating document can only be read by others once `round.ratingsRevealed` is true. The rules only allow that flag to be set when `ratedBy` contains every member who submitted in that round. Once the round is no longer current (the next spin), ratings are readable regardless.
 

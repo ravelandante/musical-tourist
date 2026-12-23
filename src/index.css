@@ -968,7 +968,12 @@ button.link {
   cursor: pointer;
 }
 
-.card-back:hover:not(:disabled) {
+.card-back[data-locked] {
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.card-back:hover:not(:disabled, [data-locked]) {
   background: color-mix(in srgb, var(--member, var(--line)) 8%, transparent);
 }
 
