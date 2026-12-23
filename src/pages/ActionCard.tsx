@@ -1,41 +1,31 @@
 import type { ReactNode } from 'react'
 import type { HomePhase } from '@/domain'
 import { listNames } from './format'
+import { NextSpin } from './NextSpin'
 
 /**
- * The one thing the page asks of you right now. The pieces that do the work (the spin, your
- * song) come in as slots, so the card only decides the words around them.
+ * The one thing the page asks of you right now. Your song comes in as a slot, so the
+ * card only decides the words around it.
  * Give it `key={phase.kind}` so it fades in afresh whenever the phase changes.
  */
 export function ActionCard({
   phase,
   countryName,
   name,
-  spin,
   song,
 }: {
   phase: HomePhase
   /** The current round's country, flag included. */
   countryName?: string
   name: (uid: string) => string
-  spin: ReactNode
-  /** Your song: the form or what you sent. Always shown when submitting or checked in; in the
-   *  spin and present phases only when passed (a late song before your spin, an edit before
-   *  your card is flipped). */
+  /** Your song: the form or what you sent. Always shown when submitting or checked in; while
+   *  presenting, only when passed (an edit before your card is flipped). */
   song: ReactNode
 }) {
   let body: ReactNode
   switch (phase.kind) {
     case 'spin':
-      body = (
-        <>
-          {spin}
-          {phase.unrated && (
-            <p className="note">You haven't rated this round yet. The postcards are below.</p>
-          )}
-          {song}
-        </>
-      )
+      body = <NextSpin />
       break
     case 'wait-spin':
       body = (

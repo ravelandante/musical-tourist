@@ -82,7 +82,8 @@ describe('Home', () => {
   it('before the first spin, offers the spin to whoever is first', () => {
     renderHome('bob', group(null))
     expect(screen.getByRole('heading', { level: 1, name: 'Ready for the first spin' }))
-    expect(screen.getByRole('heading', { name: 'Your turn to spin' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Spin the next country' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Spin wheel' })).not.toBeInTheDocument()
   })
 
   it('shows the round as a ticket and asks for your song', () => {
@@ -149,8 +150,28 @@ describe('Home', () => {
     const done = { ann: { at, late: false }, cat: { at, late: false } }
     state.rounds = { '2': round({ submissionStatus: done, flipped: { ann: true, cat: true } }) }
     renderHome('bob', group('2', 'bob'))
-    expect(screen.getByRole('heading', { name: 'Your turn to spin' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Spin the next country' })).toBeInTheDocument()
+  })
+
+  it('asks the next spinner to rate first, with their turn below the postcards', () => {
+    const done = { ann: { at, late: false }, bob: { at, late: false } }
+    const flipped: Round['flipped'] = { ann: true, bob: true }
+    state.rounds = { '2': round({ submissionStatus: done, flipped }) }
+    const { unmount } = renderHome('bob', group('2', 'bob'))
+    const postcards = () => screen.getByRole('region', { name: /^Postcards/ })
+    const link = () => screen.getByRole('link', { name: 'Spin the next country' })
+    const follows = (a: Element, b: Element) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(screen.getByRole('heading', { name: 'Rate the other song' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Spin wheel' })).not.toBeInTheDocument()
+    expect(follows(postcards(), link())).toBe(true)
+    unmount()
+
+    // Once they've rated, it's the one thing left to do, so it moves up into the action card.
+    state.rounds = { '2': round({ submissionStatus: done, flipped, ratedBy: { bob: true } }) }
+    renderHome('bob', group('2', 'bob'))
+    expect(follows(link(), postcards())).toBe(true)
   })
 
   it('keeps your song editable while presenting, until your card is flipped', () => {

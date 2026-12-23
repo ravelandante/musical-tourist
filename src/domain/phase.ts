@@ -4,8 +4,8 @@ import { spinUnlocked } from '@/domain/round'
 
 /** What the This Round page asks of one member right now: the one thing in its action card. */
 export type HomePhase =
-  /** It's your turn and the spin is unlocked. `unrated`: you have songs you haven't rated yet. */
-  | { kind: 'spin'; unrated: boolean }
+  /** You're done with this round (or there's none yet), and you're the one to spin next. */
+  | { kind: 'spin' }
   /** The spin is unlocked (or there's no round yet) and someone else spins next. */
   | { kind: 'wait-spin'; spinner: string }
   /** Your song isn't in. `late`: the deadline has passed, so it will count as late. */
@@ -26,25 +26,32 @@ export interface PhaseInput {
   now: Date
 }
 
+/** `me` can spin right now: it's their turn, and the current round (if any) is done. */
+export function canSpin({ round, me, nextSpinnerId, now }: Omit<PhaseInput, 'memberIds'>): boolean {
+  return nextSpinnerId === me && (round === null || spinUnlocked(round, now))
+}
+
+/** How many songs `me` has yet to rate: all of the others', until they save a rating. */
+export function songsToRate(round: RatingRound, memberIds: string[], me: string): number {
+  return me in round.ratedBy ? 0 : ratingTargets(memberIds, round.submissionStatus, me).length
+}
+
 /**
  * The action card's phase for `me`. The first rule that matches wins:
- * 1. No round, or the spin is unlocked and it's your turn → spin (even if you haven't rated:
- *    ratings stay editable after the spin).
+ * 1. No round → spin if it's your turn, otherwise wait for the spinner.
  * 2. Spin locked: not in yet → submit; in, before the deadline → checked in
  *    (even if everyone is); otherwise → present (flip the cards).
- * 3. Spin unlocked, not your turn: not in yet → submit late; songs to rate → rate; otherwise →
- *    wait for the next spinner.
+ * 3. Spin unlocked: not in yet → submit late; songs to rate → rate; otherwise → spin if it's
+ *    your turn, or wait for the next spinner.
+ * The next spinner can spin throughout 3 (see canSpin): this only decides what comes first.
  */
 export function homePhase({ round, me, nextSpinnerId, memberIds, now }: PhaseInput): HomePhase {
-  const myTurn = nextSpinnerId === me
-  if (round === null) {
-    return myTurn ? { kind: 'spin', unrated: false } : { kind: 'wait-spin', spinner: nextSpinnerId }
-  }
+  const next: HomePhase =
+    nextSpinnerId === me ? { kind: 'spin' } : { kind: 'wait-spin', spinner: nextSpinnerId }
+  if (round === null) return next
 
   const submitted = me in round.submissionStatus
   const pastDeadline = flipsOpen(round.deadline, now)
-  const targets = ratingTargets(memberIds, round.submissionStatus, me)
-  const unrated = targets.length > 0 && !(me in round.ratedBy)
 
   if (!spinUnlocked(round, now)) {
     if (!submitted) return { kind: 'submit', late: pastDeadline }
@@ -56,8 +63,7 @@ export function homePhase({ round, me, nextSpinnerId, memberIds, now }: PhaseInp
     return { kind: 'present', faceDown: faceDown.length }
   }
 
-  if (myTurn) return { kind: 'spin', unrated }
   if (!submitted) return { kind: 'submit', late: pastDeadline }
-  if (unrated) return { kind: 'rate', count: targets.length }
-  return { kind: 'wait-spin', spinner: nextSpinnerId }
+  const count = songsToRate(round, memberIds, me)
+  return count > 0 ? { kind: 'rate', count } : next
 }

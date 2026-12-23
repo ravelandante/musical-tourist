@@ -207,6 +207,10 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Nobody can flip a card before the deadline, checked in the rules. An admin's "Flip all cards" still can.
     - Until then the postcards show whose song is in and when they open, and unlock without a reload.
     - If everyone submits early the action card stays on "You're checked in".
+46. ✅ **The spin gets its own page:**
+    - After the last flip the Round tab stays on the postcards: the next spinner is asked to rate (or for a late song) like everyone else.
+    - Their "You're up next" card sits below the postcards, and moves up into the action card once they've rated.
+    - `/spin` holds the deadline choice and the wheel, says if you haven't rated, and leads to the new round. Anyone who can't spin right now goes back to the Round tab.
 
 ## Later (unscheduled)
 

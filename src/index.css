@@ -625,6 +625,22 @@ button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
+/* A link to a page's main action, dressed as a primary button. */
+.button-link {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -2301,10 +2317,6 @@ button.map-chip {
   font-size: 1.35rem;
 }
 
-.action-card > section > h2:first-child {
-  margin-top: 0;
-}
-
 .action-lead {
   margin: 0 0 0.75rem;
   color: var(--ink-muted);
@@ -2312,6 +2324,11 @@ button.map-chip {
 
 .action-card > :last-child {
   margin-bottom: 0;
+}
+
+/* The next spinner's turn, waiting below the postcards. */
+.next-spin {
+  margin-top: 2rem;
 }
 
 @keyframes action-in {

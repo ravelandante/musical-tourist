@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { homePhase, type PhaseInput } from './phase'
+import { canSpin, homePhase, songsToRate, type PhaseInput } from './phase'
 
 const deadline = new Date('2027-01-10T14:00:00Z')
 const before = new Date('2027-01-08T10:00:00Z')
@@ -26,7 +26,7 @@ const phase = (over: Partial<PhaseInput>) =>
 
 describe('homePhase', () => {
   it('before the first spin: spin if it is your turn, otherwise wait', () => {
-    expect(phase({ nextSpinnerId: 'ann' })).toEqual({ kind: 'spin', unrated: false })
+    expect(phase({ nextSpinnerId: 'ann' })).toEqual({ kind: 'spin' })
     expect(phase({})).toEqual({ kind: 'wait-spin', spinner: 'bob' })
   })
 
@@ -71,25 +71,45 @@ describe('homePhase', () => {
     expect(phase({ round: alone })).toEqual({ kind: 'wait-spin', spinner: 'bob' })
   })
 
-  it('puts the spin ahead of rating when it is your turn, noting the songs still to rate', () => {
+  it('asks the next spinner to rate first, then to spin', () => {
     const r = round(['ann', 'bob'], ['ann', 'bob'])
-    expect(phase({ round: r, nextSpinnerId: 'ann' })).toEqual({ kind: 'spin', unrated: true })
+    expect(phase({ round: r, nextSpinnerId: 'ann' })).toEqual({ kind: 'rate', count: 1 })
     const rated = round(['ann', 'bob'], ['ann', 'bob'], ['ann'])
-    expect(phase({ round: rated, nextSpinnerId: 'ann' })).toEqual({ kind: 'spin', unrated: false })
+    expect(phase({ round: rated, nextSpinnerId: 'ann' })).toEqual({ kind: 'spin' })
   })
 
-  it('unlocks the spin at the deadline when nobody submitted', () => {
-    expect(phase({ round: round([]), now: after, nextSpinnerId: 'ann' })).toEqual({
-      kind: 'spin',
-      unrated: false,
-    })
-  })
-
-  it('still takes a late song from someone who is not spinning next', () => {
+  it('still takes a late song, from the next spinner too', () => {
     const r = round(['bob', 'cat'], ['bob', 'cat'])
-    expect(phase({ round: r, now: after, nextSpinnerId: 'cat' })).toEqual({
-      kind: 'submit',
-      late: true,
-    })
+    for (const nextSpinnerId of ['ann', 'cat']) {
+      expect(phase({ round: r, now: after, nextSpinnerId })).toEqual({ kind: 'submit', late: true })
+    }
+  })
+})
+
+describe('canSpin', () => {
+  const can = (over: Partial<PhaseInput>) =>
+    canSpin({ round: null, me: 'ann', nextSpinnerId: 'ann', now: after, ...over })
+
+  it('needs it to be your turn', () => {
+    expect(can({})).toBe(true)
+    expect(can({ nextSpinnerId: 'bob' })).toBe(false)
+  })
+
+  it('waits for every card to be flipped, but not for your song or your ratings', () => {
+    expect(can({ round: round(['ann', 'bob'], ['ann']) })).toBe(false)
+    expect(can({ round: round(['ann', 'bob'], ['ann', 'bob']) })).toBe(true)
+    expect(can({ round: round(['bob'], ['bob']) })).toBe(true)
+  })
+
+  it('unlocks at the deadline when nobody submitted', () => {
+    expect(can({ round: round([]), now: before })).toBe(false)
+    expect(can({ round: round([]) })).toBe(true)
+  })
+})
+
+describe('songsToRate', () => {
+  it("counts the others' songs until you have rated", () => {
+    expect(songsToRate(round(['ann', 'bob', 'cat']), memberIds, 'ann')).toBe(2)
+    expect(songsToRate(round(['ann', 'bob', 'cat'], [], ['ann']), memberIds, 'ann')).toBe(0)
   })
 })

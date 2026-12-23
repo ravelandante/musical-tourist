@@ -9,6 +9,7 @@ import { NotMember } from '@/pages/NotMember'
 import { Profile } from '@/pages/Profile'
 import { SignIn } from '@/pages/SignIn'
 import { MemberSiteHeader } from '@/pages/SiteHeader'
+import { SpinPage } from '@/pages/SpinPage'
 import { Stats } from '@/pages/Stats'
 import { MemberContext } from '@/session/MemberContext'
 import { useSession } from '@/session/useSession'
@@ -53,6 +54,7 @@ function Gate() {
               <MemberSiteHeader />
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/spin" element={<SpinPage />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/journal" element={<Journal />} />
                 <Route path="/journal/:n" element={<JournalRound />} />

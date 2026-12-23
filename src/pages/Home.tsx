@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { homePhase } from '@/domain'
+import { canSpin, homePhase } from '@/domain'
 import { useActivity } from '@/session/useActivity'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
@@ -8,11 +8,11 @@ import { useRound } from '@/session/useRound'
 import { ActionCard } from './ActionCard'
 import { ActivityLog } from './ActivityLog'
 import { countryLabel } from './format'
+import { NextSpin } from './NextSpin'
 import { Postcards } from './Postcards'
 import { RerollPanel } from './RerollPanel'
 import { RoundTicket } from './RoundTicket'
 import { SpinLanding, type Landing } from './SpinLanding'
-import { SpinPanel } from './SpinPanel'
 import { SubmitPanel } from './SubmitPanel'
 import { usePageTitle } from './usePageTitle'
 
@@ -26,8 +26,6 @@ export function Home() {
   const now = useNow(round?.deadline.toMillis())
   const activity = useActivity(roundId)
   const [landing, setLanding] = useState<Landing | null>(null)
-  const land = (kind: Landing['kind']) => (result: Omit<Landing, 'id' | 'kind'>) =>
-    setLanding({ id: Date.now(), kind, country: result.country, slices: result.slices })
   const name = (uid: string) => (uid === user.uid ? 'you' : (members?.get(uid)?.displayName ?? '…'))
 
   if (round === undefined) {
@@ -38,22 +36,21 @@ export function Home() {
     )
   }
 
-  const phase = homePhase({
+  const input = {
     round: round && { ...round, deadline: round.deadline.toDate() },
     me: user.uid,
     nextSpinnerId: group.state.nextSpinnerId,
     memberIds: group.memberIds,
     now,
-  })
+  }
+  const phase = homePhase(input)
 
   // Your song belongs in the card while you submit or are checked in. Elsewhere it shows only
-  // when there's still something you can do with it: add it late before your spin, or edit it
-  // before its card is flipped.
+  // while you can still edit it, before its card is flipped.
   const submitted = !!round && user.uid in round.submissionStatus
   const showSong =
     phase.kind === 'submit' ||
     phase.kind === 'checked-in' ||
-    (phase.kind === 'spin' && !submitted) ||
     (phase.kind === 'present' && submitted && !!round && !(user.uid in round.flipped))
 
   return (
@@ -73,7 +70,9 @@ export function Home() {
                 uid={user.uid}
                 round={round}
                 config={group.config}
-                onRerolled={land('reroll')}
+                onRerolled={({ country, slices }) =>
+                  setLanding({ id: Date.now(), kind: 'reroll', country, slices })
+                }
               />
             )
           }
@@ -87,7 +86,6 @@ export function Home() {
         phase={phase}
         countryName={round ? countryLabel(round.country) : undefined}
         name={name}
-        spin={<SpinPanel uid={user.uid} group={group} onSpun={land('spin')} />}
         song={
           showSong &&
           round &&
@@ -104,6 +102,14 @@ export function Home() {
           members={members}
           configCategories={group.config.ratingCategories}
         />
+      )}
+
+      {/* While the card above still has something to ask of the next spinner, their turn waits
+          down here, clear of the postcards. */}
+      {phase.kind !== 'spin' && canSpin(input) && (
+        <div className="action-card next-spin">
+          <NextSpin />
+        </div>
       )}
 
       <footer className="round-footer">
