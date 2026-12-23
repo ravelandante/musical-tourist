@@ -198,7 +198,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Postcards sit centred on laptops when a row isn't full.
     - The last round link leaves the foot of the page, the time left shows only on the ticket, and the action card loses its red left edge.
     - The re-roll moves from the action card to the ticket, under who spun it.
-44. **Stepped submit form:**
+44. ✅ **Stepped submit form:**
     - Three steps in the action card: the link, then the song (player, title and artist, with Submit), then optional extras (notes, tags, year, how you found it).
     - A pasted link that's recognised moves on by itself. Back loses nothing, and an error on submit goes to its step.
     - A "1 · 2 · 3" marker, a gentle slide (none under reduced motion), and focus that follows the step.

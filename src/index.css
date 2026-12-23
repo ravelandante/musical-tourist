@@ -378,6 +378,83 @@ label {
   width: 100%;
 }
 
+/* A new song's three steps: a small "1 · 2 · 3" marker, and each step sliding in from the side it
+   lies on. */
+.song-steps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.song-steps-head h3 {
+  margin: 0;
+}
+
+.song-steps {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.song-steps li + li::before {
+  content: '·';
+  margin-right: 0.35rem;
+  color: var(--ink-muted);
+}
+
+.song-steps li[data-state='done'] {
+  color: var(--ink);
+}
+
+.song-steps li[data-state='current'] {
+  color: var(--accent);
+}
+
+.song-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.song-step h4 {
+  margin: 0;
+  outline: none;
+}
+
+.song-step .embed {
+  margin: 0;
+}
+
+.song-step[data-from] {
+  --step-from: 1rem;
+  animation: song-step-in 0.22s ease-out;
+}
+
+.song-step[data-from='left'] {
+  --step-from: -1rem;
+}
+
+@keyframes song-step-in {
+  from {
+    opacity: 0;
+    translate: var(--step-from) 0;
+  }
+}
+
+.song-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
 /* The player previewed under the link, as soon as the link can show one. */
 .song-form-preview {
   animation: map-fade-in 0.25s ease-out;
@@ -496,7 +573,8 @@ label {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .song-form-preview {
+  .song-form-preview,
+  .song-step[data-from] {
     animation: none;
   }
 }

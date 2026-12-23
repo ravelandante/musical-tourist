@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react'
 import {
   EMPTY_SONG_FORM,
   embedFor,
@@ -33,14 +41,28 @@ const LINK: FieldSpec = {
 const MAIN_FIELDS: FieldSpec[] = [
   { name: 'title', label: 'Title' },
   { name: 'artist', label: 'Artist' },
-  { name: 'notes', label: 'Notes / talking points (optional)', multiline: true },
 ]
-/** Tucked under "Add details (optional)". */
+const NOTES: FieldSpec = {
+  name: 'notes',
+  label: 'Notes / talking points (optional)',
+  multiline: true,
+}
+/** On the last step, or tucked under "Add details (optional)" when editing. */
 const DETAIL_FIELDS: FieldSpec[] = [
   { name: 'tags', label: 'Genre tags (optional)', hint: 'Separate with commas' },
   { name: 'year', label: 'Release year (optional)' },
   { name: 'foundHow', label: 'How I found it (optional)' },
 ]
+
+type Step = 1 | 2 | 3
+
+/** A new song is entered in three steps; an edit has everything on one page. */
+const STEPS: Record<Step, { title: string; fields: (keyof SongForm)[] }> = {
+  1: { title: 'Paste a link', fields: ['link'] },
+  2: { title: 'Check the song', fields: ['title', 'artist'] },
+  3: { title: 'Anything to add?', fields: ['notes', 'tags', 'year', 'foundHow'] },
+}
+const STEP_NUMBERS: Step[] = [1, 2, 3]
 
 /** How long the link has to sit still before its player is previewed. */
 const PREVIEW_DELAY_MS = 400
@@ -121,6 +143,15 @@ function SongFormView({
   )
   const preview = usePreviewLink(form.link)
 
+  // `visit` counts arrivals, so focus is placed again even when the step stays the same.
+  const [{ step, back, visit }, setPlace] = useState({ step: 1 as Step, back: false, visit: 0 })
+  const goTo = (next: Step) =>
+    setPlace((p) => ({ step: next, back: next < p.step, visit: p.visit + 1 }))
+  const formRef = useRef<HTMLFormElement>(null)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  /** Whether the link was pasted whole, so the form can move on by itself. */
+  const pasted = useRef(false)
+
   /** What the last lookup filled in, to tell it apart from what the member typed. */
   const autofilled = useRef<SongInfo>({ title: '', artist: '' })
   const link = normaliseLink(form.link)
@@ -133,7 +164,26 @@ function SongFormView({
     const artist = form.artist === last.artist ? next.artist : form.artist
     autofilled.current = next
     setForm((f) => ({ ...f, title, artist }))
+
+    if (existing) return
+    if (step === 1 && pasted.current && embedFor(link)) advance(2)
+    // Next was pressed before the answer came: go to whatever it left blank.
+    else if (step === 2 && document.activeElement === stepHeading.current) goTo(2)
   })
+
+  /** Focus follows the step: to an error, else to something still to fill in, else its heading. */
+  const placeFocus = useEffectEvent(() => {
+    const inputs = [...(formRef.current?.querySelectorAll<HTMLInputElement>('.field input') ?? [])]
+    const target =
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+      (step === 1 ? inputs[0] : undefined) ??
+      (step === 2 && !looking ? inputs.find((input) => !input.value.trim()) : undefined) ??
+      stepHeading.current
+    target?.focus()
+  })
+  useEffect(() => {
+    if (visit > 0) placeFocus()
+  }, [visit])
   // When editing, the old title and artist are the member's own, so a new link only offers its.
   const offer = existing &&
     info && {
@@ -157,12 +207,37 @@ function SongFormView({
   const pastDeadline = now > deadlineMs
   const alreadyLate = round.submissionStatus[uid]?.late ?? false
 
+  function advance(next: Step) {
+    pasted.current = false
+    setErrors({})
+    goTo(next)
+  }
+
+  /** Moves on once the current step's own fields are right. */
+  function onNext() {
+    const parsed = parseSongForm(form, new Date())
+    const wrong = parsed.ok ? [] : STEPS[step].fields.filter((name) => parsed.errors[name])
+    if (parsed.ok || wrong.length === 0) {
+      advance(step === 1 ? 2 : 3)
+      return
+    }
+    setErrors(Object.fromEntries(wrong.map((name) => [name, parsed.errors[name]])))
+    goTo(step)
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (saving) return
+    if (!existing && step === 1) {
+      onNext()
+      return
+    }
     const parsed = parseSongForm(form, new Date())
     if (!parsed.ok) {
       setErrors(parsed.errors)
       if (DETAIL_FIELDS.some(({ name }) => parsed.errors[name])) setDetailsOpen(true)
+      const wrong = STEP_NUMBERS.find((n) => STEPS[n].fields.some((name) => parsed.errors[name]))
+      if (!existing && wrong) goTo(wrong)
       return
     }
     setErrors({})
@@ -194,8 +269,13 @@ function SongFormView({
       value: form[name],
       'aria-invalid': error ? true : undefined,
       'aria-describedby': describedBy || undefined,
-      onChange: (e: { target: { value: string } }) =>
-        setForm((f) => ({ ...f, [name]: e.target.value })),
+      onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { value } = e.target
+        if (name === 'link') {
+          pasted.current = (e.nativeEvent as InputEvent).inputType === 'insertFromPaste'
+        }
+        setForm((f) => ({ ...f, [name]: value }))
+      },
     }
     return (
       <div key={name} className="field">
@@ -223,13 +303,82 @@ function SongFormView({
     )
   }
 
+  const lookupStatus = (
+    <p role="status" className="note song-form-lookup">
+      {looking && 'Looking up the song…'}
+    </p>
+  )
+
+  if (!existing) {
+    return (
+      <form
+        ref={formRef}
+        className="song-form"
+        onSubmit={onSubmit}
+        noValidate
+        aria-labelledby="song-form-heading"
+      >
+        <div className="song-steps-head">
+          <h3 id="song-form-heading">Submit your song</h3>
+          <ol className="song-steps" aria-hidden="true">
+            {STEP_NUMBERS.map((n) => (
+              <li key={n} data-state={n === step ? 'current' : n < step ? 'done' : undefined}>
+                {n}
+              </li>
+            ))}
+          </ol>
+        </div>
+        {pastDeadline && (
+          <p className="note">The deadline has passed, so this will count as late.</p>
+        )}
+        <div
+          key={step}
+          className="song-step"
+          data-from={visit === 0 ? undefined : back ? 'left' : 'right'}
+        >
+          <h4 ref={stepHeading} tabIndex={-1}>
+            <span className="visually-hidden">Step {step} of 3: </span>
+            {STEPS[step].title}
+          </h4>
+          {step === 1 && renderField(LINK)}
+          {step === 2 && (
+            <>
+              <Embed link={link} label="Your song" />
+              {MAIN_FIELDS.map(renderField)}
+            </>
+          )}
+          {step === 3 && [NOTES, ...DETAIL_FIELDS].map(renderField)}
+        </div>
+        {lookupStatus}
+        <div key={`actions-${step}`} className="song-step-actions">
+          <button type="submit" disabled={saving}>
+            {step === 1 ? 'Next' : saving ? 'Saving…' : 'Submit'}
+          </button>
+          {step === 2 && (
+            <button type="button" onClick={onNext} disabled={saving}>
+              Add a note or details
+            </button>
+          )}
+          {step > 1 && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => advance(step === 3 ? 2 : 1)}
+              disabled={saving}
+            >
+              ← Back
+            </button>
+          )}
+        </div>
+        {failure && <p role="alert">{failure}</p>}
+      </form>
+    )
+  }
+
   return (
     <form className="song-form" onSubmit={onSubmit} noValidate aria-labelledby="song-form-heading">
-      <h3 id="song-form-heading">{existing ? 'Edit your song' : 'Submit your song'}</h3>
-      {pastDeadline && !existing && (
-        <p className="note">The deadline has passed, so this will count as late.</p>
-      )}
-      {pastDeadline && existing && !alreadyLate && (
+      <h3 id="song-form-heading">Edit your song</h3>
+      {pastDeadline && !alreadyLate && (
         <p className="note">
           The deadline has passed: changing the link, title or artist will make it late.
         </p>
@@ -240,9 +389,7 @@ function SongFormView({
           <Embed link={preview} label="Your song" />
         </div>
       )}
-      <p role="status" className="note song-form-lookup">
-        {looking && 'Looking up the song…'}
-      </p>
+      {lookupStatus}
       {showOffer && (
         <div>
           <button type="button" onClick={() => setForm((f) => ({ ...f, ...offer }))}>
@@ -253,7 +400,7 @@ function SongFormView({
           </button>
         </div>
       )}
-      {MAIN_FIELDS.map(renderField)}
+      {[...MAIN_FIELDS, NOTES].map(renderField)}
       <details
         className="song-form-details"
         open={detailsOpen}
@@ -264,13 +411,11 @@ function SongFormView({
       </details>
       <div>
         <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : existing ? 'Save changes' : 'Submit'}
+          {saving ? 'Saving…' : 'Save changes'}
         </button>{' '}
-        {existing && (
-          <button type="button" onClick={onDone} disabled={saving}>
-            Cancel
-          </button>
-        )}
+        <button type="button" onClick={onDone} disabled={saving}>
+          Cancel
+        </button>
       </div>
       {failure && <p role="alert">{failure}</p>}
     </form>

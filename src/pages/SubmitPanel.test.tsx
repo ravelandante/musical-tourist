@@ -26,6 +26,14 @@ async function changeLink(link: string) {
   await userEvent.paste(link)
 }
 
+const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+
+/** Types a link nothing can be looked up for, and goes to the song step. */
+async function toSongStep() {
+  await userEvent.type(screen.getByLabelText('Link'), 'youtu.be/abc')
+  await press('Next')
+}
+
 const DEADLINE = new Date('2027-01-10T14:00:00Z')
 
 function round(overrides: Partial<Round> = {}): Round {
@@ -77,10 +85,10 @@ describe('SubmitPanel', () => {
 
   it('submits a parsed song', async () => {
     renderPanel()
-    await userEvent.type(screen.getByLabelText('Link'), 'youtu.be/abc')
+    await toSongStep()
     await userEvent.type(screen.getByLabelText('Title'), ' Pata Pata ')
     await userEvent.type(screen.getByLabelText('Artist'), 'Miriam Makeba')
-    await userEvent.click(screen.getByText('Add details (optional)'))
+    await press('Add a note or details')
     await userEvent.type(screen.getByLabelText('Genre tags (optional)'), 'mbaqanga, jazz')
     await userEvent.type(screen.getByLabelText('Release year (optional)'), '1967')
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
@@ -95,17 +103,61 @@ describe('SubmitPanel', () => {
     })
   })
 
+  it("won't leave the link step without a link", async () => {
+    renderPanel()
+    await press('Next')
+    expect(screen.getByText('Paste a link to the song')).toBeInTheDocument()
+    expect(screen.getByLabelText('Link')).toHaveFocus()
+  })
+
   it('shows errors instead of saving an incomplete song', async () => {
     renderPanel()
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    await toSongStep()
+    expect(screen.queryByText('Add the title')).not.toBeInTheDocument()
+    await press('Submit')
     expect(saveSubmission).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Title')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText('Add the title')).toBeInTheDocument()
+    await press('Add a note or details')
+    expect(screen.getByLabelText('Title')).toHaveFocus()
   })
 
-  it('previews the player once the link can show one', async () => {
+  it('submits from the song step without the extras', async () => {
     renderPanel()
+    await toSongStep()
+    await userEvent.type(screen.getByLabelText('Title'), 'Pata Pata')
+    await userEvent.type(screen.getByLabelText('Artist'), 'Miriam Makeba')
+    await press('Submit')
+    expect(saveSubmission).toHaveBeenCalledWith(
+      'bob',
+      '1',
+      expect.objectContaining({ title: 'Pata Pata', notes: '', year: null }),
+    )
+  })
+
+  it('goes back without losing anything', async () => {
+    renderPanel()
+    await toSongStep()
+    await userEvent.type(screen.getByLabelText('Title'), 'Pata Pata')
+    await userEvent.type(screen.getByLabelText('Artist'), 'Miriam Makeba')
+    await press('Add a note or details')
+    await userEvent.type(screen.getByLabelText('Notes / talking points (optional)'), 'Xhosa')
+    await press('← Back')
+    expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata')
+    await press('← Back')
+    expect(screen.getByLabelText('Link')).toHaveValue('youtu.be/abc')
+    await press('Next')
+    expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba')
+    await press('Add a note or details')
+    expect(screen.getByLabelText('Notes / talking points (optional)')).toHaveValue('Xhosa')
+  })
+
+  it('previews the player when editing, once the link can show one', async () => {
+    mine.current = SUBMISSION
+    renderPanel(submitted())
+    await press('Edit')
     const link = screen.getByLabelText('Link')
+    await userEvent.clear(link)
     await userEvent.type(link, 'soundcloud.com/artist')
     expect(screen.queryByTitle(/on SoundCloud$/)).not.toBeInTheDocument()
     await userEvent.type(link, '/track')
@@ -114,20 +166,15 @@ describe('SubmitPanel', () => {
     expect(screen.queryByTitle(/on SoundCloud$/)).not.toBeInTheDocument()
   })
 
-  it('keeps the optional details closed until asked for', async () => {
-    renderPanel()
-    expect(screen.getByLabelText('Notes / talking points (optional)')).toBeVisible()
+  it('opens the details when editing leaves an error in one', async () => {
+    mine.current = { ...SUBMISSION, tags: [], year: null }
+    renderPanel(submitted())
+    await press('Edit')
     expect(screen.getByLabelText('Release year (optional)')).not.toBeVisible()
-    await userEvent.click(screen.getByText('Add details (optional)'))
-    expect(screen.getByLabelText('Release year (optional)')).toBeVisible()
-  })
-
-  it('opens the details when one of them has an error', async () => {
-    renderPanel()
     await userEvent.click(screen.getByText('Add details (optional)'))
     await userEvent.type(screen.getByLabelText('Release year (optional)'), '67')
     await userEvent.click(screen.getByText('Add details (optional)'))
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    await press('Save changes')
     expect(screen.getByLabelText('Release year (optional)')).toBeVisible()
     expect(screen.getByLabelText('Release year (optional)')).toHaveAttribute('aria-invalid', 'true')
   })
@@ -214,23 +261,49 @@ describe('SubmitPanel', () => {
       author_name: 'A Label',
     }
 
-    it('fills in the title and artist from the link', async () => {
+    it('moves on from a pasted link with the title and artist filled in', async () => {
       fetchMock.mockImplementation(() => answer(PATA_PATA))
       renderPanel()
       await changeLink(YOUTUBE)
       expect(screen.getByText('Looking up the song…')).toBeInTheDocument()
-      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata'))
+      expect(await screen.findByLabelText('Title')).toHaveValue('Pata Pata')
       expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba')
+      expect(screen.getByTitle('Your song on YouTube')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /^Step 2 of 3:\s*Check the song$/ })).toHaveFocus()
       expect(screen.queryByText('Looking up the song…')).not.toBeInTheDocument()
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
-    it('keeps what was typed', async () => {
+    it('waits for Next when the link was typed', async () => {
       fetchMock.mockImplementation(() => answer(PATA_PATA))
       renderPanel()
+      await userEvent.type(screen.getByLabelText('Link'), YOUTUBE)
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      await waitFor(() =>
+        expect(screen.queryByText('Looking up the song…')).not.toBeInTheDocument(),
+      )
+      expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
+      await press('Next')
+      expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata')
+    })
+
+    it('puts the cursor in what is missing, even if Next came before the answer', async () => {
+      fetchMock.mockImplementation(() => answer({ title: 'Soweto Blues' }))
+      renderPanel()
+      await changeLink(SPOTIFY)
+      await press('Next')
+      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Soweto Blues'))
+      await waitFor(() => expect(screen.getByLabelText('Artist')).toHaveFocus())
+    })
+
+    it('keeps what was typed when the link changes', async () => {
+      fetchMock.mockImplementation(() => answer(PATA_PATA))
+      renderPanel()
+      await toSongStep()
       await userEvent.type(screen.getByLabelText('Artist'), 'Mama Africa')
+      await press('← Back')
       await changeLink(YOUTUBE)
-      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata'))
+      expect(await screen.findByLabelText('Title')).toHaveValue('Pata Pata')
       expect(screen.getByLabelText('Artist')).toHaveValue('Mama Africa')
     })
 
@@ -239,20 +312,18 @@ describe('SubmitPanel', () => {
       fetchMock.mockImplementationOnce(() => answer({ title: 'Soweto Blues' }))
       renderPanel()
       await changeLink(YOUTUBE)
-      await waitFor(() => expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba'))
+      expect(await screen.findByLabelText('Artist')).toHaveValue('Miriam Makeba')
+      await press('← Back')
       await changeLink(SPOTIFY)
-      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Soweto Blues'))
+      expect(await screen.findByLabelText('Title')).toHaveValue('Soweto Blues')
       expect(screen.getByLabelText('Artist')).toHaveValue('')
     })
 
     it('leaves the fields to fill in by hand when the lookup fails', async () => {
       renderPanel()
       await changeLink(YOUTUBE)
-      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-      await waitFor(() =>
-        expect(screen.queryByText('Looking up the song…')).not.toBeInTheDocument(),
-      )
-      expect(screen.getByLabelText('Title')).toHaveValue('')
+      expect(await screen.findByLabelText('Title')).toHaveValue('')
+      expect(screen.getByLabelText('Title')).toHaveFocus()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
 
