@@ -13,6 +13,7 @@ There's a hard date: **the Season 1 opening spin is around Sunday 3 January 2027
 | **M3: The map** | ~end of Jan | The payoff. It works once there's data to show |
 | **M4: Stats & polish** | ~Feb | Only meaningful once there are several rounds |
 | **M4.5: Layout & navigation** | before steps 25–28 | Those steps add UI to the postcards, the submit form and Profile, so they're built into the new layout once rather than twice |
+| **M4.6: Less template, more passport** | — | A restyle, after a real passport |
 | **Later** | — | Spotify auto-add, globe, themes, recap, reminders |
 
 Principles:
@@ -222,6 +223,20 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - The map and short pages don't scroll at all.
     - New pages open at the top; Back, Forward and reload return to where you were.
 50. ✅ **Momentum on the globe:** it glides on after a flick and slows to a stop. A touch stops it, and there's none under reduced motion.
+
+## M4.6: Less template, more passport
+
+The cream, burgundy, soft serif and rounded cards looked like any generated site. This restyles them after a real passport. Layout, navigation, the globe and the wheel's colours stay as they are.
+
+51. ✅ **Passport type:**
+    - OCR-B, the typeface of a passport's machine-readable lines, everywhere, in place of Fraunces and the system font. Hosted in the repo as "Tourist Mono" (see `src/fonts/README.md`).
+    - One weight: size, capitals and spacing carry the hierarchy.
+52. **Paper and ink:** pale green-blue security paper with a fine guilloche pattern, near-black ink and a navy cover, with red kept for stamps and errors. Dark mode to match.
+53. **Printed, not carded:** square corners, no shadows, thin ruled lines, form-style boxes and flat buttons. Only real objects (postcards, the luggage tag, stamps) keep some depth.
+54. **Document details:**
+    - Numbered field labels on the round ticket and the profile card.
+    - A machine-readable strip along the foot of each, from real data and skipped by screen readers.
+    - The sign-in page becomes the passport's cover.
 
 ## Later (unscheduled)
 

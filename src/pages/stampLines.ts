@@ -1,6 +1,6 @@
 export const NAME_SIZE = 13
-/** A rough uppercase glyph width for the display font, as a share of the font size. */
-export const GLYPH = 0.66
+/** The width of the font's every glyph, as a share of the font size. */
+export const GLYPH = 0.633
 
 /** The name on one line, or split over two at the space nearest the middle if it won't fit. */
 export function nameLines(name: string, width: number): string[] {

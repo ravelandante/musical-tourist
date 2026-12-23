@@ -34,8 +34,8 @@
   --cover-ink: #e7c98a;
   --cover-ink-muted: #cdb68a;
 
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  /* One typeface in one weight: size, capitals and spacing do the work of bold. */
+  --font: 'Tourist Mono', ui-monospace, Menlo, Consolas, monospace;
 
   /* The wheel's continents. */
   --continent-africa: #e3a72f;
@@ -119,8 +119,16 @@
   }
 }
 
+/* OCR-B, the typeface of a passport's machine-readable lines: see fonts/README.md. */
+@font-face {
+  font-family: 'Tourist Mono';
+  src: url('./fonts/tourist-mono.woff2') format('woff2');
+  font-display: swap;
+}
+
 html {
-  font-family: var(--font-body);
+  font-family: var(--font);
+  letter-spacing: -0.04em;
   line-height: 1.5;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
@@ -136,25 +144,33 @@ body {
 
 h1,
 h2,
+h3,
+h4,
+th {
+  font-weight: normal;
+}
+
+h1,
+h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  word-spacing: -0.2em;
+  text-transform: uppercase;
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: 1.6rem;
   margin: 1.25rem 0 0.75rem;
 }
 
 h2 {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   margin: 1.75rem 0 0.5rem;
 }
 
 h3 {
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 a {
@@ -194,7 +210,6 @@ a:hover {
   border-radius: 0.4rem;
   background: var(--cover-ink);
   color: var(--cover);
-  font-weight: 600;
   translate: 0 -200%;
 }
 
@@ -233,9 +248,7 @@ main:focus {
 .site-header .site-name {
   margin-right: auto;
   color: var(--cover-ink);
-  font-family: var(--font-display);
   font-size: 1.1rem;
-  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -291,7 +304,6 @@ main:focus {
     0 0 0 2px var(--cover),
     0 0 0 3.5px var(--cover-ink-muted);
   color: #fff;
-  font-weight: 700;
   font-size: 0.9rem;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   transition: box-shadow 0.15s;
@@ -417,7 +429,6 @@ label {
   list-style: none;
   color: var(--ink-muted);
   font-size: 0.85rem;
-  font-weight: 600;
 }
 
 .song-steps li + li::before {
@@ -499,7 +510,6 @@ label {
   cursor: pointer;
   width: fit-content;
   color: var(--ink-muted);
-  font-weight: 600;
 }
 
 .song-form-details-body {
@@ -565,7 +575,6 @@ label {
   border-radius: 0.3rem;
   color: var(--stamp-2);
   font-size: 0.75rem;
-  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   rotate: -2deg;
@@ -577,9 +586,7 @@ label {
 
 .luggage-tag-title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 600;
   line-height: 1.15;
   overflow-wrap: break-word;
 }
@@ -601,6 +608,7 @@ textarea,
 select,
 button {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
   padding: 0.45rem 0.7rem;
   border: 1.5px solid var(--line);
@@ -634,7 +642,6 @@ button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
 }
 
 button[type='submit']:hover:not(:disabled),
@@ -649,7 +656,6 @@ button.primary:hover:not(:disabled) {
   border-radius: 0.4rem;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
   text-decoration: none;
 }
 
@@ -782,7 +788,6 @@ button.link {
   width: 4.5rem;
   height: 4.5rem;
   font-size: 2rem;
-  font-family: var(--font-display);
   box-shadow:
     0 0 0 3px var(--paper-raised),
     0 0 0 4.5px var(--line-strong);
@@ -1040,7 +1045,6 @@ button.link {
 }
 
 .card-back .card-owner {
-  font-family: var(--font-display);
   font-size: 1.15rem;
 }
 
@@ -1051,7 +1055,6 @@ button.link {
 
 .card-back[data-armed] .card-hint {
   color: var(--ink);
-  font-weight: 600;
 }
 
 .card-back[data-armed] {
@@ -1074,7 +1077,6 @@ button.link {
   background: var(--airmail-blue);
   color: #fff;
   font-size: 0.7rem;
-  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transform: rotate(4deg);
@@ -1091,9 +1093,7 @@ button.link {
   border: 2.5px double var(--stamp-0);
   border-radius: 4px;
   color: var(--stamp-0);
-  font-family: var(--font-display);
   font-size: 0.85rem;
-  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transform: rotate(-8deg);
@@ -1128,12 +1128,10 @@ button.link {
 .card-owner {
   display: flex;
   align-items: center;
-  font-weight: 600;
 }
 
 .card-owner .state {
   margin-left: auto;
-  font-weight: normal;
   font-size: 0.9em;
 }
 
@@ -1307,7 +1305,6 @@ button.link {
   min-width: 10rem;
   font-size: 1.2rem;
   padding: 0.6rem 1.5rem;
-  font-family: var(--font-display);
   letter-spacing: 0.04em;
 }
 
@@ -1319,12 +1316,12 @@ button.link {
 .wheel-label {
   margin: 0;
   min-height: 2.6rem;
+  align-content: center;
   padding: 0.25rem 1rem;
   border: 3px solid var(--line-strong);
   border-radius: 0.5rem;
   background: var(--paper);
-  font-size: 1.4rem;
-  font-weight: 600;
+  font-size: 1.15rem;
   text-align: center;
 }
 
@@ -1340,7 +1337,6 @@ button.link {
 .wheel-result {
   margin: 0;
   font-size: 1.6rem;
-  font-weight: 700;
 }
 
 .overlay {
@@ -1440,15 +1436,6 @@ button.link {
 
 .stamp[data-ink='3'] {
   color: var(--stamp-3);
-}
-
-.stamp text {
-  font-family: var(--font-display);
-  font-weight: 600;
-}
-
-.stamp .stamp-name {
-  font-weight: 800;
 }
 
 .archive-round-head {
@@ -1670,7 +1657,6 @@ button.link {
 
 .map-stop-number {
   fill: var(--map-route);
-  font-weight: 600;
   paint-order: stroke;
   stroke: var(--map-border);
   stroke-width: 3;
@@ -1754,6 +1740,20 @@ button.link {
   box-shadow: var(--shadow);
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+/* Phones: the counter wraps rather than run under the view toggle. */
+@media (max-width: 47.99rem) {
+  .map-float-end {
+    max-width: calc(100% - 13rem);
+  }
+
+  .map-float-end > .map-chip {
+    border-radius: 1rem;
+    text-align: right;
+    text-wrap: balance;
+    white-space: normal;
+  }
 }
 
 button.map-chip {
@@ -2031,14 +2031,12 @@ button.map-chip {
 .stats-hero dt {
   color: var(--ink-muted);
   font-size: 0.75rem;
-  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .stats-hero dd {
   margin: 0.15rem 0 0;
-  font-family: var(--font-display);
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
@@ -2052,7 +2050,6 @@ button.map-chip {
 }
 
 .stats-hero-top dd span {
-  font-family: var(--font-body);
   font-size: 1rem;
 }
 
@@ -2148,7 +2145,6 @@ button.map-chip {
   margin: 0;
   color: var(--ink-faint);
   font-size: 0.72rem;
-  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -2198,10 +2194,6 @@ button.map-chip {
   margin: 0;
 }
 
-.ticket-deadline > span:nth-child(2) {
-  font-weight: 600;
-}
-
 .ticket-stub {
   grid-area: stub;
   display: grid;
@@ -2216,9 +2208,7 @@ button.map-chip {
 
 .ticket-count {
   margin: 0;
-  font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 600;
   line-height: 1;
 }
 
@@ -2323,7 +2313,6 @@ button.map-chip {
 
 .itinerary [data-role='next'] {
   color: var(--ink);
-  font-weight: 600;
 }
 
 .itinerary-role {
@@ -2332,7 +2321,6 @@ button.map-chip {
   border-radius: 1rem;
   border: 1px solid currentColor;
   font-size: 0.68rem;
-  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

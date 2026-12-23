@@ -146,8 +146,9 @@ export default function MapPage() {
           {covered ? (
             <>
               <span aria-hidden>
-                {covered.done} / {covered.total} · {continentsVisited} / {continentsTotal}{' '}
-                continents
+                {covered.done} / {covered.total} · {continentsVisited}
+                {'\u00a0/\u00a0'}
+                {continentsTotal} continents
               </span>
               <span className="visually-hidden">
                 {covered.done} of {covered.total} places visited, on {continentsVisited} of{' '}
