@@ -1,4 +1,4 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), fixLink(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings() and voidSpin() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), fixLink(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings(), voidSpin() and setTurnOrder() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
@@ -14,6 +14,7 @@ import {
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
+import { setTurnOrder } from '@/firebase/settings'
 import { spin } from '@/firebase/spin'
 import { fixLink, saveSubmission } from '@/firebase/submit'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
@@ -569,6 +570,45 @@ describe("the app's voidSpin()", () => {
     await spin('alice', deadlineOptions(new Date(), tz).default)
     current.db = dbAs(env, 'bob')
     await expect(voidSpin('bob', '1')).rejects.toThrow()
+  })
+})
+
+describe("the app's setTurnOrder()", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await db
+        .doc(`groups/${G}/members/cara`)
+        .set({ displayName: 'Cara', colour: '#2f6b45', joinedAt: Timestamp.now() })
+      await db.doc(`groups/${G}`).update({ memberIds: ['alice', 'bob', 'cara'] })
+    })
+  })
+
+  it('passes the rules, is logged, and the next spin follows the new order', async () => {
+    current.db = dbAs(env, 'alice')
+    const { thisSunday, sundayAfter } = deadlineOptions(new Date(), tz)
+    await spin('alice', thisSunday)
+    await passDeadline()
+
+    // Bob stays next, but Alice now follows him instead of Cara.
+    current.db = dbAs(env, 'cara')
+    await setTurnOrder('cara', ['cara', 'bob', 'alice'])
+    const log = await getDocs(collection(current.db, `groups/${G}/rounds/1/activity`))
+    expect(log.docs.map((d) => d.data()).find((e) => e.type === 'turn-order')).toMatchObject({
+      actorId: 'cara',
+      payload: {},
+    })
+
+    current.db = dbAs(env, 'bob')
+    await spin('bob', sundayAfter)
+    const group = (await getDoc(doc(current.db, `groups/${G}`))).data()
+    expect(group?.memberIds).toEqual(['cara', 'bob', 'alice'])
+    expect(group?.state.nextSpinnerId).toBe('alice')
+  })
+
+  it('refuses an order made before someone joined', async () => {
+    current.db = dbAs(env, 'bob')
+    await expect(setTurnOrder('bob', ['bob', 'alice'])).rejects.toThrow('members have changed')
   })
 })
 

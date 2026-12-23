@@ -16,7 +16,7 @@ import { ColourPicker } from './ColourPicker'
 import { FieldLabel } from './FieldLabel'
 import { initialOf } from './format'
 import { MachineStrip } from './MachineStrip'
-import type { Members } from './RoundSongs'
+import { TurnOrder } from './TurnOrder'
 import { usePageTitle } from './usePageTitle'
 
 /** Your passport ID card, edited in place, then a list of settings rows. */
@@ -44,11 +44,13 @@ export function Profile() {
         <li>
           <Invites uid={user.uid} />
         </li>
-        <li className="settings-row">
-          <div>
-            <h2>Turn order</h2>
-            <TurnOrder memberIds={group.memberIds} members={members} />
-          </div>
+        <li>
+          <TurnOrder
+            uid={user.uid}
+            memberIds={group.memberIds}
+            nextSpinnerId={group.state.nextSpinnerId}
+            members={members}
+          />
         </li>
         {isAdmin(group, user.uid) && (
           <li className="settings-row">
@@ -212,22 +214,6 @@ function IdCard({
         {status === 'saved' ? 'Saved.' : ''}
       </p>
     </section>
-  )
-}
-
-function TurnOrder({ memberIds, members }: { memberIds: string[]; members: Members }) {
-  return (
-    <ol className="turn-order" aria-label="Turn order">
-      {memberIds.map((uid) => {
-        const m = members?.get(uid)
-        return (
-          <li key={uid}>
-            <span className="dot" style={m ? { background: m.colour } : undefined} />
-            {m?.displayName ?? '…'}
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 

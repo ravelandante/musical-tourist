@@ -716,7 +716,7 @@ button {
 
 /* Only where there's a real pointer: on touch, the inverted look would stick after a tap. */
 @media (hover: hover) {
-  button:where(:not(.link, .card-back)):hover:not(:disabled) {
+  button:where(:not(.link, .card-back, [aria-disabled='true'])):hover:not(:disabled) {
     background: var(--ink);
     color: var(--paper-raised);
   }
@@ -749,7 +749,8 @@ button.primary:hover:not(:disabled) {
   color: var(--on-accent);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -966,8 +967,48 @@ button.link {
   color: var(--ink-muted);
 }
 
-.turn-order .dot {
+.turn-order .dot,
+.reorder .dot {
   margin-right: 0.35rem;
+}
+
+/* A settings row being edited: its list, then Save and Cancel, across the whole row. */
+.settings-editor {
+  flex-basis: 100%;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reorder {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.reorder li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+}
+
+.reorder li + li {
+  border-top: 1px solid var(--line);
+}
+
+.move-buttons {
+  display: flex;
+  flex: none;
+  gap: 0.35rem;
+}
+
+.move-buttons button {
+  min-width: 2.5rem;
 }
 
 .deadline {

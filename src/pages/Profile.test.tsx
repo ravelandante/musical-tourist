@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CONFIG, PALETTE } from '@/domain'
 import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
 import type { Group } from '@/firebase/model'
+import { setTurnOrder, SettingsError } from '@/firebase/settings'
 import { MemberContext } from '@/session/MemberContext'
 import type { MemberWithId } from '@/session/useMembers'
 import { Profile } from './Profile'
@@ -17,6 +18,11 @@ vi.mock('@/firebase/membership', () => ({
   createInvite: vi.fn(),
   inviteUrl: vi.fn(),
   updateProfile: vi.fn(),
+}))
+
+vi.mock('@/firebase/settings', () => ({
+  setTurnOrder: vi.fn(),
+  SettingsError: class extends Error {},
 }))
 
 const members = new Map<string, MemberWithId>([
@@ -56,6 +62,7 @@ const card = () => screen.getByRole('region', { name: /Alice|Edit your details/ 
 
 beforeEach(() => {
   vi.mocked(updateProfile).mockReset()
+  vi.mocked(setTurnOrder).mockReset().mockResolvedValue(undefined)
 })
 
 describe('Profile', () => {
@@ -89,7 +96,7 @@ describe('Profile', () => {
       displayName: 'Ally',
       colour: PALETTE[2],
     })
-    expect(screen.getByRole('status')).toHaveTextContent('Saved.')
+    expect(within(card()).getByRole('status')).toHaveTextContent('Saved.')
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
   })
 
@@ -135,6 +142,46 @@ describe('Profile', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Bob', 'Alice'])
+  })
+
+  it('lets any member rearrange the turn order', async () => {
+    renderProfile('bob')
+    await userEvent.click(screen.getByRole('button', { name: 'Edit the turn order' }))
+    const editor = screen.getByRole('group', { name: 'Edit the turn order' })
+    expect(editor).toHaveTextContent('Bob still spins next')
+
+    const up = within(editor).getByRole('button', { name: 'Move Alice up' })
+    await userEvent.click(up)
+    expect(
+      within(editor)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([expect.stringContaining('Alice'), expect.stringContaining('Bob')])
+    expect(screen.getByText('Alice: 1 of 2')).toBeInTheDocument()
+
+    // At the top the button does nothing more, but keeps focus.
+    expect(up).toHaveAttribute('aria-disabled', 'true')
+    expect(up).toHaveFocus()
+    await userEvent.click(up)
+
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+    expect(setTurnOrder).toHaveBeenCalledWith('bob', ['alice', 'bob'])
+    expect(editor).not.toBeInTheDocument()
+  })
+
+  it('leaves the turn order alone on Cancel, and says why a save failed', async () => {
+    renderProfile('alice')
+    const edit = () => screen.getByRole('button', { name: 'Edit the turn order' })
+    await userEvent.click(edit())
+    await userEvent.click(screen.getByRole('button', { name: 'Move Bob down' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(setTurnOrder).not.toHaveBeenCalled()
+    expect(screen.getByRole('list', { name: 'Turn order' })).toHaveTextContent('BobAlice')
+
+    vi.mocked(setTurnOrder).mockRejectedValue(new SettingsError('The members have changed'))
+    await userEvent.click(edit())
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('The members have changed')
   })
 
   it('creates and copies an invite link', async () => {

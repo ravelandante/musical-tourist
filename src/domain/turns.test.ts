@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextSpinner } from '@/domain/turns'
+import { moveItem, nextSpinner, sameMembers } from '@/domain/turns'
 
 const MEMBERS = ['alice', 'bob', 'carol']
 
@@ -27,5 +27,27 @@ describe('nextSpinner', () => {
 
   it('throws for an empty group', () => {
     expect(() => nextSpinner([], null)).toThrow()
+  })
+})
+
+describe('moveItem', () => {
+  it('moves an item up or down, leaving the original alone', () => {
+    expect(moveItem(MEMBERS, 2, -1)).toEqual(['alice', 'carol', 'bob'])
+    expect(moveItem(MEMBERS, 0, 1)).toEqual(['bob', 'alice', 'carol'])
+    expect(MEMBERS).toEqual(['alice', 'bob', 'carol'])
+  })
+
+  it('changes nothing past either end', () => {
+    expect(moveItem(MEMBERS, 0, -1)).toEqual(MEMBERS)
+    expect(moveItem(MEMBERS, 2, 1)).toEqual(MEMBERS)
+  })
+})
+
+describe('sameMembers', () => {
+  it('ignores the order, but not who is in it', () => {
+    expect(sameMembers(['carol', 'alice', 'bob'], MEMBERS)).toBe(true)
+    expect(sameMembers(['alice', 'bob'], MEMBERS)).toBe(false)
+    expect(sameMembers(['alice', 'bob', 'dave'], MEMBERS)).toBe(false)
+    expect(sameMembers(['alice', 'bob', 'bob'], MEMBERS)).toBe(false)
   })
 })

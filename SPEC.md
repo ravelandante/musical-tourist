@@ -26,7 +26,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 
 ### Members
 - Any number of members (two at launch). Nothing is hard-coded to two.
-- **Turn order** is the join order and can be edited in settings.
+- **Turn order** is the join order, and any member can change it from Profile. Whoever is up next stays up next, and the new order carries on from them. The change is logged.
 - All members have equal powers in the game itself.
 - **Admins** (a list on the group, set by hand in the Firebase console and never from the app) also get an **Admin** page for correcting the current round: set who spins next, change the deadline (to any time from the spin to four weeks ahead, not only a Sunday; songs already in are re-marked on time or late against it), flip every card (before the deadline too) and reveal ratings early, or void the spin.
 

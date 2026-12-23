@@ -48,6 +48,12 @@ describe('describeActivity', () => {
     expect(line({ type: 'rate', actorId: 'sam', payload: {} })).toBe('Sam rated')
   })
 
+  it('describes a change of turn order', () => {
+    expect(line({ type: 'turn-order', actorId: 'sam', payload: {} })).toBe(
+      'Sam changed the turn order',
+    )
+  })
+
   it('falls back to the name lookup for unknown members', () => {
     expect(line({ type: 'rate', actorId: 'gone', payload: {} })).toBe('Someone rated')
   })

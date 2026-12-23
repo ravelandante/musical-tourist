@@ -85,6 +85,7 @@ describe('writing an entry', () => {
     await assertSucceeds(add('alice', entry('link-fix', {})))
     await assertSucceeds(add('alice', entry('flip', { ownerId: 'bob' })))
     await assertSucceeds(add('alice', entry('rate', {})))
+    await assertSucceeds(add('alice', entry('turn-order', {})))
   })
 
   it('refuses non-members', async () => {

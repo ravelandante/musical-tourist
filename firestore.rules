@@ -522,6 +522,22 @@ service cloud.firestore {
       return get(roundPath(g, r)).data.ratingsRevealed || !isCurrentRound(g, r);
     }
 
+    // --- Settings --------------------------------------------------------------------------
+    // Each is one transaction: the group change, plus an entry in the current round's log when
+    // there is a round.
+
+    // The turn order, changed by any member: the same members, in another order. Whoever is up
+    // next stays up next, and the new order carries on from them.
+    function reordersTurns(g) {
+      let before = resource.data.memberIds;
+      let after = request.resource.data.memberIds;
+      return isMember(g)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+        && after is list
+        && after.size() == before.size()
+        && after.hasAll(before);
+    }
+
     // --- Activity log ----------------------------------------------------------------------
     // One entry per action, written in the action's own transaction. The rules check each
     // entry's shape, not that it pairs with a real action: members trust each other's log.
@@ -537,7 +553,7 @@ service cloud.firestore {
           && p.late is bool)
         || (type == 'flip' && p.keys().hasOnly(['ownerId']) && p.keys().hasAll(['ownerId'])
           && p.ownerId is string)
-        || (type in ['late-edit', 'link-fix', 'rate'] && p.keys().size() == 0)
+        || (type in ['late-edit', 'link-fix', 'rate', 'turn-order'] && p.keys().size() == 0)
         || (type == 'next-spinner' && p.keys().hasOnly(['from', 'to'])
           && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
         || (type == 'deadline' && p.keys().hasOnly(['from', 'to'])
@@ -684,7 +700,7 @@ service cloud.firestore {
     match /groups/{g} {
       allow read: if isMember(g);
       allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
-        || setsNextSpinner(g) || voidsRound(g);
+        || setsNextSpinner(g) || voidsRound(g) || reordersTurns(g);
 
       match /rounds/{r} {
         allow read: if isMember(g);

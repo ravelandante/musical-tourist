@@ -13,6 +13,8 @@ export interface ActivityPayloads {
   flip: { ownerId: string }
   /** The member's first save of their ratings (later edits aren't logged). */
   rate: Record<string, never>
+  /** A member changed the turn order. */
+  'turn-order': Record<string, never>
   /** An admin chose who spins next, in place of `from`. */
   'next-spinner': { from: string; to: string }
   /** An admin moved the deadline. Times in epoch milliseconds. */
@@ -62,6 +64,8 @@ export function describeActivity(
         : `${who} flipped ${name(entry.payload.ownerId)}’s card`
     case 'rate':
       return `${who} rated`
+    case 'turn-order':
+      return `${who} changed the turn order`
     case 'next-spinner':
       return `${who} made ${name(entry.payload.to)} the next spinner, instead of ${name(entry.payload.from)}`
     case 'deadline':
