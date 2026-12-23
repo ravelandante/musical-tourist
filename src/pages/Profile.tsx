@@ -7,6 +7,7 @@ import { isAdmin } from '@/firebase/model'
 import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { ColourPicker } from './ColourPicker'
+import { FieldLabel } from './FieldLabel'
 import { initialOf } from './format'
 import type { Members } from './RoundSongs'
 import { usePageTitle } from './usePageTitle'
@@ -164,12 +165,24 @@ function IdCard({
           </form>
         ) : (
           <div className="id-card-details">
+            <p className="ticket-label" aria-hidden="true">
+              <FieldLabel n={1}>Name</FieldLabel>
+            </p>
             <h2 id="id-card-name">{savedName || '…'}</h2>
-            <dl className="facts">
-              <dt>Member since</dt>
+            <dl>
+              <dt className="ticket-label">
+                <FieldLabel n={2}>Member since</FieldLabel>
+              </dt>
               <dd>{since}</dd>
+              {email && (
+                <>
+                  <dt className="ticket-label">
+                    <FieldLabel n={3}>Email</FieldLabel>
+                  </dt>
+                  <dd>{email}</dd>
+                </>
+              )}
             </dl>
-            {email && <p className="id-card-email">{email}</p>}
             <button ref={editButton} type="button" onClick={open}>
               Edit
             </button>

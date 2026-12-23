@@ -47,8 +47,15 @@ describe('RoundTicket', () => {
   it('names the round, who spun it, what it was re-rolled from and the time left', () => {
     renderTicket(round())
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Round 7: 🇵🇪Peru')
-    expect(screen.getByText(/Spun by Ann · re-rolled from 🇹🇩 Chad/)).toBeInTheDocument()
+    expect(screen.getByText('Ann · re-rolled from 🇹🇩 Chad')).toBeInTheDocument()
     expect(screen.getByText('Due in 2 days')).toBeInTheDocument()
+  })
+
+  it('numbers its fields for show only', () => {
+    const { container } = renderTicket(round())
+    const numbers = [...container.querySelectorAll('.field-number')]
+    expect(numbers.map((n) => n.textContent)).toEqual(['1', '2', '3', '4', '5'])
+    for (const n of numbers) expect(n.closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it("shows who's checked in on the stub, late ones included", () => {

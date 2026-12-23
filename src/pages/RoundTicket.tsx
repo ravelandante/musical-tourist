@@ -4,14 +4,15 @@ import { allCardsFlipped, submissionSummary, timeLeft } from '@/domain'
 import type { Round } from '@/firebase/model'
 import type { MemberWithId } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
+import { FieldLabel } from './FieldLabel'
 import { countryLabel, formatTime } from './format'
 import { Stamp } from './Stamp'
 
 const STATE_TEXT = { 'on-time': 'in', late: 'in, late', pending: 'not yet' } as const
 
 /**
- * The round as a travel ticket: where to (the page's heading), who spun it and the deadline;
- * a stub of who's checked in; the turn order along the foot. A stamp lands on it once every
+ * The round as a travel ticket, its fields numbered like a passport's: where to (the page's
+ * heading), who spun it and the deadline; a stub of who's checked in; the turn order below. A stamp lands on it once every
  * card is flipped, in place of the check-in count. A past round's ticket (in the Journal) is
  * always stamped, gives the deadline as a plain date and leaves out the turn order.
  */
@@ -46,7 +47,12 @@ export function RoundTicket({
   return (
     <section className="ticket" aria-labelledby="round-heading" data-visited={visited}>
       <div className="ticket-main">
-        <p className="ticket-label">Round {round.number}</p>
+        <p className="ticket-label ticket-number" aria-hidden="true">
+          Round {round.number}
+        </p>
+        <p className="ticket-label" aria-hidden="true">
+          <FieldLabel n={1}>Country</FieldLabel>
+        </p>
         <h1 id="round-heading" className="ticket-title">
           <span className="visually-hidden">Round {round.number}: </span>
           {country && (
@@ -57,13 +63,20 @@ export function RoundTicket({
           {country?.name ?? round.country}
         </h1>
         <p className="ticket-meta">
-          Spun by {name(round.spinnerId)}
-          {round.rerolls.length > 0 &&
-            ` · re-rolled from ${round.rerolls.map(countryLabel).join(', ')}`}
+          <span className="ticket-label">
+            <FieldLabel n={2}>Spun by</FieldLabel>
+          </span>{' '}
+          <span>
+            {name(round.spinnerId)}
+            {round.rerolls.length > 0 &&
+              ` · re-rolled from ${round.rerolls.map(countryLabel).join(', ')}`}
+          </span>
         </p>
         {reroll}
         <p className="ticket-deadline">
-          <span className="ticket-label">Deadline</span>
+          <span className="ticket-label">
+            <FieldLabel n={3}>Deadline</FieldLabel>
+          </span>{' '}
           <span>{formatTime(deadline, tz)}</span>
           {!past && (
             <span className="note">
@@ -85,7 +98,7 @@ export function RoundTicket({
           </div>
         )}
         <p className="ticket-label" id="checkin-heading">
-          Checked in
+          <FieldLabel n={4}>Checked in</FieldLabel>
         </p>
         <p className="ticket-count">
           {inCount}
@@ -111,21 +124,26 @@ export function RoundTicket({
       </div>
 
       {!past && (
-        <ol className="itinerary" aria-label="Turn order">
-          {memberIds.map((uid) => {
-            const role =
-              uid === nextSpinnerId ? 'next' : uid === round.spinnerId ? 'spun' : undefined
-            return (
-              <li key={uid} data-role={role}>
-                <span className="dot" style={{ background: colour(uid) }} />
-                {name(uid)}
-                {role && (
-                  <span className="itinerary-role">{role === 'next' ? 'next' : 'spun'}</span>
-                )}
-              </li>
-            )
-          })}
-        </ol>
+        <div className="itinerary">
+          <p className="ticket-label" id="turn-order-heading">
+            <FieldLabel n={5}>Turn order</FieldLabel>
+          </p>
+          <ol aria-labelledby="turn-order-heading">
+            {memberIds.map((uid) => {
+              const role =
+                uid === nextSpinnerId ? 'next' : uid === round.spinnerId ? 'spun' : undefined
+              return (
+                <li key={uid} data-role={role}>
+                  <span className="dot" style={{ background: colour(uid) }} />
+                  {name(uid)}
+                  {role && (
+                    <span className="itinerary-role">{role === 'next' ? 'next' : 'spun'}</span>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       )}
     </section>
   )
