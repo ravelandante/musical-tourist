@@ -1704,6 +1704,83 @@ button.map-chip {
   text-align: left;
 }
 
+/* Stats: a hero row of headline figures, then one card per section, two columns on laptops. */
+.page-stats {
+  max-width: 64rem;
+}
+
+.stats-hero {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.stats-hero > div {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+
+.stats-hero dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stats-hero dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-hero-top {
+  grid-column: 1 / -1;
+}
+
+.stats-hero-top dd {
+  font-size: 1.15rem;
+}
+
+.stats-hero-top dd span {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.stats-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.stats-card {
+  min-width: 0;
+  padding: 0.25rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 48rem) {
+  .stats-hero {
+    grid-template-columns: repeat(4, 1fr) 2fr;
+  }
+
+  .stats-hero-top {
+    grid-column: auto;
+  }
+
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
+  }
+}
+
 /* Admin: a round's state as label / value pairs. */
 .facts {
   display: grid;

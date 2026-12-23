@@ -187,7 +187,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
 39. ✅ **Map:**
     - Full-bleed, with floating controls: the Ratings | Route toggle (and ▶ Play), a counter chip ("23 / 231 · 4 / 6 continents") and a Key chip that opens the legend.
     - The country panel as a bottom sheet on phones and a side drawer on laptops, linking to the Journal's round pages.
-40. **Stats dashboard:**
+40. ✅ **Stats dashboard:**
     - A segmented "2027 | All time" filter and a hero row of headline figures.
     - One card per section: Top 5, Head to head, Coverage, Discovery, Reliability. No new stats.
 41. **Profile:**

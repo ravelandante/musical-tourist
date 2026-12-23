@@ -105,6 +105,37 @@ describe('Stats', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading')
   })
 
+  it('labels the filter with the season', () => {
+    renderStats()
+    const period = screen.getByRole('group', { name: 'Period' })
+    expect(within(period).getByRole('button', { name: String(SEASON) })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('leads with the headline figures', () => {
+    renderStats()
+    const hero = screen.getByText('Places').closest('dl')!
+    expect(hero).toHaveAccessibleName('Headline figures')
+    expect(hero).toHaveTextContent(/Places2 \/ \d+/)
+    expect(hero).toHaveTextContent(/Continents2 \/ \d+/)
+    expect(hero).toHaveTextContent('Rounds3')
+    expect(hero).toHaveTextContent('Songs4')
+    expect(hero).toHaveTextContent('Top song5.0 ★ Ça plane pour moi · 🇫🇷')
+  })
+
+  it('puts one card per section in order', () => {
+    renderStats()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Top 5',
+      'Head to head',
+      'Coverage',
+      'Discovery',
+      'Reliability',
+    ])
+  })
+
   it('shows coverage by continent', () => {
     renderStats()
     const coverage = section('Coverage')
