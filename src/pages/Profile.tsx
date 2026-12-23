@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { cleanDisplayName, defaultColour, INVITE_LIFETIME_DAYS, MAX_NAME_LENGTH } from '@/domain'
 import { signOut } from '@/firebase/auth'
@@ -7,8 +7,11 @@ import { isAdmin } from '@/firebase/model'
 import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { ColourPicker } from './ColourPicker'
+import { initialOf } from './format'
+import type { Members } from './RoundSongs'
 import { usePageTitle } from './usePageTitle'
 
+/** Your passport ID card, edited in place, then a list of settings rows. */
 export function Profile() {
   usePageTitle('Profile')
   const { user, group } = useMember()
@@ -20,38 +23,86 @@ export function Profile() {
       {members === null ? (
         <p role="status">Loading…</p>
       ) : (
-        <ProfileForm uid={user.uid} me={members.get(user.uid)} fallbackName={user.displayName} />
+        <IdCard
+          uid={user.uid}
+          me={members.get(user.uid)}
+          fallbackName={user.displayName}
+          email={user.email}
+          timezone={group.timezone}
+        />
       )}
-      <Invites uid={user.uid} />
-      {isAdmin(group, user.uid) && (
-        <section aria-labelledby="admin-heading">
-          <h2 id="admin-heading">Admin</h2>
-          <p>
-            <Link to="/admin">Correct the current round</Link>: the next spinner, the deadline,
-            reveals, or voiding the spin.
-          </p>
-        </section>
-      )}
-      <h2>Account</h2>
-      <p>Signed in as {user.email}</p>
-      <button onClick={() => signOut()}>Sign out</button>
+      <ul className="settings" aria-label="Settings">
+        <li>
+          <Invites uid={user.uid} />
+        </li>
+        <li className="settings-row">
+          <div>
+            <h2>Turn order</h2>
+            <TurnOrder memberIds={group.memberIds} members={members} />
+          </div>
+        </li>
+        {isAdmin(group, user.uid) && (
+          <li className="settings-row">
+            <div>
+              <h2>Admin</h2>
+              <p className="note">The next spinner, the deadline, reveals, or voiding the spin.</p>
+            </div>
+            <Link to="/admin">Correct the current round</Link>
+          </li>
+        )}
+        <li className="settings-row">
+          <div>
+            <h2>Sign out</h2>
+            <p className="note">Signed in as {user.email}</p>
+          </div>
+          <button onClick={() => signOut()}>Sign out</button>
+        </li>
+      </ul>
     </main>
   )
 }
 
-function ProfileForm({
+function IdCard({
   uid,
   me,
   fallbackName,
+  email,
+  timezone,
 }: {
   uid: string
   me: MemberWithId | undefined
   fallbackName: string | null
+  email: string | null
+  timezone: string
 }) {
-  const [name, setName] = useState(me?.displayName ?? fallbackName ?? '')
-  const [colour, setColour] = useState(me?.colour ?? defaultColour(uid))
+  const savedName = me?.displayName ?? fallbackName ?? ''
+  const savedColour = me?.colour ?? defaultColour(uid)
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(savedName)
+  const [colour, setColour] = useState(savedColour)
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const editButton = useRef<HTMLButtonElement>(null)
   const cleanName = cleanDisplayName(name)
+  const since = me?.joinedAt
+    ? new Intl.DateTimeFormat(undefined, {
+        month: 'long',
+        year: 'numeric',
+        timeZone: timezone,
+      }).format(me.joinedAt.toDate())
+    : '–'
+
+  function open() {
+    setName(savedName)
+    setColour(savedColour)
+    setStatus('idle')
+    setEditing(true)
+  }
+
+  function close() {
+    setEditing(false)
+    // Wait for the Edit button to come back before handing it focus.
+    requestAnimationFrame(() => editButton.current?.focus())
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -60,38 +111,91 @@ function ProfileForm({
     try {
       await updateProfile(uid, { displayName: cleanName, colour })
       setStatus('saved')
+      close()
     } catch {
       setStatus('error')
     }
   }
 
+  const shownName = editing ? name : savedName
+  const shownColour = editing ? colour : savedColour
+
   return (
-    <form onSubmit={save}>
-      <label>
-        Name
-        <input
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value)
-            setStatus('idle')
-          }}
-          maxLength={MAX_NAME_LENGTH}
-          required
-        />
-      </label>
-      <ColourPicker
-        value={colour}
-        onChange={(c) => {
-          setColour(c)
-          setStatus('idle')
-        }}
-      />
-      <button type="submit" disabled={!cleanName || status === 'saving'}>
-        Save
-      </button>
-      {status === 'saved' && <p role="status">Saved.</p>}
-      {status === 'error' && <p role="alert">Couldn't save. Please try again.</p>}
-    </form>
+    <section className="id-card" aria-labelledby="id-card-name">
+      <p className="ticket-label">Passport · member</p>
+      <div className="id-card-main">
+        <span className="avatar id-card-avatar" style={{ background: shownColour }} aria-hidden>
+          {initialOf(shownName)}
+        </span>
+        {editing ? (
+          <form onSubmit={save} className="id-card-form">
+            <h2 id="id-card-name" className="visually-hidden">
+              Edit your details
+            </h2>
+            <label>
+              Name
+              <input
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setStatus('idle')
+                }}
+                maxLength={MAX_NAME_LENGTH}
+                required
+                autoFocus
+              />
+            </label>
+            <ColourPicker
+              value={colour}
+              onChange={(c) => {
+                setColour(c)
+                setStatus('idle')
+              }}
+            />
+            <div className="id-card-actions">
+              <button type="submit" disabled={!cleanName || status === 'saving'}>
+                Save
+              </button>
+              <button type="button" onClick={close} disabled={status === 'saving'}>
+                Cancel
+              </button>
+            </div>
+            {status === 'error' && <p role="alert">Couldn't save. Please try again.</p>}
+          </form>
+        ) : (
+          <div className="id-card-details">
+            <h2 id="id-card-name">{savedName || '…'}</h2>
+            <dl className="facts">
+              <dt>Member since</dt>
+              <dd>{since}</dd>
+            </dl>
+            {email && <p className="id-card-email">{email}</p>}
+            <button ref={editButton} type="button" onClick={open}>
+              Edit
+            </button>
+          </div>
+        )}
+      </div>
+      <p role="status" className="visually-hidden">
+        {status === 'saved' ? 'Saved.' : ''}
+      </p>
+    </section>
+  )
+}
+
+function TurnOrder({ memberIds, members }: { memberIds: string[]; members: Members }) {
+  return (
+    <ol className="turn-order" aria-label="Turn order">
+      {memberIds.map((uid) => {
+        const m = members?.get(uid)
+        return (
+          <li key={uid}>
+            <span className="dot" style={m ? { background: m.colour } : undefined} />
+            {m?.displayName ?? '…'}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -121,27 +225,32 @@ function Invites({ uid }: { uid: string }) {
   }
 
   return (
-    <section>
-      <h2>Invite someone</h2>
-      <p>
-        Each link works once and expires after {INVITE_LIFETIME_DAYS} days. New members join at the
-        end of the turn order.
-      </p>
-      <button onClick={create} disabled={busy}>
-        {link ? 'Create another link' : 'Create invite link'}
-      </button>
-      {error && <p role="alert">Couldn't create an invite. Please try again.</p>}
-      {link && (
-        <p className="invite-link">
-          <input
-            readOnly
-            value={link}
-            aria-label="Invite link"
-            onFocus={(e) => e.target.select()}
-          />
-          <button onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+    <details className="settings-row settings-fold">
+      <summary>
+        <h2>Invite someone</h2>
+        <span className="note">A one-time link</span>
+      </summary>
+      <div className="settings-fold-body">
+        <p>
+          Each link works once and expires after {INVITE_LIFETIME_DAYS} days. New members join at
+          the end of the turn order.
         </p>
-      )}
-    </section>
+        <button onClick={create} disabled={busy}>
+          {link ? 'Create another link' : 'Create invite link'}
+        </button>
+        {error && <p role="alert">Couldn't create an invite. Please try again.</p>}
+        {link && (
+          <p className="invite-link">
+            <input
+              readOnly
+              value={link}
+              aria-label="Invite link"
+              onFocus={(e) => e.target.select()}
+            />
+            <button onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          </p>
+        )}
+      </div>
+    </details>
   )
 }

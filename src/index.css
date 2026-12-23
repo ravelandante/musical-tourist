@@ -624,6 +624,155 @@ button.link {
   min-width: 0;
 }
 
+/* Profile: a passport ID card, then settings rows. */
+.id-card {
+  position: relative;
+  margin: 1rem 0 1.5rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.id-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 10px,
+    transparent 10px 15px,
+    var(--airmail-blue) 15px 25px,
+    transparent 25px 30px
+  );
+}
+
+.id-card-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin-top: 0.5rem;
+}
+
+.id-card-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 2rem;
+  font-family: var(--font-display);
+  box-shadow:
+    0 0 0 3px var(--paper-raised),
+    0 0 0 4.5px var(--line-strong);
+}
+
+.id-card-details h2 {
+  margin: 0 0 0.4rem;
+}
+
+.id-card-details .facts {
+  margin-bottom: 0.5rem;
+}
+
+.id-card-email {
+  margin: 0 0 0.75rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.id-card-form {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.id-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.settings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+}
+
+.settings-row h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.settings-row .note {
+  margin: 0.15rem 0 0;
+}
+
+.settings-fold {
+  display: block;
+}
+
+.settings-fold summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+}
+
+.settings-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-fold summary::after {
+  content: '▸';
+  color: var(--ink-muted);
+}
+
+.settings-fold[open] summary::after {
+  content: '▾';
+}
+
+.settings-fold-body {
+  padding-top: 0.5rem;
+}
+
+.turn-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0;
+}
+
+.turn-order li + li::before {
+  content: '→';
+  margin: 0 0.5rem;
+  color: var(--ink-muted);
+}
+
+.turn-order .dot {
+  margin-right: 0.35rem;
+}
+
 .deadline {
   display: grid;
   gap: 0.25rem;

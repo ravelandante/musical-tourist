@@ -190,7 +190,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
 40. ✅ **Stats dashboard:**
     - A segmented "2027 | All time" filter and a hero row of headline figures.
     - One card per section: Top 5, Head to head, Coverage, Discovery, Reliability. No new stats.
-41. **Profile:**
+41. ✅ **Profile:**
     - A passport ID card: name, colour and "member since", edited in place.
     - Settings rows: Invite someone, Turn order (with step 28), Admin (admins only), Sign out.
 42. **Page transitions:** the View Transitions API between tabs and into round pages (a stamp grows into its round's ticket), with an instant fallback and none under reduced motion.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
+import { initialOf } from './format'
 
 /** Small line icons, drawn on a 24-unit grid in the current text colour. */
 const ICON: Record<string, ReactNode> = {
@@ -72,7 +73,7 @@ export function SiteHeader({ me }: { me?: HeaderMe }) {
         </nav>
         <NavLink to="/profile" className="avatar-link" aria-label="Profile">
           <span className="avatar" style={me ? { background: me.colour } : undefined}>
-            {me ? initial(me.name) : ''}
+            {me ? initialOf(me.name) : ''}
           </span>
         </NavLink>
       </div>
@@ -86,8 +87,4 @@ export function MemberSiteHeader() {
   const me = useMembers()?.get(user.uid)
   const name = me?.displayName ?? user.displayName ?? ''
   return <SiteHeader me={me ? { name, colour: me.colour } : undefined} />
-}
-
-function initial(name: string): string {
-  return Array.from(name.trim())[0]?.toUpperCase() ?? '?'
 }

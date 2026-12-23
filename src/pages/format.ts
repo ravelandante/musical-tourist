@@ -35,3 +35,8 @@ export function formatShortTime(date: Date): string {
 export function listNames(names: string[]): string {
   return new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
 }
+
+/** The first letter of a name, for an avatar. */
+export function initialOf(name: string): string {
+  return Array.from(name.trim())[0]?.toUpperCase() ?? '?'
+}
