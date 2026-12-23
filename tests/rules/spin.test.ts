@@ -159,7 +159,10 @@ describe('the first spin', () => {
 
   it('stamps the server time and season', async () => {
     await assertFails(
-      spinBatch(dbAs(env, 'alice'), 'alice', { round: { spunAt: Timestamp.now() } }),
+      spinBatch(dbAs(env, 'alice'), 'alice', {
+        // Not now(), which can land on the server's own millisecond.
+        round: { spunAt: Timestamp.fromMillis(Date.now() - 1000) },
+      }),
     )
     await assertFails(spinBatch(dbAs(env, 'alice'), 'alice', { round: { season: SEASON - 1 } }))
   })

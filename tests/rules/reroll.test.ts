@@ -206,7 +206,9 @@ describe('the writes', () => {
     const db = alice()
     await assertFails(rerollBatch(db, { round: { deadline: Timestamp.now() } }))
     await assertFails(rerollBatch(db, { round: { rerolls: [] } }))
-    await assertFails(rerollBatch(db, { round: { lastRerolledAt: Timestamp.now() } }))
+    // Not now(), which can land on the server's own millisecond.
+    const clientTime = Timestamp.fromMillis(Date.now() - 1000)
+    await assertFails(rerollBatch(db, { round: { lastRerolledAt: clientTime } }))
   })
 
   it('count exactly one re-roll and reject the old country', async () => {
