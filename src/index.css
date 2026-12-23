@@ -197,6 +197,71 @@ a:hover {
   padding: 0 1rem 3rem;
 }
 
+/* Signed out: the passport is closed, and its cover fills the screen. */
+.cover {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: 2rem 1rem;
+  background: var(--cover);
+  color: var(--cover-ink);
+  text-align: center;
+}
+
+.cover > * {
+  margin: 0;
+}
+
+.cover h1 {
+  font-size: clamp(1.4rem, 7vw, 2.25rem);
+  letter-spacing: 0.08em;
+}
+
+.cover-emblem {
+  width: min(11rem, 50vw);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+.cover-kind {
+  font-size: 1.35rem;
+  letter-spacing: 0.3em;
+  /* The last letter's spacing would pull it off centre. */
+  margin-right: -0.3em;
+  text-transform: uppercase;
+}
+
+.cover-tagline {
+  color: var(--cover-ink-muted);
+}
+
+.cover button {
+  padding-inline: 1.25rem;
+  border-color: var(--cover-ink);
+  background: none;
+  color: var(--cover-ink);
+}
+
+@media (hover: hover) {
+  .cover button:hover:not(:disabled) {
+    background: var(--cover-ink);
+    color: var(--cover);
+  }
+}
+
+.cover :focus-visible {
+  outline-color: var(--cover-ink);
+}
+
+/* The usual red is too dark on navy. */
+.cover [role='alert'] {
+  color: #ffb3a8;
+}
+
 /* The header: a slim passport cover band, gold on navy. */
 .site-header {
   background: var(--cover);
@@ -796,7 +861,7 @@ button.link {
 }
 
 .id-card-details h2 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.5rem;
 }
 
 .id-card-details {
@@ -2122,7 +2187,7 @@ button.map-chip {
 /* A field's number, as printed beside the labels in a passport. */
 .field-number {
   margin-right: 0.5em;
-  color: var(--accent);
+  color: var(--link);
 }
 
 /*
@@ -2169,7 +2234,7 @@ button.map-chip {
 }
 
 .ticket-title {
-  margin: 0.1rem 0 0.2rem;
+  margin: 0.1rem 0 0.8rem;
   font-size: clamp(1.5rem, 6.5vw, 2.5rem);
   line-height: 1.1;
   overflow-wrap: break-word;
