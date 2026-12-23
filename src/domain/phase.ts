@@ -8,8 +8,8 @@ export type HomePhase =
   | { kind: 'spin' }
   /** The spin is unlocked (or there's no round yet) and someone else spins next. */
   | { kind: 'wait-spin'; spinner: string }
-  /** Your song isn't in. `late`: the deadline has passed, so it will count as late. */
-  | { kind: 'submit'; late: boolean }
+  /** Your song isn't in, whether or not the deadline has passed. */
+  | { kind: 'submit' }
   /** Your song is in and the deadline hasn't passed; these members, if any, are still to submit. */
   | { kind: 'checked-in'; pending: string[] }
   /** The deadline has passed, and this many cards are still face down. */
@@ -64,7 +64,7 @@ export function homePhase({ round, me, nextSpinnerId, memberIds, now }: PhaseInp
   const pastDeadline = flipsOpen(round.deadline, now)
 
   if (!spinUnlocked(round, now)) {
-    if (!submitted) return { kind: 'submit', late: pastDeadline }
+    if (!submitted) return { kind: 'submit' }
     if (!pastDeadline) {
       const pending = memberIds.filter((uid) => !(uid in round.submissionStatus))
       return { kind: 'checked-in', pending }
@@ -73,7 +73,7 @@ export function homePhase({ round, me, nextSpinnerId, memberIds, now }: PhaseInp
     return { kind: 'present', faceDown: faceDown.length }
   }
 
-  if (!submitted) return { kind: 'submit', late: pastDeadline }
+  if (!submitted) return { kind: 'submit' }
   const count = songsToRate(round, memberIds, me)
   return count > 0 ? { kind: 'rate', count } : next
 }

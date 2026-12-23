@@ -30,9 +30,9 @@ describe('homePhase', () => {
     expect(phase({})).toEqual({ kind: 'wait-spin', spinner: 'bob' })
   })
 
-  it('asks for your song until it is in, and says when it will be late', () => {
-    expect(phase({ round: round([]) })).toEqual({ kind: 'submit', late: false })
-    expect(phase({ round: round(['bob']), now: after })).toEqual({ kind: 'submit', late: true })
+  it('asks for your song until it is in, past the deadline too', () => {
+    expect(phase({ round: round([]) })).toEqual({ kind: 'submit' })
+    expect(phase({ round: round(['bob']), now: after })).toEqual({ kind: 'submit' })
   })
 
   it('checks you in while others are still to submit before the deadline', () => {
@@ -81,7 +81,7 @@ describe('homePhase', () => {
   it('still takes a late song, from the next spinner too', () => {
     const r = round(['bob', 'cat'], ['bob', 'cat'])
     for (const nextSpinnerId of ['ann', 'cat']) {
-      expect(phase({ round: r, now: after, nextSpinnerId })).toEqual({ kind: 'submit', late: true })
+      expect(phase({ round: r, now: after, nextSpinnerId })).toEqual({ kind: 'submit' })
     }
   })
 })
