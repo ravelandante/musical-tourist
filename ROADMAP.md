@@ -221,7 +221,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - The content scrolls in its own area above the tab bar, so the browser's toolbar stays put and the bar doesn't jump.
     - The map and short pages don't scroll at all.
     - New pages open at the top; Back, Forward and reload return to where you were.
-50. **Momentum on the globe:** it glides on after a flick and slows to a stop. A touch stops it, and there's none under reduced motion.
+50. ✅ **Momentum on the globe:** it glides on after a flick and slows to a stop. A touch stops it, and there's none under reduced motion.
 
 ## Later (unscheduled)
 

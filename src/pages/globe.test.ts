@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampZoom, dragged, partWay } from './globe'
+import { clampZoom, dragged, flick, glided, partWay } from './globe'
 
 describe('dragged', () => {
   it('follows the pointer: right brings the west into view, down the north', () => {
@@ -33,6 +33,24 @@ describe('partWay', () => {
   it('takes the short way over the date line', () => {
     expect(partWay([170, 0], [-170, 0], 0.25)[0]).toBeCloseTo(172.5)
     expect(partWay([170, 0], [-170, 0], 1)[0]).toBeCloseTo(-170)
+  })
+})
+
+describe('gliding', () => {
+  it('ignores a barely moving release, and caps a hard flick without turning it', () => {
+    expect(flick([0.01, 0])).toBeNull()
+    expect(flick([1, 0.5])).toEqual([1, 0.5])
+    const [vx, vy] = flick([30, 40])!
+    expect(Math.hypot(vx, vy)).toBeCloseTo(2.5)
+    expect(vy / vx).toBeCloseTo(4 / 3)
+  })
+
+  it('starts at the speed it was let go at, then slows to a stop', () => {
+    expect(glided([1, 0], 0)).toEqual({ by: [0, 0], done: false })
+    expect(glided([1, 0], 10).by[0]).toBeCloseTo(9.75, 1)
+    const late = glided([1, 0], 2000)
+    expect(late.done).toBe(true)
+    expect(late.by[0]).toBeCloseTo(200, 0)
   })
 })
 

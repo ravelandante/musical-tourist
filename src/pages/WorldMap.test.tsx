@@ -125,7 +125,8 @@ describe('WorldMap', () => {
     const chad = screen.getByRole('button', { name: 'Chad' })
     fireEvent.pointerDown(chad, { pointerId: 1, clientX: 700, clientY: 300 })
     for (const clientX of [400, 100]) fireEvent.pointerMove(svg, { pointerId: 1, clientX })
-    fireEvent.pointerUp(svg, { pointerId: 1 })
+    // Without a flick at the end, so the globe stays where it's left.
+    fireEvent.pointerCancel(svg, { pointerId: 1 })
     fireEvent.click(chad, { detail: 1 })
     expect(outline('New Zealand')).toBeTruthy()
     expect(onSelect).not.toHaveBeenCalled()
@@ -170,6 +171,42 @@ describe('WorldMap', () => {
     vi.spyOn(place, 'matches').mockImplementation((selector) => selector === ':focus-visible')
     act(() => place.focus())
     await waitFor(() => expect(outline('New Zealand')).toBeTruthy(), { timeout: 2000 })
+  })
+
+  describe('after a flick', () => {
+    const flick = (svg: Element) => {
+      fireEvent.pointerDown(svg, { pointerId: 1, clientX: 400, clientY: 300 })
+      for (const clientX of [390, 370, 350])
+        fireEvent.pointerMove(svg, { pointerId: 1, clientX, clientY: 300 })
+      fireEvent.pointerUp(svg, { pointerId: 1, clientX: 350, clientY: 300 })
+    }
+    const frames = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
+
+    it('glides on until it is caught, by a tap that selects nothing', async () => {
+      const { container, onSelect } = renderMap()
+      const chad = screen.getByRole('button', { name: 'Chad' })
+      flick(container.querySelector('svg')!)
+      const released = outline('Chad')
+      await waitFor(() => expect(outline('Chad')).not.toBe(released))
+
+      fireEvent.pointerDown(chad, { pointerId: 2, clientX: 400, clientY: 300 })
+      fireEvent.pointerUp(chad, { pointerId: 2, clientX: 400, clientY: 300 })
+      fireEvent.click(chad, { detail: 1 })
+      const caught = outline('Chad')
+      await frames(80)
+      expect(outline('Chad')).toBe(caught)
+      expect(onSelect).not.toHaveBeenCalled()
+    })
+
+    it('stays put when motion is reduced', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }))
+      const { container } = renderMap()
+      flick(container.querySelector('svg')!)
+      const released = outline('Chad')
+      await frames(80)
+      expect(outline('Chad')).toBe(released)
+      vi.unstubAllGlobals()
+    })
   })
 
   it('says so when the map file cannot be loaded', async () => {

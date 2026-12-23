@@ -32,6 +32,27 @@ export function partWay([lon, lat]: Point, to: Point, part: number): Point {
   return [wrap(lon + wrap(to[0] - lon) * eased), lat + (to[1] - lat) * eased]
 }
 
+/** How quickly a glide dies away, in ms: it covers this many ms' worth of its starting speed. */
+const GLIDE_MS = 200
+/** Speeds in pixels per ms: a harder flick counts as the top one, and a glide ends at the lowest. */
+const TOP_SPEED = 2.5
+const LOWEST_SPEED = 0.02
+
+/** The velocity a flick sets the globe gliding at, in pixels per ms, or null if it's too slow. */
+export function flick([vx, vy]: [number, number]): [number, number] | null {
+  const speed = Math.hypot(vx, vy)
+  if (speed <= LOWEST_SPEED) return null
+  const cap = Math.min(1, TOP_SPEED / speed)
+  return [vx * cap, vy * cap]
+}
+
+/** How far a glide has gone after this long, in pixels, and whether it has stopped. */
+export function glided([vx, vy]: [number, number], ms: number): { by: Point; done: boolean } {
+  const left = Math.exp(-ms / GLIDE_MS)
+  const far = GLIDE_MS * (1 - left)
+  return { by: [vx * far, vy * far], done: Math.hypot(vx, vy) * left < LOWEST_SPEED }
+}
+
 /** A longitude brought back between -180 and 180. */
 function wrap(lon: number): number {
   return ((((lon + 180) % 360) + 360) % 360) - 180

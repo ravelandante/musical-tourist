@@ -22,7 +22,7 @@ import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import { countries, countriesByCode, type Country } from '@/data/countries'
 import { scoreStep, type CountryScore, type Route, type RoutePlace } from '@/domain'
-import { clampZoom, dragged, MIN_ZOOM, partWay, type Point } from './globe'
+import { clampZoom, dragged, flick, glided, MIN_ZOOM, partWay, type Point } from './globe'
 import { reducedMotion } from './motion'
 
 /** Served from public/; built by `npm run build:countries`. */
@@ -36,6 +36,8 @@ const MARGIN = 12
 const START_CENTER: Point = [12, 12]
 /** How far a pointer moves, in pixels, before it's a drag rather than a tap. */
 const DRAG_THRESHOLD = 4
+/** How much of a drag's end, in ms, sets the speed the globe glides on at. */
+const FLICK_MS = 100
 /** How long the globe takes to turn to a place, unless told. */
 const TURN_MS = 600
 
@@ -90,7 +92,7 @@ export function WorldMap(props: Props) {
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [lon, lat] = turned ?? start
   const radius = Math.max(1, Math.min(width, height) / 2 - MARGIN) * zoom
-  const { turnTo, stopTurning } = useTurning([lon, lat], setTurned)
+  const { turnTo, glide, stopTurning } = useTurning([lon, lat], setTurned)
   useEffect(() => {
     const label = facing && countriesByCode.get(facing.code)?.label
     if (label) turnTo(label, facing.ms)
@@ -115,6 +117,9 @@ export function WorldMap(props: Props) {
   }, [radius, width, height, lon, lat])
 
   const dragging = useDragAndPinch({
+    onGrab: stopTurning,
+    onFlick: (velocity) =>
+      glide(velocity, (by) => setTurned((prev) => dragged(prev ?? start, by, radius))),
     onDrag: (by) => {
       stopTurning()
       setTurned((prev) => dragged(prev ?? start, by, radius))
@@ -220,14 +225,24 @@ export function WorldMap(props: Props) {
   )
 }
 
-/** Turns the globe to face a point, from wherever it is now; jumps there under reduced motion. */
+/**
+ * Moves the globe by itself, one way at a time: turning to face a point from wherever it is now
+ * (a jump, under reduced motion), or gliding on after a flick (not at all, under reduced motion).
+ */
 function useTurning(center: Point, setCenter: (center: Point) => void) {
   const latest = useRef(center)
   const frame = useRef(0)
   useEffect(() => {
     latest.current = center
   })
-  const stopTurning = useCallback(() => cancelAnimationFrame(frame.current), [])
+  const gliding = useRef(false)
+  /** Holds the globe still. Says whether that cut a glide short. */
+  const stopTurning = useCallback(() => {
+    cancelAnimationFrame(frame.current)
+    const cut = gliding.current
+    gliding.current = false
+    return cut
+  }, [])
   const turnTo = useCallback(
     (to: Point, ms = TURN_MS) => {
       stopTurning()
@@ -244,8 +259,28 @@ function useTurning(center: Point, setCenter: (center: Point) => void) {
     },
     [setCenter, stopTurning],
   )
-  useEffect(() => stopTurning, [stopTurning])
-  return { turnTo, stopTurning }
+  const glide = useCallback(
+    (velocity: [number, number], move: (by: [number, number]) => void) => {
+      stopTurning()
+      const from = flick(velocity)
+      if (!from || reducedMotion()) return
+      gliding.current = true
+      let began: number | null = null
+      let gone: Point = [0, 0]
+      const step = (now: number) => {
+        began ??= now
+        const { by, done } = glided(from, now - began)
+        move([by[0] - gone[0], by[1] - gone[1]])
+        gone = by
+        if (done) gliding.current = false
+        else frame.current = requestAnimationFrame(step)
+      }
+      frame.current = requestAnimationFrame(step)
+    },
+    [stopTurning],
+  )
+  useEffect(() => () => void stopTurning(), [stopTurning])
+  return { turnTo, glide, stopTurning }
 }
 
 /** The size of the space the map is given, in pixels, tracked as it changes. */
@@ -297,9 +332,14 @@ function useShapes(geography: string | Topology): { shapes: Feature[]; failed: b
 
 /**
  * Pointer handlers for the globe: one pointer drags, two pinch (and drag, by their middle). The
- * click that ends a drag is swallowed, so it doesn't select the place under it.
+ * click that ends a drag is swallowed, so it doesn't select the place under it. So is a tap that
+ * catches the globe while it glides.
  */
 function useDragAndPinch(on: {
+  /** The globe is touched. Returns whether that stopped a glide. */
+  onGrab: () => boolean
+  /** A one-pointer drag was let go, at this many pixels per ms. */
+  onFlick: (velocity: [number, number]) => void
   onDrag: (by: [number, number]) => void
   onZoom: (factor: number) => void
 }) {
@@ -307,17 +347,30 @@ function useDragAndPinch(on: {
   const from = useRef<Point>([0, 0])
   const moved = useRef(false)
 
+  // Where the drag has just been, and when. Starts over when a finger joins or leaves.
+  const trail = useRef<{ at: Point; time: number }[]>([])
+
   const release = (e: PointerEvent) => {
-    pointers.current.delete(e.pointerId)
+    if (pointers.current.delete(e.pointerId)) trail.current = []
+  }
+  const letGo = (e: PointerEvent) => {
+    const recent = trail.current.filter(({ time }) => e.timeStamp - time < FLICK_MS)
+    const alone = pointers.current.size === 1 && pointers.current.has(e.pointerId)
+    release(e)
+    if (!alone || !moved.current || recent.length < 2) return
+    const [first, last] = [recent[0], recent[recent.length - 1]]
+    const ms = Math.max(16, e.timeStamp - first.time)
+    on.onFlick([(last.at[0] - first.at[0]) / ms, (last.at[1] - first.at[1]) / ms])
   }
   return {
     onPointerDown: (e: PointerEvent) => {
       if (e.button !== 0) return
       if (pointers.current.size === 0) {
-        moved.current = false
+        moved.current = on.onGrab()
         from.current = [e.clientX, e.clientY]
       }
       pointers.current.set(e.pointerId, [e.clientX, e.clientY])
+      trail.current = []
     },
     onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
       const last = pointers.current.get(e.pointerId)
@@ -333,6 +386,10 @@ function useDragAndPinch(on: {
         e.currentTarget.setPointerCapture?.(e.pointerId)
       }
       pointers.current.set(e.pointerId, now)
+      trail.current = [
+        ...trail.current.filter(({ time }) => e.timeStamp - time < FLICK_MS),
+        { at: now, time: e.timeStamp },
+      ]
       const share = 1 / (others.length + 1)
       on.onDrag([(now[0] - last[0]) * share, (now[1] - last[1]) * share])
       if (others.length === 1) {
@@ -340,7 +397,7 @@ function useDragAndPinch(on: {
         on.onZoom(distance(other, now) / Math.max(1, distance(other, last)))
       }
     },
-    onPointerUp: release,
+    onPointerUp: letGo,
     onPointerCancel: release,
     onPointerLeave: release,
     onClickCapture: (e: MouseEvent) => {
