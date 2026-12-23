@@ -28,7 +28,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - Any number of members (two at launch). Nothing is hard-coded to two.
 - **Turn order** is the join order, and any member can change it from Profile. Whoever is up next stays up next, and the new order carries on from them. The change is logged.
 - All members have equal powers in the game itself.
-- **Admins** (a list on the group, set by hand in the Firebase console and never from the app) also get an **Admin** page for correcting the current round: set who spins next, change the deadline (to any time from the spin to four weeks ahead, not only a Sunday; songs already in are re-marked on time or late against it), flip every card (before the deadline too) and reveal ratings early, or void the spin.
+- **Admins** (a list on the group, set by hand in the Firebase console and never from the app) can change the rating categories from Profile, and also get an **Admin** page for correcting the current round: set who spins next, change the deadline (to any time from the spin to four weeks ahead, not only a Sunday; songs already in are re-marked on time or late against it), flip every card (before the deadline too) and reveal ratings early, or void the spin.
 
 ### Country pool
 - Every place drawn as its **own shape on the Natural Earth 1:50m admin-0 map** (about 230 places, after a small curated list of exclusions such as Antarctica and uninhabited specks).
@@ -63,7 +63,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 "Haven't heard it before" is on trust.
 
 ## 4. Ratings
-- Four categories, 1–5 stars each (stored in config so they can be changed; each round keeps the categories it was spun with):
+- Four categories, 1–5 stars each (stored in config so they can be changed; each round keeps the categories it was spun with, so a change starts from the next spin). An admin can rename, add, remove and reorder them, from 1 to 8. A renamed category keeps its scores in the stats. The four to start with:
   1. **Vibe:** how much you enjoyed it
   2. **Discovery:** how obscure or surprising the find was
   3. **Sense of place:** how much it feels like that country
@@ -111,7 +111,8 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 
 ### Profile & settings
 - Display name and colour for each member.
-- Turn order.
+- Turn order, which any member can change.
+- Rating categories, which admins can change.
 - Invite links.
 
 ## 6. Playlist

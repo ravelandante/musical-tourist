@@ -974,7 +974,11 @@ button.link {
 
 /* A settings row being edited: its list, then Save and Cancel, across the whole row. */
 .settings-editor {
-  flex-basis: 100%;
+  display: block;
+  /* For the one that's a form: its fields fill the row. */
+  justify-items: stretch;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 .settings-actions {
@@ -999,6 +1003,17 @@ button.link {
 
 .reorder li + li {
   border-top: 1px solid var(--line);
+}
+
+.reorder input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+
+.reorder li > button {
+  flex: none;
+  min-width: 2.5rem;
 }
 
 .move-buttons {

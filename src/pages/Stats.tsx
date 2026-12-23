@@ -80,7 +80,11 @@ function StatsBody({
 
   const cover = coverage(input.rounds, countries)
   const board = headToHead(input, group.memberIds)
-  const categories = [...new Map(board.flatMap((m) => m.categories.map((c) => [c.id, c.label])))]
+  // A renamed category goes by its current name; one that's been dropped keeps its last.
+  const labels = new Map(group.config.ratingCategories?.map((c) => [c.id, c.label]))
+  const categories = [
+    ...new Map(board.flatMap((m) => m.categories.map((c) => [c.id, labels.get(c.id) ?? c.label]))),
+  ]
   const reliable = reliability(input.rounds, group.state.currentRoundId, group.memberIds, (uid) =>
     members?.get(uid)?.joinedAt?.toDate(),
   )

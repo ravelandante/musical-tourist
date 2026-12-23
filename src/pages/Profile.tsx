@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
   cleanDisplayName,
+  DEFAULT_RATING_CATEGORIES,
   defaultColour,
   INVITE_LIFETIME_DAYS,
   MAX_NAME_LENGTH,
@@ -12,6 +13,7 @@ import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
 import { isAdmin } from '@/firebase/model'
 import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
+import { CategoriesSetting } from './CategoriesSetting'
 import { ColourPicker } from './ColourPicker'
 import { FieldLabel } from './FieldLabel'
 import { initialOf } from './format'
@@ -50,6 +52,13 @@ export function Profile() {
             memberIds={group.memberIds}
             nextSpinnerId={group.state.nextSpinnerId}
             members={members}
+          />
+        </li>
+        <li>
+          <CategoriesSetting
+            uid={user.uid}
+            categories={group.config.ratingCategories ?? DEFAULT_RATING_CATEGORIES}
+            canEdit={isAdmin(group, user.uid)}
           />
         </li>
         {isAdmin(group, user.uid) && (

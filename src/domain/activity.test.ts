@@ -54,6 +54,12 @@ describe('describeActivity', () => {
     )
   })
 
+  it('describes a change of rating categories', () => {
+    expect(line({ type: 'categories', actorId: 'sam', payload: {} })).toBe(
+      'Sam changed the rating categories, from the next spin on',
+    )
+  })
+
   it('falls back to the name lookup for unknown members', () => {
     expect(line({ type: 'rate', actorId: 'gone', payload: {} })).toBe('Someone rated')
   })

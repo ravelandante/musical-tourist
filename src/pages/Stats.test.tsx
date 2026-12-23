@@ -75,10 +75,10 @@ function data(rounds: StatsRound[]): StatsData {
   }
 }
 
-function renderStats() {
+function renderStats(config = DEFAULT_CONFIG) {
   return render(
     <MemoryRouter>
-      <MemberContext value={{ user: { uid: 'alice' } as User, group }}>
+      <MemberContext value={{ user: { uid: 'alice' } as User, group: { ...group, config } }}>
         <Stats />
       </MemberContext>
     </MemoryRouter>,
@@ -156,6 +156,13 @@ describe('Stats', () => {
       'Alice: 5.0 ★ Ça plane pour moi – Someone · 🇫🇷 France · round 1 · Alice',
     )
     expect(section('Head to head')).toHaveTextContent('Bob: 4.0 ★ Plastic Love')
+  })
+
+  it('gives a renamed category its current name, with its old scores', () => {
+    renderStats({ ...DEFAULT_CONFIG, ratingCategories: [{ id: 'vibe', label: 'Mood' }] })
+    const rows = within(section('Head to head')).getAllByRole('row')
+    expect(rows[0]).toHaveTextContent('MemberAverageMoodWins')
+    expect(rows[1]).toHaveTextContent('Alice3.5 ★3.5 ★1')
   })
 
   it("counts reliability over closed rounds, with re-rolls out of the season's limit", () => {

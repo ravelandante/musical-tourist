@@ -1,4 +1,4 @@
-// Runs the app's own spin(), reroll(), saveSubmission(), fixLink(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings(), voidSpin() and setTurnOrder() transactions against the rules, as a check that the
+// Runs the app's own spin(), reroll(), saveSubmission(), fixLink(), flipCard(), saveRatings(), setNextSpinner(), changeDeadline(), flipAllCards(), revealRatings(), voidSpin(), setTurnOrder() and setRatingCategories() transactions against the rules, as a check that the
 // two agree.
 import { type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, Timestamp, type Firestore } from 'firebase/firestore'
@@ -14,7 +14,7 @@ import {
 import { flipCard } from '@/firebase/flip'
 import { saveRatings } from '@/firebase/rate'
 import { reroll } from '@/firebase/reroll'
-import { setTurnOrder } from '@/firebase/settings'
+import { setRatingCategories, setTurnOrder } from '@/firebase/settings'
 import { spin } from '@/firebase/spin'
 import { fixLink, saveSubmission } from '@/firebase/submit'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
@@ -609,6 +609,75 @@ describe("the app's setTurnOrder()", () => {
   it('refuses an order made before someone joined', async () => {
     current.db = dbAs(env, 'bob')
     await expect(setTurnOrder('bob', ['bob', 'alice'])).rejects.toThrow('members have changed')
+  })
+})
+
+describe("the app's setRatingCategories()", () => {
+  const song = {
+    link: 'https://example.com/song',
+    title: 'Song',
+    artist: 'Someone',
+    notes: '',
+    tags: [],
+    year: null,
+    foundHow: '',
+  }
+
+  /** Bob's song in round `id`, face up, for Alice to rate. */
+  async function bobsSong(id: string) {
+    current.db = dbAs(env, 'bob')
+    await saveSubmission('bob', id, song)
+    current.db = dbAs(env, 'alice')
+    await flipAllCards('alice', id)
+  }
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ adminIds: ['alice'] })
+    })
+  })
+
+  it('leaves the current round alone, and the next one is rated in the new ones', async () => {
+    current.db = dbAs(env, 'alice')
+    const { thisSunday } = deadlineOptions(new Date(), tz)
+    await spin('alice', thisSunday)
+    await bobsSong('1')
+    await setRatingCategories('alice', [
+      { id: 'vibe', label: ' Mood ' },
+      { id: 'lyrics', label: 'Lyrics' },
+    ])
+    const log = await getDocs(collection(current.db!, `groups/${G}/rounds/1/activity`))
+    expect(log.docs.filter((d) => d.data().type === 'categories')).toHaveLength(1)
+
+    await saveRatings('1', 'alice', { bob: { vibe: 4, discovery: 5, place: 3, replay: 2 } })
+
+    await setNextSpinner('alice', 'alice')
+    await spin('alice', thisSunday)
+    await bobsSong('2')
+    await expect(
+      saveRatings('2', 'alice', { bob: { vibe: 4, discovery: 5, place: 3, replay: 2 } }),
+    ).rejects.toThrow('Give every song a score')
+    await saveRatings('2', 'alice', { bob: { vibe: 4, lyrics: 5 } })
+    const mine = (await getDoc(doc(current.db!, `groups/${G}/rounds/2/ratings/alice`))).data()
+    expect(mine?.categoriesSnapshot).toEqual([
+      { id: 'vibe', label: 'Mood' },
+      { id: 'lyrics', label: 'Lyrics' },
+    ])
+  })
+
+  it('refuses two with the same name, and members who are not admins', async () => {
+    current.db = dbAs(env, 'alice')
+    await expect(
+      setRatingCategories('alice', [
+        { id: 'a', label: 'Vibe' },
+        { id: 'b', label: 'vibe ' },
+      ]),
+    ).rejects.toThrow('the same name')
+    current.db = dbAs(env, 'bob')
+    await expect(setRatingCategories('bob', [{ id: 'a', label: 'Vibe' }])).rejects.toThrow()
   })
 })
 

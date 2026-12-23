@@ -179,7 +179,7 @@ export interface MemberScores {
 
 /**
  * Each member's results, in turn order, then anyone else who submitted. A category's label is
- * the one its ratings were saved with, so a renamed category keeps its old label on old songs.
+ * the one its first ratings were saved with: the Stats page swaps in the current name.
  */
 export function headToHead(input: StatsInput, memberIds: string[]): MemberScores[] {
   const scored = scoredSongs(input)

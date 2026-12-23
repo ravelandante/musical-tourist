@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   bestFinds,
+  categoriesProblem,
   categoryScore,
+  cleanCategories,
   DEFAULT_RATING_CATEGORIES,
   everyoneRated,
   isStar,
+  MAX_CATEGORY_LABEL,
+  MAX_RATING_CATEGORIES,
   ratedCount,
   ratingOpen,
   ratingsVisible,
@@ -25,6 +29,34 @@ describe('roundCategories', () => {
   it("gives the round's own categories, or the defaults for an older round", () => {
     expect(roundCategories({ ratingCategories: cats })).toBe(cats)
     expect(roundCategories({})).toBe(DEFAULT_RATING_CATEGORIES)
+  })
+})
+
+describe('changing the categories', () => {
+  const named = (...labels: string[]) => labels.map((label, i) => ({ id: `c${i}`, label }))
+
+  it('tidies labels', () => {
+    expect(cleanCategories(named('  Sense  of place '))).toEqual(named('Sense of place'))
+  })
+
+  it('accepts the defaults and a full list', () => {
+    expect(categoriesProblem(DEFAULT_RATING_CATEGORIES)).toBeNull()
+    expect(categoriesProblem(named(...'abcdefgh'))).toBeNull()
+    expect('abcdefgh').toHaveLength(MAX_RATING_CATEGORIES)
+  })
+
+  it('says what is wrong with a list', () => {
+    expect(categoriesProblem([])).toBe('count')
+    expect(categoriesProblem(named(...'abcdefghi'))).toBe('count')
+    expect(categoriesProblem(named('Vibe', ''))).toBe('unnamed')
+    expect(categoriesProblem(named('x'.repeat(MAX_CATEGORY_LABEL + 1)))).toBe('too-long')
+    expect(categoriesProblem(named('Vibe', 'vibe'))).toBe('duplicate')
+    expect(
+      categoriesProblem([
+        { id: 'a', label: 'One' },
+        { id: 'a', label: 'Two' },
+      ]),
+    ).toBe('duplicate')
   })
 })
 

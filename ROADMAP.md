@@ -141,9 +141,10 @@ Principles:
     - "Fix the link" on your own flipped postcard, in the current round or any past one, since links go dead. Nothing else can be changed.
     - The song is marked "Link edited" for good, keeps its on time or late status, and the fix is logged (without the link).
     - *Rules + tests* for each of those limits.
-28. **Settings:**
-    - Change the turn order.
-    - Edit the rating categories (the change applies to new rounds only).
+28. ✅ **Settings**, on Profile:
+    - Any member can change the turn order. Whoever is next stays next.
+    - Admins can edit the rating categories (1 to 8). Each round keeps the ones it was spun with, so a change starts from the next spin.
+    - Both are logged. *Rules + tests* for each.
 
 ## Admin
 

@@ -17,6 +17,28 @@ export const DEFAULT_RATING_CATEGORIES: RatingCategory[] = [
 /** The rules check scores one by one, so they cap how many songs and categories a rating has. */
 export const MAX_RATED_SONGS = 8
 export const MAX_RATING_CATEGORIES = 8
+export const MAX_CATEGORY_LABEL = 30
+
+/** Categories as they're saved: labels trimmed, with single spaces. */
+export function cleanCategories(categories: RatingCategory[]): RatingCategory[] {
+  return categories.map(({ id, label }) => ({ id, label: label.trim().replace(/\s+/g, ' ') }))
+}
+
+export type CategoriesProblem = 'count' | 'unnamed' | 'too-long' | 'duplicate'
+
+/**
+ * Why cleaned categories can't be saved, or null if they can. Keep in sync with
+ * validCategories() in the rules.
+ */
+export function categoriesProblem(categories: RatingCategory[]): CategoriesProblem | null {
+  if (categories.length < 1 || categories.length > MAX_RATING_CATEGORIES) return 'count'
+  if (categories.some((c) => c.label === '')) return 'unnamed'
+  if (categories.some((c) => c.label.length > MAX_CATEGORY_LABEL)) return 'too-long'
+  const distinct = (xs: string[]) => new Set(xs).size === xs.length
+  if (!distinct(categories.map((c) => c.label.toLowerCase()))) return 'duplicate'
+  if (!distinct(categories.map((c) => c.id))) return 'duplicate'
+  return null
+}
 
 /** One rater's stars: song owner's uid → category id → 1..5. */
 export type Scores = Record<string, Record<string, number>>

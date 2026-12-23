@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CONFIG, PALETTE } from '@/domain'
 import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
 import type { Group } from '@/firebase/model'
-import { setTurnOrder, SettingsError } from '@/firebase/settings'
+import { setRatingCategories, setTurnOrder, SettingsError } from '@/firebase/settings'
 import { MemberContext } from '@/session/MemberContext'
 import type { MemberWithId } from '@/session/useMembers'
 import { Profile } from './Profile'
@@ -22,6 +22,7 @@ vi.mock('@/firebase/membership', () => ({
 
 vi.mock('@/firebase/settings', () => ({
   setTurnOrder: vi.fn(),
+  setRatingCategories: vi.fn(),
   SettingsError: class extends Error {},
 }))
 
@@ -63,6 +64,7 @@ const card = () => screen.getByRole('region', { name: /Alice|Edit your details/ 
 beforeEach(() => {
   vi.mocked(updateProfile).mockReset()
   vi.mocked(setTurnOrder).mockReset().mockResolvedValue(undefined)
+  vi.mocked(setRatingCategories).mockReset().mockResolvedValue(undefined)
 })
 
 describe('Profile', () => {
@@ -182,6 +184,62 @@ describe('Profile', () => {
     await userEvent.click(edit())
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByRole('alert')).toHaveTextContent('The members have changed')
+  })
+
+  it('shows the rating categories to everyone, with Edit for admins only', () => {
+    renderProfile('bob')
+    expect(screen.getByText('Vibe · Discovery · Sense of place · Replay')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Edit the rating categories' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('lets an admin rename, remove, move and add categories', async () => {
+    renderProfile('alice')
+    await userEvent.click(screen.getByRole('button', { name: 'Edit the rating categories' }))
+    const editor = screen.getByRole('form', { name: 'Edit the rating categories' })
+    expect(editor).toHaveTextContent('Changes start from the next spin')
+
+    const first = screen.getByRole('textbox', { name: 'Category 1' })
+    await userEvent.clear(first)
+    await userEvent.type(first, 'Mood')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Discovery' }))
+    expect(editor).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Move Replay up' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add a category' }))
+    const added = screen.getByRole('textbox', { name: 'Category 4' })
+    expect(added).toHaveFocus()
+    await userEvent.type(added, 'Lyrics')
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+
+    expect(setRatingCategories).toHaveBeenCalledWith('alice', [
+      { id: 'vibe', label: 'Mood' },
+      { id: 'replay', label: 'Replay' },
+      { id: 'place', label: 'Sense of place' },
+      { id: expect.stringMatching(/^[a-z0-9-]{1,40}$/), label: 'Lyrics' },
+    ])
+    expect(editor).not.toBeInTheDocument()
+  })
+
+  it('keeps between one and eight categories, and says why a save failed', async () => {
+    vi.mocked(setRatingCategories).mockRejectedValue(
+      new SettingsError('Two categories have the same name'),
+    )
+    renderProfile('alice')
+    await userEvent.click(screen.getByRole('button', { name: 'Edit the rating categories' }))
+    const add = screen.getByRole('button', { name: 'Add a category' })
+    for (let n = 5; n <= 8; n++) {
+      await userEvent.click(add)
+      await userEvent.type(screen.getByRole('textbox', { name: `Category ${n}` }), 'Vibe')
+    }
+    expect(add).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Two categories have the same name')
+
+    for (let n = 8; n > 1; n--) {
+      await userEvent.click(screen.getAllByRole('button', { name: /^Remove / })[0])
+    }
+    expect(screen.getByRole('button', { name: /^Remove / })).toBeDisabled()
   })
 
   it('creates and copies an invite link', async () => {

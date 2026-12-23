@@ -56,3 +56,53 @@ describe('changing the turn order', () => {
     await assertFails(update('bob', { memberIds, name: 'Ours' }))
   })
 })
+
+describe('changing the rating categories', () => {
+  const cats = (...labels: string[]) => labels.map((label, i) => ({ id: `c${i}`, label }))
+  const set = (uid: string, categories: unknown, extra: Record<string, unknown> = {}) =>
+    update(uid, { 'config.ratingCategories': categories, ...extra })
+
+  it('lets an admin set from one to eight', async () => {
+    await assertSucceeds(set('alice', cats('Vibe')))
+    await assertSucceeds(set('alice', cats(...'abcdefgh')))
+    await assertSucceeds(set('alice', [{ id: crypto.randomUUID(), label: 'x'.repeat(30) }]))
+  })
+
+  it('refuses members who are not admins, and non-members', async () => {
+    await assertFails(set('bob', cats('Vibe')))
+    await assertFails(set('mallory', cats('Vibe')))
+  })
+
+  it('refuses none, too many, or something else entirely', async () => {
+    await assertFails(set('alice', []))
+    await assertFails(set('alice', cats(...'abcdefghi')))
+    await assertFails(set('alice', 'Vibe'))
+    await assertFails(set('alice', ['Vibe']))
+  })
+
+  it('refuses bad names, ids and extra fields, wherever they are', async () => {
+    await assertFails(set('alice', cats('Vibe', '')))
+    await assertFails(set('alice', cats('Vibe', ' Replay')))
+    await assertFails(set('alice', cats('Vibe', 'x'.repeat(31))))
+    await assertFails(set('alice', [...cats(...'abcdefg'), { id: 'last', label: 7 }]))
+    await assertFails(set('alice', [{ id: 'Not An Id', label: 'Vibe' }]))
+    await assertFails(set('alice', [{ id: 'vibe' }]))
+    await assertFails(set('alice', [{ id: 'vibe', label: 'Vibe', weight: 2 }]))
+  })
+
+  it('refuses repeats', async () => {
+    await assertFails(set('alice', cats('Vibe', 'Replay', 'vibe')))
+    await assertFails(
+      set('alice', [
+        { id: 'a', label: 'One' },
+        { id: 'a', label: 'Two' },
+      ]),
+    )
+  })
+
+  it('changes nothing else in the config or the group', async () => {
+    await assertFails(set('alice', cats('Vibe'), { 'config.rerollsPerSeason': 50 }))
+    await assertFails(set('alice', cats('Vibe'), { name: 'Ours' }))
+    await assertFails(update('alice', { 'config.rerollsPerSeason': 50 }))
+  })
+})

@@ -531,11 +531,53 @@ service cloud.firestore {
     function reordersTurns(g) {
       let before = resource.data.memberIds;
       let after = request.resource.data.memberIds;
-      return isMember(g)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+        && isMember(g)
         && after is list
         && after.size() == before.size()
         && after.hasAll(before);
+    }
+
+    // Category i (if there is one) has an id and a label, already trimmed.
+    function validCategory(cats, i) {
+      return cats.size() <= i || (cats[i].keys().hasOnly(['id', 'label'])
+        && cats[i].id is string && cats[i].id.matches('^[a-z0-9-]{1,40}$')
+        && validText(cats[i].label, 1, 30) && cats[i].label == cats[i].label.trim());
+    }
+
+    // For telling categories apart: past the end of the list each place counts as its own number.
+    function categoryId(cats, i) {
+      return cats.size() > i ? cats[i].id : i;
+    }
+
+    function categoryLabel(cats, i) {
+      return cats.size() > i ? cats[i].label.lower() : i;
+    }
+
+    // Rules can't loop, so up to 8 categories are checked one by one. Keep in sync with
+    // MAX_RATING_CATEGORIES and categoriesProblem() in src/domain/rating.ts.
+    function validCategories(cats) {
+      return cats is list && cats.size() >= 1 && cats.size() <= 8
+        && validCategory(cats, 0) && validCategory(cats, 1) && validCategory(cats, 2)
+        && validCategory(cats, 3) && validCategory(cats, 4) && validCategory(cats, 5)
+        && validCategory(cats, 6) && validCategory(cats, 7)
+        && [categoryId(cats, 0), categoryId(cats, 1), categoryId(cats, 2), categoryId(cats, 3),
+          categoryId(cats, 4), categoryId(cats, 5), categoryId(cats, 6), categoryId(cats, 7)]
+          .toSet().size() == 8
+        && [categoryLabel(cats, 0), categoryLabel(cats, 1), categoryLabel(cats, 2),
+          categoryLabel(cats, 3), categoryLabel(cats, 4), categoryLabel(cats, 5),
+          categoryLabel(cats, 6), categoryLabel(cats, 7)].toSet().size() == 8;
+    }
+
+    // The rating categories, changed by an admin. Rounds already spun keep their own copy, so
+    // this only reaches new ones.
+    function changesCategories(g) {
+      let before = resource.data.config;
+      let after = request.resource.data.config;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['config'])
+        && isAdmin(g)
+        && after.diff(before).affectedKeys().hasOnly(['ratingCategories'])
+        && validCategories(after.ratingCategories);
     }
 
     // --- Activity log ----------------------------------------------------------------------
@@ -553,7 +595,7 @@ service cloud.firestore {
           && p.late is bool)
         || (type == 'flip' && p.keys().hasOnly(['ownerId']) && p.keys().hasAll(['ownerId'])
           && p.ownerId is string)
-        || (type in ['late-edit', 'link-fix', 'rate', 'turn-order'] && p.keys().size() == 0)
+        || (type in ['late-edit', 'link-fix', 'rate', 'turn-order', 'categories'] && p.keys().size() == 0)
         || (type == 'next-spinner' && p.keys().hasOnly(['from', 'to'])
           && p.keys().hasAll(['from', 'to']) && p.from is string && p.to is string)
         || (type == 'deadline' && p.keys().hasOnly(['from', 'to'])
@@ -567,9 +609,10 @@ service cloud.firestore {
       );
     }
 
-    // Entries for admin corrections, which only admins may write.
+    // Entries for admin corrections and settings, which only admins may write.
     function adminOnlyType(type) {
-      return type in ['next-spinner', 'deadline', 'flip-all', 'reveal-ratings', 'void'];
+      return type in ['next-spinner', 'deadline', 'flip-all', 'reveal-ratings', 'void',
+        'categories'];
     }
 
     function validActivity(g, r) {
@@ -699,8 +742,11 @@ service cloud.firestore {
 
     match /groups/{g} {
       allow read: if isMember(g);
-      allow update: if joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
-        || setsNextSpinner(g) || voidsRound(g) || reordersTurns(g);
+      // The settings go first, and turn away other changes by their keys alone: spinsRound() lists
+      // every country, which leaves too little of the 1000-expression limit for the checks after it.
+      allow update: if changesCategories(g) || reordersTurns(g)
+        || joinsGroup(g) || spinsRound(g) || rerollsInGroup(g)
+        || setsNextSpinner(g) || voidsRound(g);
 
       match /rounds/{r} {
         allow read: if isMember(g);
