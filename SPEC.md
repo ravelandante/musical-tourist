@@ -86,6 +86,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 
 ### Spin (`/spin`, the next spinner only)
 - A page of its own, so the wheel never lands on top of the postcards. It has the deadline choice and the wheel, and leads to the new round. Anyone who can't spin right now is sent back to This Round.
+- If you or anyone who submitted hasn't rated yet, a warning above the Spin button names them. It doesn't block the spin.
 - **Wheel:** one wheel with a thin slice for each country in the spinner's pool, coloured by continent, with a magnified label next to the pointer. The result is drawn and saved **before** the animation starts, and the animation lands on it. Countries the spinner has rejected show as greyed slices. Countries already played this cycle aren't on the wheel at all. The spin takes 8 seconds (it can be skipped), and re-rolls land on the same wheel, over This Round.
 
 ### Map

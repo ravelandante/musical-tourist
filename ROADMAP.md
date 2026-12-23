@@ -211,6 +211,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - After the last flip the Round tab stays on the postcards: the next spinner is asked to rate (or for a late song) like everyone else.
     - Their "You're up next" card sits below the postcards, and moves up into the action card once they've rated.
     - `/spin` holds the deadline choice and the wheel, says if you haven't rated, and leads to the new round. Anyone who can't spin right now goes back to the Round tab.
+47. ✅ **Warn before spinning past unrated songs:** right above the Spin button, `/spin` names who is still to rate (you, and anyone else who sent a song), since the app can't rate a round once the next is spun. It never blocks the spin.
 
 ## Later (unscheduled)
 

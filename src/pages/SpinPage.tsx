@@ -1,9 +1,11 @@
 import { useLayoutEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { canSpin, songsToRate } from '@/domain'
+import { canSpin, stillToRate } from '@/domain'
 import { useMember } from '@/session/MemberContext'
+import { useMembers } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
+import { listNames } from './format'
 import { SpinLanding, type Landing } from './SpinLanding'
 import { SpinPanel } from './SpinPanel'
 import { useTransitionClick } from './transition'
@@ -16,6 +18,7 @@ import { usePageTitle } from './usePageTitle'
 export function SpinPage() {
   usePageTitle('Spin')
   const { user, group } = useMember()
+  const members = useMembers()
   const { currentRoundId, nextSpinnerId } = group.state
   const round = useRound(currentRoundId)
   const now = useNow(round?.deadline.toMillis())
@@ -47,6 +50,9 @@ export function SpinPage() {
   })
   if (!spinning && !ready) return <Navigate to="/" replace />
 
+  const unrated = !busy && round ? stillToRate(round, group.memberIds, user.uid) : []
+  const name = (uid: string) => (uid === user.uid ? 'you' : (members?.get(uid)?.displayName ?? '…'))
+
   return (
     <main id="main" tabIndex={-1} className="page">
       {landing ? (
@@ -59,16 +65,19 @@ export function SpinPage() {
             </Link>
           </p>
           <h1>Your turn to spin</h1>
-          {!busy && round && songsToRate(round, group.memberIds, user.uid) > 0 && (
-            <p className="note">
-              You haven&apos;t rated this round yet, and its songs can&apos;t be rated once you
-              spin.
-            </p>
-          )}
           <SpinPanel
             uid={user.uid}
             group={group}
             onBusy={setBusy}
+            warning={
+              unrated.length > 0 && (
+                <p className="spin-warning">
+                  <strong>Not everyone has rated.</strong> Still to rate:{' '}
+                  {listNames(unrated.map(name))}. This round&apos;s songs can&apos;t be rated once
+                  you spin.
+                </p>
+              )
+            }
             onSpun={({ country, slices }) =>
               setLanding({ id: Date.now(), kind: 'spin', country, slices })
             }

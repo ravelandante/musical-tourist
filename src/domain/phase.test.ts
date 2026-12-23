@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canSpin, homePhase, songsToRate, type PhaseInput } from './phase'
+import { canSpin, homePhase, songsToRate, stillToRate, type PhaseInput } from './phase'
 
 const deadline = new Date('2027-01-10T14:00:00Z')
 const before = new Date('2027-01-08T10:00:00Z')
@@ -104,6 +104,25 @@ describe('canSpin', () => {
   it('unlocks at the deadline when nobody submitted', () => {
     expect(can({ round: round([]), now: before })).toBe(false)
     expect(can({ round: round([]) })).toBe(true)
+  })
+})
+
+describe('stillToRate', () => {
+  it('lists you first, then the others who sent a song and have not rated', () => {
+    expect(stillToRate(round(['ann', 'bob', 'cat'], [], ['ann']), memberIds, 'cat')).toEqual([
+      'cat',
+      'bob',
+    ])
+  })
+
+  it('counts you even without a song, but nobody else who sat it out', () => {
+    expect(stillToRate(round(['bob'], [], []), memberIds, 'ann')).toEqual(['ann'])
+  })
+
+  it('is empty once everyone has rated, or when there is nothing to rate', () => {
+    expect(stillToRate(round(['ann', 'bob'], [], ['ann', 'bob']), memberIds, 'ann')).toEqual([])
+    expect(stillToRate(round(['ann']), ['ann'], 'ann')).toEqual([])
+    expect(stillToRate(round([]), memberIds, 'ann')).toEqual([])
   })
 })
 

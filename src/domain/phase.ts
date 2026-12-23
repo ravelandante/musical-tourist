@@ -37,6 +37,16 @@ export function songsToRate(round: RatingRound, memberIds: string[], me: string)
 }
 
 /**
+ * Who would miss out on rating if `me` spun now: `me`, then everyone else who sent a song.
+ * Members who sat the round out aren't waited for, as with the ratings reveal.
+ */
+export function stillToRate(round: RatingRound, memberIds: string[], me: string): string[] {
+  return [me, ...ratingTargets(memberIds, round.submissionStatus, me)].filter(
+    (uid) => songsToRate(round, memberIds, uid) > 0,
+  )
+}
+
+/**
  * The action card's phase for `me`. The first rule that matches wins:
  * 1. No round → spin if it's your turn, otherwise wait for the spinner.
  * 2. Spin locked: not in yet → submit; in, before the deadline → checked in

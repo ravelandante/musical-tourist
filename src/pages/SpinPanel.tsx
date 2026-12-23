@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { countries } from '@/data/countries'
 import { deadlineOptions, seasonOf, wheelSlices } from '@/domain'
 import { spin, SpinError, type SpinResult } from '@/firebase/spin'
@@ -19,11 +19,14 @@ export function SpinPanel({
   group,
   onSpun,
   onBusy,
+  warning,
 }: {
   uid: string
   group: Group
   onSpun: (result: SpinResult) => void
   onBusy?: (busy: boolean) => void
+  /** Something to know before spinning, shown right above the button. */
+  warning?: ReactNode
 }) {
   const [choice, setChoice] = useState<Choice | null>(null)
   const [status, setStatus] = useState<'idle' | 'spinning' | 'error'>('idle')
@@ -70,6 +73,7 @@ export function SpinPanel({
         ))}
       </fieldset>
       {memberSeason !== undefined && <Wheel slices={slices} />}
+      {warning}
       <p className="spin-action">
         <button className="primary" onClick={onSpin} disabled={status === 'spinning'}>
           {status === 'spinning' ? 'Spinning…' : 'Spin'}

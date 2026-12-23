@@ -20,6 +20,9 @@ vi.mock('@/session/useRound', () => ({
   useRound: (id: string | null) => (id === null ? null : state.round),
 }))
 vi.mock('@/session/useNow', () => ({ useNow: () => new Date('2027-01-10T15:00:00Z') }))
+vi.mock('@/session/useMembers', () => ({
+  useMembers: () => new Map([['ann', { uid: 'ann', displayName: 'Ann', colour: '#123456' }]]),
+}))
 vi.mock('@/session/useMemberSeason', () => ({ useMemberSeason: () => null }))
 
 const at = Timestamp.now()
@@ -34,7 +37,7 @@ const done: Round = {
   rerolls: [],
   submissionStatus: { ann: { at, late: false }, bob: { at, late: false } },
   flipped: { ann: true, bob: true },
-  ratedBy: { bob: true },
+  ratedBy: { ann: true, bob: true },
   ratingsRevealed: false,
 }
 
@@ -69,7 +72,7 @@ describe('SpinPage', () => {
     expect(screen.getByRole('heading', { name: 'Your turn to spin' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Spin wheel' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Back to the postcards/ })).toBeInTheDocument()
-    expect(screen.queryByText(/haven't rated/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Still to rate/)).not.toBeInTheDocument()
   })
 
   it('works for the first spin of all', () => {
@@ -77,10 +80,13 @@ describe('SpinPage', () => {
     expect(screen.getByRole('button', { name: 'Spin' })).toBeInTheDocument()
   })
 
-  it("says so if you haven't rated, without blocking the spin", () => {
+  it('warns who is still to rate, without blocking the spin', () => {
+    state.round = { ...done, ratedBy: { bob: true } }
+    const { rerender } = render(page(group('2')))
+    expect(screen.getByText(/Still to rate: Ann\./)).toBeInTheDocument()
     state.round = { ...done, ratedBy: {} }
-    render(page(group('2')))
-    expect(screen.getByText(/haven't rated/)).toBeInTheDocument()
+    rerender(page(group('2')))
+    expect(screen.getByText(/Still to rate: you and Ann\./)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled()
   })
 
