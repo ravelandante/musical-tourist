@@ -138,7 +138,7 @@ service cloud.firestore {
       let memberIds = get(groupPath(g)).data.memberIds;
       return round.keys().hasOnly(['number', 'season', 'spinnerId', 'turnIndex', 'spunAt',
           'deadline', 'country', 'rerolls', 'submissionStatus', 'flipped', 'ratedBy',
-          'ratingsRevealed'])
+          'ratingsRevealed', 'ratingCategories'])
         && r == nextRoundId(state.currentRoundId)
         && round.number == int(r)
         && round.spinnerId == request.auth.uid
@@ -160,6 +160,7 @@ service cloud.firestore {
         && round.flipped == {}
         && round.ratedBy == {}
         && round.ratingsRevealed == false
+        && round.ratingCategories == configCategories(g)
         && currentRoundDone(g, state)
         && getAfter(groupPath(g)).data.state.currentRoundId == r;
     }
@@ -439,6 +440,12 @@ service cloud.firestore {
       return get(groupPath(g)).data.config.get('ratingCategories', defaultCategories());
     }
 
+    // The categories a round is rated in, copied from the config at the spin. Rounds spun before
+    // that was recorded use the defaults. Mirrors roundCategories() in src/domain/rating.ts.
+    function roundCategories(g, r) {
+      return get(roundPath(g, r)).data.get('ratingCategories', defaultCategories());
+    }
+
     // There are songs, and every card is face up.
     function ratingOpenIn(round) {
       return round.submissionStatus.size() > 0
@@ -476,7 +483,7 @@ service cloud.firestore {
         && validStarsAt(scores, 6, scores[0].keys()) && validStarsAt(scores, 7, scores[0].keys());
     }
 
-    // `snap` is the categories the rating must keep: the config's on creation, its own after.
+    // `snap` is the categories the rating must keep: the round's on creation, its own after.
     function validRating(g, r, uid, snap) {
       let round = get(roundPath(g, r)).data;
       let rating = request.resource.data;
@@ -700,7 +707,7 @@ service cloud.firestore {
 
         match /ratings/{uid} {
           allow read: if isMember(g) && (uid == request.auth.uid || ratingsShown(g, r));
-          allow create: if isMember(g) && validRating(g, r, uid, configCategories(g));
+          allow create: if isMember(g) && validRating(g, r, uid, roundCategories(g, r));
           allow update: if isMember(g)
             && validRating(g, r, uid, resource.data.categoriesSnapshot);
           allow delete: if deletedWithRound(g, r);

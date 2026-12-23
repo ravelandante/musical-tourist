@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 import countries from '../../src/data/countries.json' with { type: 'json' }
+import { DEFAULT_RATING_CATEGORIES } from '@/domain/rating'
 import { dbAs, G, seed, setupEnv } from './helpers.ts'
 
 let env: RulesTestEnvironment
@@ -94,6 +95,7 @@ function spinBatch(db: Firestore, uid: string, opts: SpinOptions = {}) {
       flipped: {},
       ratedBy: {},
       ratingsRevealed: false,
+      ratingCategories: DEFAULT_RATING_CATEGORIES,
       ...opts.round,
     })
   }
@@ -118,6 +120,16 @@ describe('the first spin', () => {
 
   it('accepts either deadline option', async () => {
     await assertSucceeds(spinBatch(dbAs(env, 'alice'), 'alice', { deadline: sundayDeadline(0) }))
+  })
+
+  it("needs the group's rating categories copied onto the round", async () => {
+    const db = dbAs(env, 'alice')
+    const cats = [{ id: 'vibe', label: 'Vibe' }]
+    await assertFails(spinBatch(db, 'alice', { round: { ratingCategories: cats } }))
+    await assertFails(spinBatch(db, 'alice', { round: { ratingCategories: null } }))
+    await setGroupFields({ 'config.ratingCategories': cats })
+    await assertFails(spinBatch(db, 'alice'))
+    await assertSucceeds(spinBatch(db, 'alice', { round: { ratingCategories: cats } }))
   })
 
   it('refuses anyone whose turn it is not', async () => {

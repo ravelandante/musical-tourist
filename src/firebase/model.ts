@@ -1,5 +1,5 @@
 import { collection, doc, type Timestamp } from 'firebase/firestore'
-import type { GroupConfig, MemberSeason, Rating, Song } from '@/domain'
+import type { GroupConfig, MemberSeason, Rating, RatingCategory, Song } from '@/domain'
 import { db, groupId } from './index'
 
 /** `groups/{groupId}`, as far as the app uses it so far. */
@@ -64,6 +64,8 @@ export interface Round {
   flipped: Record<string, true>
   ratedBy: Record<string, true>
   ratingsRevealed: boolean
+  /** The config's at the spin. Missing on older rounds: read it with roundCategories(). */
+  ratingCategories?: RatingCategory[]
 }
 
 /** `groups/{g}/rounds/{r}/submissions/{uid}`: readable by its owner until flipped. */

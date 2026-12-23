@@ -79,7 +79,6 @@ function RoundPage({ roundId, round }: { roundId: string; round: Round }) {
           round={round}
           memberIds={group.memberIds}
           members={members}
-          configCategories={group.config.ratingCategories}
           closed
         />
       )}

@@ -33,6 +33,7 @@ function round(overrides: Partial<Round> = {}): Round {
     season: 2027,
     spinnerId: 'alice',
     turnIndex: 0,
+    ratingCategories: cats,
     spunAt: at,
     deadline: Timestamp.fromMillis(at.toMillis() - 60_000),
     country: 'ZA',
@@ -80,7 +81,6 @@ const deck = (r: Round) => (
     round={r}
     memberIds={['alice', 'bob', 'cara']}
     members={members}
-    configCategories={cats}
   />
 )
 const renderDeck = (r = round()) => render(deck(r))
@@ -366,7 +366,6 @@ describe('Postcards: a closed round', () => {
         round={r}
         memberIds={['alice', 'bob', 'cara']}
         members={members}
-        configCategories={cats}
         closed
       />,
     )
@@ -405,7 +404,6 @@ describe('Postcards: fixing a link', () => {
       round={round({ flipped: ALL_FLIPPED })}
       memberIds={['alice', 'bob', 'cara']}
       members={members}
-      configCategories={cats}
       closed={closed}
     />
   )

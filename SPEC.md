@@ -63,7 +63,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 "Haven't heard it before" is on trust.
 
 ## 4. Ratings
-- Four categories, 1–5 stars each (stored in config so they can be changed; old ratings keep their original categories):
+- Four categories, 1–5 stars each (stored in config so they can be changed; each round keeps the categories it was spun with):
   1. **Vibe:** how much you enjoyed it
   2. **Discovery:** how obscure or surprising the find was
   3. **Sense of place:** how much it feels like that country
@@ -172,7 +172,8 @@ groups/{g}/rounds/{roundId}
   rerolls: [{ country, at }],
   submissionStatus: { [uid]: { at, late } },   // public: who has submitted, never what
   flipped: { [uid]: true },
-  ratedBy: { [uid]: true }, ratingsRevealed: boolean
+  ratedBy: { [uid]: true }, ratingsRevealed: boolean,
+  ratingCategories: [{id, label}]              // the config's at the spin
 
 groups/{g}/rounds/{r}/submissions/{uid}      // the song itself
   link, title, artist, notes, tags, year, foundHow, edited, flippedAt?

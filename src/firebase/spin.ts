@@ -1,6 +1,7 @@
 import { runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore'
 import { countries } from '@/data/countries'
 import {
+  DEFAULT_RATING_CATEGORIES,
   drawPool,
   nextRoundId,
   nextSpinner,
@@ -78,6 +79,7 @@ export function spin(uid: string, deadline: Date): Promise<SpinResult> {
       flipped: {},
       ratedBy: {},
       ratingsRevealed: false,
+      ratingCategories: group.config.ratingCategories ?? DEFAULT_RATING_CATEGORIES,
     })
     tx.update(groupRef(), {
       state: {

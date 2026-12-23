@@ -2,16 +2,15 @@ import { type CSSProperties, useEffect, useState } from 'react'
 import {
   bestFinds,
   categoryScore,
-  DEFAULT_RATING_CATEGORIES,
   flipsOpen,
   ratedCount,
   ratingOpen,
   ratingsVisible,
   ratingTargets,
   revealCards,
+  roundCategories,
   scoresComplete,
   songScore,
-  type RatingCategory,
   type RevealCard,
   type Scores,
 } from '@/domain'
@@ -35,7 +34,6 @@ interface Props {
   round: Round
   memberIds: string[]
   members: Map<string, MemberWithId> | null
-  configCategories: RatingCategory[] | undefined
   /** A past round, in the Journal: every card face up with its scores, and no more rating. */
   closed?: boolean
 }
@@ -69,7 +67,6 @@ function Deck({
   round,
   memberIds,
   members,
-  configCategories,
   closed = false,
   mine,
   all,
@@ -89,7 +86,7 @@ function Deck({
   const name = (u: string) => members?.get(u)?.displayName ?? '…'
 
   const open = !closed && ratingOpen(round)
-  const categories = mine?.categoriesSnapshot ?? configCategories ?? DEFAULT_RATING_CATEGORIES
+  const categories = mine?.categoriesSnapshot ?? roundCategories(round)
   const targets = ratingTargets(memberIds, round.submissionStatus, uid)
   const [scores, setScores] = useState<Scores>(() => mine?.scores ?? {})
   // Once the ratings are out your stars fold away, unless you never rated or ask to change them.

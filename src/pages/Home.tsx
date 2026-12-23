@@ -100,7 +100,6 @@ export function Home() {
           round={round}
           memberIds={group.memberIds}
           members={members}
-          configCategories={group.config.ratingCategories}
         />
       )}
 

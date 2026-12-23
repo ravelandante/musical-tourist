@@ -9,6 +9,7 @@ import {
   ratingOpen,
   ratingsVisible,
   ratingTargets,
+  roundCategories,
   scoresComplete,
   songScore,
   type Rating,
@@ -19,6 +20,13 @@ const cats = [
   { id: 'vibe', label: 'Vibe' },
   { id: 'replay', label: 'Replay' },
 ]
+
+describe('roundCategories', () => {
+  it("gives the round's own categories, or the defaults for an older round", () => {
+    expect(roundCategories({ ratingCategories: cats })).toBe(cats)
+    expect(roundCategories({})).toBe(DEFAULT_RATING_CATEGORIES)
+  })
+})
 
 describe('ratingOpen', () => {
   it('opens once every card is flipped', () => {

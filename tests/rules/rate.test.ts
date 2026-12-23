@@ -182,7 +182,7 @@ describe('saving a rating', () => {
     }
   })
 
-  it('refuses a snapshot that is not the config', async () => {
+  it('refuses a snapshot that is not the round’s', async () => {
     await assertFails(
       rateBatch(as('alice'), 'alice', {
         categoriesSnapshot: [{ id: 'vibe', label: 'Vibe' }],
@@ -191,10 +191,14 @@ describe('saving a rating', () => {
     )
   })
 
-  it("uses the group's own categories when it has them", async () => {
+  it("uses the round's own categories, whatever the config says now", async () => {
     const cats = [{ id: 'vibe', label: 'Vibe' }]
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await ctx.firestore().doc(`groups/${G}`).update({ 'config.ratingCategories': cats })
+      await ctx.firestore().doc(ROUND).update({ ratingCategories: cats })
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ 'config.ratingCategories': [{ id: 'mood', label: 'Mood' }] })
     })
     await assertFails(rateBatch(as('alice'), 'alice'))
     await assertSucceeds(
@@ -203,6 +207,16 @@ describe('saving a rating', () => {
         scores: { bob: { vibe: 3 }, cara: { vibe: 5 } },
       }),
     )
+  })
+
+  it('uses the defaults for a round with no categories of its own', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc(`groups/${G}`)
+        .update({ 'config.ratingCategories': [{ id: 'mood', label: 'Mood' }] })
+    })
+    await assertSucceeds(rateBatch(as('alice'), 'alice'))
   })
 
   it('refuses other fields', async () => {

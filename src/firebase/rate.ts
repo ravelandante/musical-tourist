@@ -1,9 +1,9 @@
 import { runTransaction } from 'firebase/firestore'
 import {
-  DEFAULT_RATING_CATEGORIES,
   everyoneRated,
   ratingOpen,
   ratingTargets,
+  roundCategories,
   scoresComplete,
   type Rating,
   type Scores,
@@ -28,7 +28,7 @@ export function saveRatings(roundId: string, uid: string, scores: Scores): Promi
 
     const categories = existing.exists()
       ? (existing.data() as Rating).categoriesSnapshot
-      : (group.config.ratingCategories ?? DEFAULT_RATING_CATEGORIES)
+      : roundCategories(round)
     const targets = ratingTargets(group.memberIds, round.submissionStatus, uid)
     if (!scoresComplete(scores, targets, categories)) {
       throw new RatingError('Give every song a score in every category')

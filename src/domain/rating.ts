@@ -24,13 +24,22 @@ export type Scores = Record<string, Record<string, number>>
 /** `groups/{g}/rounds/{r}/ratings/{raterUid}` */
 export interface Rating {
   scores: Scores
-  /** The categories when this rating was first saved; later config changes don't touch it. */
+  /** The round's categories when this rating was first saved. */
   categoriesSnapshot: RatingCategory[]
 }
 
 export interface RatingRound extends RoundProgress {
   ratedBy: Record<string, unknown>
   ratingsRevealed: boolean
+}
+
+/**
+ * The categories a round is rated in, copied from the config at the spin so that later changes
+ * only reach new rounds. Rounds spun before that was recorded use the defaults. Mirrors
+ * roundCategories() in the rules.
+ */
+export function roundCategories(round: { ratingCategories?: RatingCategory[] }): RatingCategory[] {
+  return round.ratingCategories ?? DEFAULT_RATING_CATEGORIES
 }
 
 /** Rating opens once there are songs and every card has been flipped. */
