@@ -45,8 +45,8 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - **Spins cannot be undone** by members: re-rolls are the only way to change a country. An admin can void the current spin, which deletes the round and puts its country back in the pool (re-rolls used in it stay used). The spinner spins again, and the round before is current until then. The first spin of a new cycle (after the pool refilled) can't be voided.
 - A card cannot be hidden again once it is flipped.
 - Ratings can be edited at any time.
-- A submission can be edited freely until its card is flipped. After that, **only the link** can be changed, and the submission gets an "edited" marker.
-- Every action (spin, re-roll, submit, late submit, flip, rating) is written to the round's **activity log**.
+- A submission can be edited freely until its card is flipped. After that, **only the link** can be changed, by its owner and in any round, past ones included, and the submission gets an "edited" marker. Its on time or late status stays the same.
+- Every action (spin, re-roll, submit, late submit, link fix, flip, rating) is written to the round's **activity log**.
 
 ## 3. Submissions
 

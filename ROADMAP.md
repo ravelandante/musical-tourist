@@ -137,7 +137,10 @@ Principles:
 26. ✅ **Autofill:**
     - Title and artist pulled from the link, straight from YouTube, SoundCloud and Apple Music. Spotify gives only the title.
     - Bandcamp, short links and failed lookups are typed by hand. Nothing typed is overwritten; editing offers the new link's title and artist instead.
-27. **Edit-after-flip:** only the link can be fixed, with the "edited" marker.
+27. ✅ **Edit-after-flip:**
+    - "Fix the link" on your own flipped postcard, in the current round or any past one, since links go dead. Nothing else can be changed.
+    - The song is marked "Link edited" for good, keeps its on time or late status, and the fix is logged (without the link).
+    - *Rules + tests* for each of those limits.
 28. **Settings:**
     - Change the turn order.
     - Edit the rating categories (the change applies to new rounds only).

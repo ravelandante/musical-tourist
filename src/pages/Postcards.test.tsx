@@ -12,6 +12,7 @@ const saveRatings = vi.hoisted(() => vi.fn())
 const songs = vi.hoisted(() => ({ current: new Map<string, Submission>() }))
 const ratings = vi.hoisted(() => ({ current: { mine: null, all: null } as RatingsState }))
 vi.mock('@/firebase/flip', () => ({ flipCard }))
+vi.mock('@/firebase/submit', () => ({ fixLink: vi.fn(), SubmitError: Error }))
 vi.mock('@/firebase/rate', () => ({ saveRatings }))
 vi.mock('@/firebase', () => ({ db: {}, groupId: 'test' }))
 vi.mock('@/session/useFlippedSubmissions', () => ({
@@ -189,7 +190,7 @@ describe('Postcards: face up', () => {
 
     expect(screen.getByRole('heading', { name: 'Postcards · 1 / 3 flipped' })).toBeInTheDocument()
     const alice = postcard('Alice')
-    expect(within(alice).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(alice).queryByRole('button', { name: /flip/i })).not.toBeInTheDocument()
     expect(alice).toHaveTextContent('Pata Pata by Miriam Makeba (1967)')
     expect(within(alice).getByRole('link', { name: 'Open on YouTube ↗' })).toHaveAttribute(
       'href',
@@ -393,5 +394,35 @@ describe('Postcards: a closed round', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Your ratings' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Flip/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('Postcards: fixing a link', () => {
+  const deckWith = (closed: boolean) => (
+    <Postcards
+      uid="alice"
+      roundId="1"
+      round={round({ flipped: ALL_FLIPPED })}
+      memberIds={['alice', 'bob', 'cara']}
+      members={members}
+      configCategories={cats}
+      closed={closed}
+    />
+  )
+
+  it.each([false, true])('offers it on your own postcard only (past round: %s)', (closed) => {
+    songs.current = flippedSongs()
+    render(deckWith(closed))
+    expect(screen.getAllByRole('button', { name: 'Fix the link' })).toHaveLength(1)
+    expect(
+      within(postcard('Alice')).getByRole('button', { name: 'Fix the link' }),
+    ).toBeInTheDocument()
+  })
+
+  it('marks a song whose link was fixed', () => {
+    songs.current = flippedSongs().set('bob', { ...song('Qongqothwane'), edited: true })
+    render(deckWith(false))
+    expect(within(postcard('Bob')).getByText('Link edited')).toBeInTheDocument()
+    expect(within(postcard('Alice')).queryByText('Link edited')).not.toBeInTheDocument()
   })
 })

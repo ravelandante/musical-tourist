@@ -1239,6 +1239,15 @@ button.link {
   color: var(--ink-muted);
 }
 
+/* On your own flipped postcard: replacing the link. */
+.fix-link {
+  margin: 0.5rem 0;
+}
+
+.fix-link > button.link {
+  padding-inline: 0;
+}
+
 /* Save ratings: stuck to the bottom of the screen, or on phones of #root, above the tab bar. */
 .rating-bar {
   position: sticky;

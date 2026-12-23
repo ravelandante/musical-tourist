@@ -22,6 +22,7 @@ import { useFlippedSubmissions } from '@/session/useFlippedSubmissions'
 import type { MemberWithId } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRatings } from '@/session/useRatings'
+import { FixLink } from './FixLink'
 import { formatLocalTime, listNames } from './format'
 import { SongDetails } from './SongDetails'
 
@@ -158,6 +159,9 @@ function Deck({
               >
                 {card.flipped &&
                   (song ? <SongDetails song={song} /> : <p role="status">Loading…</p>)}
+                {card.uid === uid && song?.flippedAt && (
+                  <FixLink uid={uid} roundId={roundId} link={song.link} />
+                )}
                 {rating && card.uid !== uid && (
                   <fieldset className="rating-song">
                     <legend>Your stars for {name(card.uid)}&apos;s song</legend>

@@ -23,6 +23,7 @@ import { saveSubmission, SubmitError } from '@/firebase/submit'
 import { useMySubmission } from '@/session/useMySubmission'
 import { useSongInfo } from '@/session/useSongInfo'
 import { Embed } from './Embed'
+import { usePreviewLink } from './usePreviewLink'
 
 type Errors = Partial<Record<keyof Song, string>>
 
@@ -63,9 +64,6 @@ const STEPS: Record<Step, { title: string; fields: (keyof SongForm)[] }> = {
   3: { title: 'Anything to add?', fields: ['notes', 'tags', 'year', 'foundHow'] },
 }
 const STEP_NUMBERS: Step[] = [1, 2, 3]
-
-/** How long the link has to sit still before its player is previewed. */
-const PREVIEW_DELAY_MS = 400
 
 /** The member's own song for the current round: the submit form, or what they submitted. */
 export function SubmitPanel({
@@ -420,19 +418,4 @@ function SongFormView({
       {failure && <p role="alert">{failure}</p>}
     </form>
   )
-}
-
-/**
- * The link to preview a player for: the typed link once it has settled and can be embedded, so a
- * half-typed link doesn't load a stream of players.
- */
-function usePreviewLink(text: string): string | null {
-  const link = normaliseLink(text)
-  const playable = embedFor(link) ? link : null
-  const [settled, setSettled] = useState(playable)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(playable), PREVIEW_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [playable])
-  return playable && settled === playable ? playable : null
 }
