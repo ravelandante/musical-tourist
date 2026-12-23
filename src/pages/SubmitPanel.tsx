@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {
   EMPTY_SONG_FORM,
   embedFor,
@@ -8,10 +8,12 @@ import {
   songToForm,
   type Song,
   type SongForm,
+  type SongInfo,
 } from '@/domain'
 import type { Round, Submission } from '@/firebase/model'
 import { saveSubmission, SubmitError } from '@/firebase/submit'
 import { useMySubmission } from '@/session/useMySubmission'
+import { useSongInfo } from '@/session/useSongInfo'
 import { Embed } from './Embed'
 
 type Errors = Partial<Record<keyof Song, string>>
@@ -119,6 +121,27 @@ function SongFormView({
   )
   const preview = usePreviewLink(form.link)
 
+  /** What the last lookup filled in, to tell it apart from what the member typed. */
+  const autofilled = useRef<SongInfo>({ title: '', artist: '' })
+  const link = normaliseLink(form.link)
+  const { looking, info } = useSongInfo(link === (existing?.link ?? '') ? null : link, (found) => {
+    // Fields still holding the last link's autofill follow the new link, even if that empties
+    // them; anything typed stays.
+    const last = autofilled.current
+    const next = found ?? { title: '', artist: '' }
+    const title = form.title === last.title ? next.title : form.title
+    const artist = form.artist === last.artist ? next.artist : form.artist
+    autofilled.current = next
+    setForm((f) => ({ ...f, title, artist }))
+  })
+  // When editing, the old title and artist are the member's own, so a new link only offers its.
+  const offer = existing &&
+    info && {
+      title: info.title || form.title,
+      artist: info.artist || form.artist,
+    }
+  const showOffer = offer && (offer.title !== form.title || offer.artist !== form.artist)
+
   const id = useId()
   const deadlineMs = round.deadline.toMillis()
   const [now, setNow] = useState(() => Date.now())
@@ -215,6 +238,19 @@ function SongFormView({
       {preview && (
         <div className="song-form-preview">
           <Embed link={preview} label="Your song" />
+        </div>
+      )}
+      <p role="status" className="note song-form-lookup">
+        {looking && 'Looking up the song…'}
+      </p>
+      {showOffer && (
+        <div>
+          <button type="button" onClick={() => setForm((f) => ({ ...f, ...offer }))}>
+            Use{' '}
+            {[info.title && `“${info.title}”`, info.artist && `by ${info.artist}`]
+              .filter(Boolean)
+              .join(' ')}
+          </button>
         </div>
       )}
       {MAIN_FIELDS.map(renderField)}

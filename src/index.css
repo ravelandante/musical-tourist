@@ -387,6 +387,15 @@ label {
   margin: 0;
 }
 
+.song-form-lookup {
+  margin: 0;
+}
+
+/* Kept in the page while empty, so screen readers hear it change, but taking no room. */
+.song-form-lookup:empty {
+  position: absolute;
+}
+
 .song-form-details {
   border-top: 1px dashed var(--line);
   padding-top: 0.5rem;

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Timestamp } from 'firebase/firestore'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,18 @@ vi.mock('@/firebase/submit', async (importOriginal) => ({
 }))
 vi.mock('@/firebase', () => ({ db: {}, groupId: 'test' }))
 vi.mock('@/session/useMySubmission', () => ({ useMySubmission: () => mine.current }))
+
+const fetchMock = vi.fn<typeof fetch>()
+const answer = (data: unknown) => Promise.resolve(new Response(JSON.stringify(data)))
+const YOUTUBE = 'https://youtu.be/dQw4w9WgXcQ'
+const SPOTIFY = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'
+
+async function changeLink(link: string) {
+  const input = screen.getByLabelText('Link')
+  await userEvent.clear(input)
+  await userEvent.click(input)
+  await userEvent.paste(link)
+}
 
 const DEADLINE = new Date('2027-01-10T14:00:00Z')
 
@@ -54,10 +66,13 @@ describe('SubmitPanel', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2027-01-05T12:00:00Z'))
     mine.current = null
+    fetchMock.mockReset().mockRejectedValue(new TypeError('offline'))
+    vi.stubGlobal('fetch', fetchMock)
     saveSubmission.mockReset().mockResolvedValue({ created: true, late: false })
   })
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it('submits a parsed song', async () => {
@@ -191,5 +206,81 @@ describe('SubmitPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Saving failed')
+  })
+
+  describe('autofill', () => {
+    const PATA_PATA = {
+      title: 'Miriam Makeba - Pata Pata (Official Audio)',
+      author_name: 'A Label',
+    }
+
+    it('fills in the title and artist from the link', async () => {
+      fetchMock.mockImplementation(() => answer(PATA_PATA))
+      renderPanel()
+      await changeLink(YOUTUBE)
+      expect(screen.getByText('Looking up the song…')).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata'))
+      expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba')
+      expect(screen.queryByText('Looking up the song…')).not.toBeInTheDocument()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps what was typed', async () => {
+      fetchMock.mockImplementation(() => answer(PATA_PATA))
+      renderPanel()
+      await userEvent.type(screen.getByLabelText('Artist'), 'Mama Africa')
+      await changeLink(YOUTUBE)
+      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata'))
+      expect(screen.getByLabelText('Artist')).toHaveValue('Mama Africa')
+    })
+
+    it("doesn't leave the last link's artist behind", async () => {
+      fetchMock.mockImplementationOnce(() => answer(PATA_PATA))
+      fetchMock.mockImplementationOnce(() => answer({ title: 'Soweto Blues' }))
+      renderPanel()
+      await changeLink(YOUTUBE)
+      await waitFor(() => expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba'))
+      await changeLink(SPOTIFY)
+      await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Soweto Blues'))
+      expect(screen.getByLabelText('Artist')).toHaveValue('')
+    })
+
+    it('leaves the fields to fill in by hand when the lookup fails', async () => {
+      renderPanel()
+      await changeLink(YOUTUBE)
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      await waitFor(() =>
+        expect(screen.queryByText('Looking up the song…')).not.toBeInTheDocument(),
+      )
+      expect(screen.getByLabelText('Title')).toHaveValue('')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it("offers a new link's title and artist when editing, without replacing yours", async () => {
+      fetchMock.mockImplementation(() => answer({ title: 'Hugh Masekela - Grazing in the Grass' }))
+      mine.current = SUBMISSION
+      renderPanel(submitted())
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await changeLink(YOUTUBE)
+      const offer = await screen.findByRole('button', {
+        name: 'Use “Grazing in the Grass” by Hugh Masekela',
+      })
+      expect(screen.getByLabelText('Title')).toHaveValue('Pata Pata')
+      await userEvent.click(offer)
+      expect(screen.getByLabelText('Title')).toHaveValue('Grazing in the Grass')
+      expect(screen.getByLabelText('Artist')).toHaveValue('Hugh Masekela')
+      expect(offer).not.toBeInTheDocument()
+    })
+
+    it('offers only the title when the service gives no artist', async () => {
+      fetchMock.mockImplementation(() => answer({ title: 'Soweto Blues' }))
+      mine.current = SUBMISSION
+      renderPanel(submitted())
+      await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await changeLink(SPOTIFY)
+      await userEvent.click(await screen.findByRole('button', { name: 'Use “Soweto Blues”' }))
+      expect(screen.getByLabelText('Title')).toHaveValue('Soweto Blues')
+      expect(screen.getByLabelText('Artist')).toHaveValue('Miriam Makeba')
+    })
   })
 })

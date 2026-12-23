@@ -53,7 +53,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 | Field | Required | Notes |
 |---|---|---|
 | Link | ✅ | Spotify, YouTube, Bandcamp, Apple Music, SoundCloud. Rendered as an embed. |
-| Title | ✅ | Filled in from the link (oEmbed) where possible, and editable |
+| Title | ✅ | Filled in from the link (oEmbed, or the iTunes lookup for Apple Music) where possible, and editable |
 | Artist | ✅ | As above |
 | Notes / talking points | – | Shown on the card during the reveal |
 | Genre tags | – | Free text, with autocomplete from past tags |
@@ -197,7 +197,7 @@ The random draw happens on the spinner's device and can't be verified by the ser
 
 ## 9. Open details (decide during build)
 - The exact list of excluded Natural Earth features, and how continents and sub-regions are assigned (Natural Earth `CONTINENT` / `SUBREGION`, with fixes).
-- Whether oEmbed works from the browser: Spotify's oEmbed allows it, but YouTube's doesn't, so it may need `noembed.com` or manual entry.
+- ~~Whether oEmbed works from the browser.~~ Resolved: YouTube, Spotify and SoundCloud allow it, and Apple Music has the iTunes lookup. Spotify gives no artist, and Bandcamp and short links can't be looked up, so those are typed by hand.
 - Tie-breaks for "weekly win".
 
 ## 10. Later / out of scope for v1

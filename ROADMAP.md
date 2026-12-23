@@ -133,9 +133,9 @@ Principles:
     - The "Add to our playlist" button (the shared playlist URL lives in group config).
     - "Search on Spotify" links for YouTube-only songs.
     - **Play all.**
-26. **Autofill:**
-    - Title and artist pulled from the link (oEmbed).
-    - Spotify direct, YouTube via `noembed.com` or manual entry.
+26. ✅ **Autofill:**
+    - Title and artist pulled from the link, straight from YouTube, SoundCloud and Apple Music. Spotify gives only the title.
+    - Bandcamp, short links and failed lookups are typed by hand. Nothing typed is overwritten; editing offers the new link's title and artist instead.
 27. **Edit-after-flip:** only the link can be fixed, with the "edited" marker.
 28. **Settings:**
     - Change the turn order.
@@ -198,6 +198,11 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Postcards sit centred on laptops when a row isn't full.
     - The last round link leaves the foot of the page, the time left shows only on the ticket, and the action card loses its red left edge.
     - The re-roll moves from the action card to the ticket, under who spun it.
+44. **Stepped submit form:**
+    - Three steps in the action card: the link, then the song (player, title and artist, with Submit), then optional extras (notes, tags, year, how you found it).
+    - A pasted link that's recognised moves on by itself. Back loses nothing, and an error on submit goes to its step.
+    - A "1 · 2 · 3" marker, a gentle slide (none under reduced motion), and focus that follows the step.
+    - Edit stays on one page.
 
 ## Later (unscheduled)
 
@@ -216,5 +221,5 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
 | The M1 deadline is tight over the holidays | Plain spin button fallback; the wheel waits until M2 |
 | Firestore rules get complex (`getAfter`, map key checks) | Rules tests from step 7 onward, written alongside each feature |
 | The 1:50m TopoJSON is heavy on mobile | Simplify with `mapshaper`, and lazy-load the map route |
-| YouTube oEmbed blocks browser requests | Use `noembed.com`, or keep manual entry (title and artist are typed by hand in M1 anyway) |
+| A song lookup stops working or blocks browser requests | It gives up after 3 seconds and leaves title and artist to be typed by hand |
 | Natural Earth naming and continents are odd (for example, disputed areas) | A curated override table in the dataset build script |
