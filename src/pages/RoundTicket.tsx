@@ -4,7 +4,6 @@ import { allCardsFlipped, roundMrz, submissionSummary, timeLeft } from '@/domain
 import type { Round } from '@/firebase/model'
 import type { MemberWithId } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
-import { FieldLabel } from './FieldLabel'
 import { countryLabel, formatTime } from './format'
 import { MachineStrip } from './MachineStrip'
 import { Stamp } from './Stamp'
@@ -12,10 +11,9 @@ import { Stamp } from './Stamp'
 const STATE_TEXT = { 'on-time': 'in', late: 'in, late', pending: 'not yet' } as const
 
 /**
- * The round as a travel ticket, its fields numbered like a passport's: where to (the page's
- * heading), who spun it and the deadline; a stub of who's checked in; the turn order below;
- * and a machine-readable strip along the foot. A stamp lands on it once every
- * card is flipped, in place of the check-in count. A past round's ticket (in the Journal) is
+ * The round as a travel ticket: where to (the page's heading), who spun it and the deadline; a
+ * stub of who's checked in; the turn order below; and a machine-readable strip along the foot. A
+ * stamp lands on it once every card is flipped, in place of the check-in count. A past round's ticket (in the Journal) is
  * always stamped, gives the deadline as a plain date and leaves out the turn order.
  */
 export function RoundTicket({
@@ -53,7 +51,7 @@ export function RoundTicket({
           Round {round.number}
         </p>
         <p className="ticket-label" aria-hidden="true">
-          <FieldLabel n={1}>Country</FieldLabel>
+          Country
         </p>
         <h1 id="round-heading" className="ticket-title">
           <span className="visually-hidden">Round {round.number}: </span>
@@ -65,9 +63,7 @@ export function RoundTicket({
           {country?.name ?? round.country}
         </h1>
         <p className="ticket-meta">
-          <span className="ticket-label">
-            <FieldLabel n={2}>Spun by</FieldLabel>
-          </span>{' '}
+          <span className="ticket-label">Spun by</span>{' '}
           <span>
             {name(round.spinnerId)}
             {round.rerolls.length > 0 &&
@@ -76,10 +72,7 @@ export function RoundTicket({
         </p>
         {reroll}
         <p className="ticket-deadline">
-          <span className="ticket-label">
-            <FieldLabel n={3}>Deadline</FieldLabel>
-          </span>{' '}
-          <span>{formatTime(deadline, tz)}</span>
+          <span className="ticket-label">Deadline</span> <span>{formatTime(deadline, tz)}</span>
           {!past && (
             <span className="note">
               {left ? `Due in ${left}` : 'Passed: late songs still count until the next spin'}
@@ -100,7 +93,7 @@ export function RoundTicket({
           </div>
         )}
         <p className="ticket-label" id="checkin-heading">
-          <FieldLabel n={4}>Checked in</FieldLabel>
+          Checked in
         </p>
         <p className="ticket-count">
           {inCount}
@@ -128,7 +121,7 @@ export function RoundTicket({
       {!past && (
         <div className="itinerary">
           <p className="ticket-label" id="turn-order-heading">
-            <FieldLabel n={5}>Turn order</FieldLabel>
+            Turn order
           </p>
           <ol aria-labelledby="turn-order-heading">
             {memberIds.map((uid) => {

@@ -90,8 +90,7 @@ describe('Home', () => {
     state.rounds = { '2': round() }
     renderHome('bob', group('2'))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Round 2: 🇵🇪Peru')
-    expect(screen.getByRole('heading', { name: /Find a song from .*Peru/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Submit your song' })).toBeInTheDocument()
     // The time left is on the ticket only.
     expect(screen.getAllByText(/Due in/)).toHaveLength(1)
   })

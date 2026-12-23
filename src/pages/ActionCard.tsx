@@ -10,13 +10,10 @@ import { NextSpin } from './NextSpin'
  */
 export function ActionCard({
   phase,
-  countryName,
   name,
   song,
 }: {
   phase: HomePhase
-  /** The current round's country, flag included. */
-  countryName?: string
   name: (uid: string) => string
   /** Your song: the form or what you sent. Always shown when submitting or checked in; while
    *  presenting, only when passed (an edit before your card is flipped). */
@@ -36,17 +33,8 @@ export function ActionCard({
       )
       break
     case 'submit':
-      body = (
-        <>
-          <h2>Find a song from {countryName}</h2>
-          <p className="action-lead">
-            {phase.late
-              ? 'The deadline has passed, but a late song still counts until the next spin.'
-              : "Something you've never heard before."}
-          </p>
-          {song}
-        </>
-      )
+      // The form brings its own heading.
+      body = song
       break
     case 'checked-in':
       body = (

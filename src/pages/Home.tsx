@@ -7,7 +7,6 @@ import { useNow } from '@/session/useNow'
 import { useRound } from '@/session/useRound'
 import { ActionCard } from './ActionCard'
 import { ActivityLog } from './ActivityLog'
-import { countryLabel } from './format'
 import { NextSpin } from './NextSpin'
 import { Postcards } from './Postcards'
 import { RerollPanel } from './RerollPanel'
@@ -84,7 +83,6 @@ export function Home() {
       <ActionCard
         key={phase.kind}
         phase={phase}
-        countryName={round ? countryLabel(round.country) : undefined}
         name={name}
         song={
           showSong &&

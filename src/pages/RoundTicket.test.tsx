@@ -51,13 +51,6 @@ describe('RoundTicket', () => {
     expect(screen.getByText('Due in 2 days')).toBeInTheDocument()
   })
 
-  it('numbers its fields for show only', () => {
-    const { container } = renderTicket(round())
-    const numbers = [...container.querySelectorAll('.field-number')]
-    expect(numbers.map((n) => n.textContent)).toEqual(['1', '2', '3', '4', '5'])
-    for (const n of numbers) expect(n.closest('[aria-hidden="true"]')).not.toBeNull()
-  })
-
   it('has a machine-readable strip that screen readers skip', () => {
     renderTicket(round())
     const line = screen.getByText('R<PE<PERU<<ANN<<<<<<<<<<<<<<<<<<<<<<')

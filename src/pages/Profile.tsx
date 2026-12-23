@@ -15,7 +15,6 @@ import { useMember } from '@/session/MemberContext'
 import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { CategoriesSetting } from './CategoriesSetting'
 import { ColourPicker } from './ColourPicker'
-import { FieldLabel } from './FieldLabel'
 import { initialOf } from './format'
 import { MachineStrip } from './MachineStrip'
 import { TurnOrder } from './TurnOrder'
@@ -187,19 +186,15 @@ function IdCard({
         ) : (
           <div className="id-card-details">
             <p className="ticket-label" aria-hidden="true">
-              <FieldLabel n={1}>Name</FieldLabel>
+              Name
             </p>
             <h2 id="id-card-name">{savedName || '…'}</h2>
             <dl>
-              <dt className="ticket-label">
-                <FieldLabel n={2}>Member since</FieldLabel>
-              </dt>
+              <dt className="ticket-label">Member since</dt>
               <dd>{since}</dd>
               {email && (
                 <>
-                  <dt className="ticket-label">
-                    <FieldLabel n={3}>Email</FieldLabel>
-                  </dt>
+                  <dt className="ticket-label">Email</dt>
                   <dd>{email}</dd>
                 </>
               )}

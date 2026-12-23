@@ -239,9 +239,12 @@ The cream, burgundy, soft serif and rounded cards looked like any generated site
 52. ✅ **Paper and ink:** pale green-blue security paper with a fine guilloche pattern, near-black ink and a navy cover, with red kept for stamps and errors. Dark mode to match.
 53. ✅ **Printed, not carded:** square corners, no shadows, thin ruled lines, form-style boxes and flat buttons. Only real objects (postcards, the luggage tag, stamps) keep some depth.
 54. ✅ **Document details:**
-    - Numbered field labels on the round ticket and the profile card.
+    - Numbered field labels on the round ticket and the profile card (removed in step 55).
     - A machine-readable strip along the foot of each, from real data and skipped by screen readers.
     - The sign-in page becomes the passport's cover.
+55. ✅ **Less text on This Round:**
+    - "Submit your song" heads the action card, in place of "Find a song from…" and the line under it. A late song gets one note, not two.
+    - No field numbers on the round ticket or the profile card.
 
 ## Later (unscheduled)
 

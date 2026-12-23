@@ -505,7 +505,7 @@ label :is(input, textarea, select) {
   gap: 0.25rem 1rem;
 }
 
-.song-steps-head h3 {
+.song-form .song-steps-head h2 {
   margin: 0;
 }
 
@@ -539,8 +539,11 @@ label :is(input, textarea, select) {
   gap: 0.75rem;
 }
 
-.song-step h4 {
+.song-step h3 {
   margin: 0;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
   outline: none;
 }
 
@@ -2250,12 +2253,6 @@ button.map-chip {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-/* A field's number, as printed beside the labels in a passport. */
-.field-number {
-  margin-right: 0.5em;
-  color: var(--link);
 }
 
 /*

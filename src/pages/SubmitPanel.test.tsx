@@ -182,7 +182,7 @@ describe('SubmitPanel', () => {
   it('warns that a submission after the deadline is late', () => {
     vi.setSystemTime(new Date(DEADLINE.getTime() + 60_000))
     renderPanel()
-    expect(screen.getByText(/will count as late/)).toBeInTheDocument()
+    expect(screen.getByText(/a late song still counts/)).toBeInTheDocument()
   })
 
   it('shows what was submitted, and whether it was on time', () => {
