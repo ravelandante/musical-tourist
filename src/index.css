@@ -1202,18 +1202,33 @@ button.link {
   margin-bottom: 0;
 }
 
-.page-wide {
-  max-width: 64rem;
+/* The map page: the map fills the screen between the header and the tab bar. */
+.page-map {
+  position: relative;
+  height: calc(100dvh - 3.25rem);
+  overflow: hidden;
+}
+
+@media (max-width: 47.99rem) {
+  .page-map {
+    height: calc(100dvh - 3.25rem - 4rem - env(safe-area-inset-bottom));
+  }
+}
+
+.map-stage {
+  height: 100%;
 }
 
 .world-map {
   position: relative;
+  height: 100%;
+  background: var(--map-sea);
 }
 
 .world-map .rsm-svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   /* Pinch and drag move the map, not the page. */
   touch-action: none;
   cursor: grab;
@@ -1405,23 +1420,99 @@ button.link {
 
 .map-controls {
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
   display: flex;
+  flex-direction: column;
+  align-items: end;
   gap: 0.25rem;
 }
 
 .map-controls button {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
+  min-width: 2.5rem;
+  box-shadow: var(--shadow);
 }
 
-.map-summary {
+/* Controls floating over the map, in its top corners. */
+.map-float {
+  position: absolute;
+  top: 0.75rem;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.map-float-start {
+  left: 0.75rem;
+  align-items: start;
+}
+
+.map-float-end {
+  right: 0.75rem;
+  align-items: end;
+}
+
+.map-float button,
+.map-float .segmented {
+  box-shadow: var(--shadow);
+}
+
+.map-float .segmented button {
+  box-shadow: none;
+}
+
+.map-chip {
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+button.map-chip {
+  min-height: 2.25rem;
+  border-color: var(--line-strong);
+}
+
+.map-key {
+  position: relative;
+}
+
+.map-key-popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  animation: map-fade-in 0.15s ease-out;
+}
+
+.map-key-popover .map-legend {
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.map-hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
 }
 
 .map-legend {
@@ -1467,8 +1558,67 @@ button.link {
 
 .country-panel {
   display: grid;
+  align-content: start;
   gap: 0.75rem;
   margin-top: 1rem;
+}
+
+/* On the map: a sheet over its lower part on phones, a drawer down its right side on laptops. */
+.page-map .country-panel {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: 60%;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 1rem 1rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper) var(--grain);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow:
+    0 -2px 4px rgb(60 40 20 / 0.12),
+    0 -8px 24px rgb(60 40 20 / 0.14);
+  animation: sheet-up 0.25s ease-out;
+}
+
+@media (min-width: 48rem) {
+  .page-map .country-panel {
+    inset: 0.75rem 0.75rem 0.75rem auto;
+    width: min(28rem, 45%);
+    height: auto;
+    border-radius: 0.75rem;
+    box-shadow:
+      var(--shadow),
+      0 8px 32px rgb(60 40 20 / 0.16);
+    animation-name: drawer-in;
+  }
+}
+
+/* Keep the chips and zoom buttons clear of the open drawer. */
+@media (min-width: 48rem) {
+  .page-map:has(.country-panel) :is(.map-float-end, .map-controls) {
+    right: calc(min(28rem, 45%) + 1.5rem);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    translate: calc(100% + 1rem) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-map .country-panel,
+  .map-key-popover {
+    animation: none;
+  }
 }
 
 .country-panel-head {
@@ -1485,14 +1635,6 @@ button.link {
 
 .country-panel h3 {
   font-size: 1rem;
-}
-
-.map-views {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  margin-bottom: 0.5rem;
 }
 
 .segmented {

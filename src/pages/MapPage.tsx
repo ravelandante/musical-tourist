@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { countries } from '@/data/countries'
-import { countryScores, routeOf, SCORE_STEPS, stepRange, type Route } from '@/domain'
+import { countryScores, coverage, routeOf, SCORE_STEPS, stepRange, type Route } from '@/domain'
 import { useMapData } from '@/session/useMapData'
 import { useMember } from '@/session/MemberContext'
 import { CountryPanel } from './CountryPanel'
@@ -15,7 +15,11 @@ export const ROUTE_MS = 15_000
 
 type View = 'ratings' | 'route'
 
-/** The map page. Loaded on demand, since the map and its data are the heaviest part of the app. */
+/**
+ * The map page: the map edge to edge, with its controls floating over it and a tapped place in a
+ * sheet (phones) or a drawer (laptops). Loaded on demand, since the map and its data are the
+ * heaviest part of the app.
+ */
 export default function MapPage() {
   usePageTitle('Map')
   const { group } = useMember()
@@ -23,10 +27,19 @@ export default function MapPage() {
   const data = useMapData(currentRoundId)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<View>('ratings')
+  const [keyOpen, setKeyOpen] = useState(false)
   // The legs drawn so far while the route plays; null when it isn't playing.
   const [playing, setPlaying] = useState<number | null>(null)
+  const mapBox = useRef<HTMLDivElement>(null)
+  const keyButton = useRef<HTMLButtonElement>(null)
 
   const scores = data ? countryScores(data.rounds, data.ratingsByRound) : undefined
+  const covered = data
+    ? coverage(
+        data.rounds.map(([, r]) => r),
+        countries,
+      )
+    : undefined
   const current = data?.rounds.find(([id]) => id === currentRoundId)?.[1].country ?? null
   const route = data ? routeOf(data.rounds, currentRoundId) : undefined
   const legCount = route?.legs.length ?? 0
@@ -44,12 +57,52 @@ export default function MapPage() {
   const show = (next: View) => {
     setView(next)
     setPlaying(null)
+    setKeyOpen(false)
   }
 
+  /** Closes the panel and puts focus back on its place on the map. */
+  const closePanel = () => {
+    const code = selected
+    setSelected(null)
+    if (code) {
+      mapBox.current
+        ?.querySelector<SVGElement>(`[role="button"][data-code="${code}"]`)
+        ?.focus({ preventScroll: true })
+    }
+  }
+
+  const closeKey = () => {
+    setKeyOpen(false)
+    keyButton.current?.focus()
+  }
+
+  // Escape closes the key first, then the panel.
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return
+    if (keyOpen) closeKey()
+    else if (selected) closePanel()
+    else return
+    e.preventDefault()
+  }
+
+  const continentsVisited = covered?.continents.filter((c) => c.done > 0).length ?? 0
+  const continentsTotal = covered?.continents.length ?? 0
+
   return (
-    <main id="main" tabIndex={-1} className="page page-wide">
-      <h1>Map</h1>
-      <div className="map-views">
+    <main id="main" tabIndex={-1} className="page-map" onKeyDown={onKeyDown}>
+      <h1 className="visually-hidden">Map</h1>
+      <div ref={mapBox} className="map-stage">
+        <WorldMap
+          scores={scores}
+          current={current}
+          selected={selected}
+          onSelect={(code) => setSelected((prev) => (prev === code ? null : code))}
+          route={view === 'route' ? route : undefined}
+          legsShown={playing ?? undefined}
+        />
+      </div>
+
+      <div className="map-float map-float-start">
         <div role="group" aria-label="View" className="segmented">
           {(['ratings', 'route'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => show(v)}>
@@ -69,34 +122,64 @@ export default function MapPage() {
             </button>
           ))}
       </div>
-      <WorldMap
-        scores={scores}
-        current={current}
-        selected={selected}
-        onSelect={(code) => setSelected((prev) => (prev === code ? null : code))}
-        route={view === 'route' ? route : undefined}
-        legsShown={playing ?? undefined}
-      />
-      <div className="map-summary">
-        <p role="status">
-          {scores ? `${scores.size} of ${countries.length} places visited` : 'Loading the rounds…'}
+
+      <div className="map-float map-float-end">
+        <p role="status" className="map-chip">
+          {covered ? (
+            <>
+              <span aria-hidden>
+                {covered.done} / {covered.total} · {continentsVisited} / {continentsTotal}{' '}
+                continents
+              </span>
+              <span className="visually-hidden">
+                {covered.done} of {covered.total} places visited, on {continentsVisited} of{' '}
+                {continentsTotal} continents
+              </span>
+            </>
+          ) : (
+            'Loading the rounds…'
+          )}
         </p>
-        {view === 'ratings' ? <Legend /> : route && <RouteList route={route} />}
+        {view === 'ratings' && (
+          <div className="map-key">
+            <button
+              ref={keyButton}
+              type="button"
+              className="map-chip"
+              aria-expanded={keyOpen}
+              aria-controls="map-key"
+              onClick={() => setKeyOpen((open) => !open)}
+            >
+              Key
+            </button>
+            {keyOpen && (
+              <div id="map-key" className="map-key-popover">
+                <Legend />
+              </div>
+            )}
+          </div>
+        )}
       </div>
-      {selected && data ? (
-        <CountryPanel code={selected} rounds={data.rounds} onClose={() => setSelected(null)} />
-      ) : (
-        <p className="note">Tap a country to see its songs.</p>
+
+      {view === 'route' && route && <RouteList route={route} />}
+      {!selected && (
+        <p className="map-hint">
+          {view === 'route' && route?.places.length === 0
+            ? 'The route starts at the first spin.'
+            : 'Tap a country to see its songs.'}
+        </p>
+      )}
+
+      {selected && data && (
+        <CountryPanel code={selected} rounds={data.rounds} onClose={closePanel} />
       )}
     </main>
   )
 }
 
-/** The route in words: on screen when there's none yet, otherwise for screen readers. */
+/** The route in words, for screen readers. */
 function RouteList({ route }: { route: Route }) {
-  if (route.places.length === 0) {
-    return <p className="note">The route starts at the first spin.</p>
-  }
+  if (route.places.length === 0) return null
   return (
     <ol className="visually-hidden" aria-label="Route">
       {route.places.map((p) => (

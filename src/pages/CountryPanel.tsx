@@ -26,8 +26,8 @@ export function CountryPanel(props: {
   const { past, current } = roundsIn(rounds, code, group.state.currentRoundId)
   const headingId = `country-${code}`
   const heading = useRef<HTMLHeadingElement>(null)
-  // Announces the place and, on a phone, brings the panel below the map into view.
-  useEffect(() => heading.current?.focus(), [code])
+  // Announces the place, without scrolling the page under the map.
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [code])
 
   return (
     <section className="country-panel" aria-labelledby={headingId}>
@@ -49,7 +49,8 @@ export function CountryPanel(props: {
         <article key={id} className="archive-round" aria-label={`Round ${round.number}`}>
           <div className="archive-round-head">
             <h3>
-              Round {round.number} · spun by {members?.get(round.spinnerId)?.displayName ?? '…'} ·{' '}
+              <Link to={`/journal/${round.number}`}>Round {round.number}</Link> · spun by{' '}
+              {members?.get(round.spinnerId)?.displayName ?? '…'} ·{' '}
               {round.spunAt.toDate().toLocaleDateString(undefined, DATE)}
             </h3>
             <Stamp country={code} roundNumber={round.number} date={round.spunAt.toDate()} />

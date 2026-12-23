@@ -1,6 +1,6 @@
 import { geoEqualEarth } from 'd3-geo'
 import type { GeoJsonObject } from 'geojson'
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import {
   ComposableMap,
   Geographies,
@@ -18,12 +18,19 @@ import { scoreStep, type CountryScore, type Route, type RoutePlace } from '@/dom
 /** Served from public/; built by `npm run build:countries`. */
 export const MAP_URL = '/world-50m.topo.json'
 
+/**
+ * The drawing is always this wide; its height follows the shape of the space it's given, so the
+ * map fills a tall phone screen as well as a wide laptop one. Until that's measured, the world's
+ * own shape (Equal Earth is about 2.05 times as wide as it is tall).
+ */
 const WIDTH = 800
-const HEIGHT = 390
-const projection = geoEqualEarth().fitSize([WIDTH, HEIGHT], { type: 'Sphere' })
+const WORLD_HEIGHT = 390
 const MIN_ZOOM = 1
 const MAX_ZOOM = 8
-const START = { center: [0, 0] as [number, number], zoom: 1 }
+/** How far in the map starts when the world, fitted whole, would leave sea above and below. */
+const MAX_START_ZOOM = 2
+/** Africa and Europe in the middle, where the start zoom crops the world. */
+const START_CENTER: [number, number] = [12, 12]
 
 const tinyPlaces = countries.filter((c) => c.tiny)
 const NO_SCORES: ReadonlyMap<string, CountryScore> = new Map()
@@ -47,22 +54,31 @@ interface Props {
 export function WorldMap(props: Props) {
   const { geography = MAP_URL, scores = NO_SCORES, current = null, selected, onSelect } = props
   const { route, legsShown } = props
-  const [view, setView] = useState(START)
+  const box = useRef<HTMLDivElement>(null)
+  const height = useDrawingHeight(box)
+  const projection = useMemo(
+    () => geoEqualEarth().fitSize([WIDTH, height], { type: 'Sphere' }),
+    [height],
+  )
+  const start = startView(height)
+  // Where the reader has moved the map; until they do, it follows the start for the space.
+  const [moved, setView] = useState<typeof start | null>(null)
+  const view = moved ?? start
   const zoomBy = (factor: number) =>
-    setView((v) => ({
-      ...v,
-      zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom * factor)),
-    }))
+    setView({
+      ...view,
+      zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.zoom * factor)),
+    })
   const look = (country: Country) => lookOf(country, scores.get(country.code), current, selected)
   // Drawn again on top, so neighbouring shapes can't cover their outline.
   const raised = [current, selected].filter((code) => code && !countriesByCode.get(code)?.tiny)
 
   return (
-    <div className="world-map" data-view={route ? 'route' : 'ratings'}>
+    <div ref={box} className="world-map" data-view={route ? 'route' : 'ratings'}>
       <ComposableMap
         projection={projection}
         width={WIDTH}
-        height={HEIGHT}
+        height={height}
         role="group"
         aria-label="World map"
       >
@@ -86,7 +102,7 @@ export function WorldMap(props: Props) {
           maxZoom={MAX_ZOOM}
           translateExtent={[
             [0, 0],
-            [WIDTH, HEIGHT],
+            [WIDTH, height],
           ]}
           onMoveEnd={({ coordinates, zoom }) => {
             if (coordinates && zoom) setView({ center: coordinates, zoom })
@@ -149,12 +165,44 @@ export function WorldMap(props: Props) {
         <button type="button" onClick={() => zoomBy(0.5)} aria-label="Zoom out">
           −
         </button>
-        <button type="button" onClick={() => setView(START)}>
+        <button type="button" onClick={() => setView(null)}>
           Reset
         </button>
       </div>
     </div>
   )
+}
+
+/**
+ * The drawing's height for the space the map is given, at WIDTH wide. Tracks the space as it
+ * changes; stays at the world's own shape where it can't be measured (tests).
+ */
+function useDrawingHeight(box: RefObject<HTMLDivElement | null>): number {
+  const [height, setHeight] = useState(WORLD_HEIGHT)
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height: h } = entry.contentRect
+      if (width === 0 || h === 0) return
+      // Never shorter than the world, so a wide window letterboxes rather than crops.
+      const next = Math.round(Math.min(WIDTH * 3, Math.max(WORLD_HEIGHT, (WIDTH * h) / width)))
+      setHeight((prev) => (Math.abs(prev - next) < 2 ? prev : next))
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [box])
+  return height
+}
+
+/**
+ * Where the map starts: the whole world, or, in a space taller than it is wide (a phone held
+ * upright), zoomed in enough to fill more of it.
+ */
+function startView(height: number) {
+  const zoom =
+    height <= WIDTH ? MIN_ZOOM : Math.min(MAX_START_ZOOM, Math.max(MIN_ZOOM, height / WORLD_HEIGHT))
+  return { center: zoom > 1 ? START_CENTER : ([0, 0] as [number, number]), zoom }
 }
 
 /**

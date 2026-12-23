@@ -184,7 +184,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
 38. ✅ **Journal:**
     - A grid of stamps by season, newest first.
     - A page per round at `/journal/:n`: the ticket, the postcards with scores, the on time / late / missed summary, and the round's log.
-39. **Map:**
+39. ✅ **Map:**
     - Full-bleed, with floating controls: the Ratings | Route toggle (and ▶ Play), a counter chip ("23 / 231 · 4 / 6 continents") and a Key chip that opens the legend.
     - The country panel as a bottom sheet on phones and a side drawer on laptops, linking to the Journal's round pages.
 40. **Stats dashboard:**

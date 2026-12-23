@@ -91,24 +91,38 @@ describe('MapPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading')
   })
 
-  it('counts places with songs, not rounds with none', () => {
+  it('counts places and continents with songs, not rounds with none', () => {
     state.data = {
       rounds: [round(1, 'FR', ['alice', 'bob']), round(2, 'JP', []), round(3, 'PE', ['bob'])],
       ratingsByRound: new Map([['1', [rating({ bob: { vibe: 4 } })]]]),
     }
     renderPage()
-    expect(screen.getByRole('status')).toHaveTextContent(`2 of ${countries.length} places visited`)
+    const total = countries.length
+    const continents = new Set(countries.map((c) => c.continent)).size
+    const counter = screen.getByRole('status')
+    expect(counter).toHaveTextContent(`2 / ${total} · 2 / ${continents} continents`)
+    expect(counter).toHaveTextContent(
+      `2 of ${total} places visited, on 2 of ${continents} continents`,
+    )
     expect(screen.getByTestId('map')).toHaveTextContent('current PE, scored FR PE')
   })
 
-  it('shows a key', () => {
+  it('opens the key from its chip, and closes it with Escape', async () => {
     state.data = { rounds: [], ratingsByRound: new Map() }
     renderPage()
+    const chip = screen.getByRole('button', { name: 'Key' })
+    expect(chip).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('list', { name: 'Key' })).not.toBeInTheDocument()
+    await userEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-expanded', 'true')
     const key = screen.getByRole('list', { name: 'Key' })
     expect(key).toHaveTextContent('1 to 5 stars')
     expect(key).toHaveTextContent('Played, not rated yet')
     expect(key).toHaveTextContent('This round')
     expect(key).toHaveTextContent('Not visited')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('list', { name: 'Key' })).not.toBeInTheDocument()
+    expect(chip).toHaveFocus()
   })
 
   it('opens a tapped place, and closes it on a second tap or Close', async () => {
@@ -122,6 +136,15 @@ describe('MapPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
+  })
+
+  it('closes the place with Escape', async () => {
+    state.data = { rounds: [round(1, 'FR', ['alice'])], ratingsByRound: new Map() }
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'France' }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
+    expect(screen.getByText('Tap a country to see its songs.')).toBeInTheDocument()
   })
 
   describe('route view', () => {
@@ -146,7 +169,7 @@ describe('MapPage', () => {
       expect(screen.getByRole('list', { name: 'Route' })).toHaveTextContent(
         'Round 3: 🇵🇪 Peru (this round)',
       )
-      expect(screen.queryByRole('list', { name: 'Key' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Key' })).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole('button', { name: 'Ratings' }))
       expect(routeText()).toBe('no route')
     })

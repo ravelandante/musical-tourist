@@ -37,7 +37,8 @@ export function filterRounds<R extends { season: number }>(rounds: R[], filter: 
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
-const hasSongs = (r: StatsRound) => Object.keys(r.submissionStatus).length > 0
+const hasSongs = (r: Pick<StatsRound, 'submissionStatus'>) =>
+  Object.keys(r.submissionStatus).length > 0
 
 // --- Coverage ------------------------------------------------------------------------------
 
@@ -56,7 +57,10 @@ export interface Coverage {
 }
 
 /** Places with at least one song, out of `all`. A round nobody submitted to doesn't count. */
-export function coverage(rounds: StatsRound[], all: Country[]): Coverage {
+export function coverage(
+  rounds: Pick<StatsRound, 'country' | 'submissionStatus'>[],
+  all: Country[],
+): Coverage {
   const done = new Set(rounds.filter(hasSongs).map((r) => r.country))
   const tally = <K extends string>(keyOf: (c: Country) => K) => {
     const map = new Map<K, Tally>()

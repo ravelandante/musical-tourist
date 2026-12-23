@@ -112,6 +112,11 @@ describe('CountryPanel', () => {
     expect(screen.getAllByText('Heard it on the radio')).toHaveLength(2)
   })
 
+  it('links each round to its Journal page', () => {
+    renderPanel('FR')
+    expect(screen.getByRole('link', { name: 'Round 1' })).toHaveAttribute('href', '/journal/1')
+  })
+
   it('takes focus when it opens', () => {
     renderPanel('FR')
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
