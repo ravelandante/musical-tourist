@@ -2102,7 +2102,8 @@ button.map-chip {
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'main stub'
-    'itinerary itinerary';
+    'itinerary itinerary'
+    'strip strip';
   margin: 1.25rem 0 1rem;
   border: var(--rule);
   border-top: 3px double var(--line-strong);
@@ -2122,6 +2123,36 @@ button.map-chip {
 .field-number {
   margin-right: 0.5em;
   color: var(--accent);
+}
+
+/*
+ * A document's machine-readable strip: two lines of 36 characters, each 0.633em wide. They shrink
+ * to fit a phone, and spread out to fill anything wider.
+ */
+.machine-strip {
+  container-type: inline-size;
+  padding: 0.6rem 1.25rem 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.45;
+  user-select: none;
+}
+
+.machine-strip span {
+  display: block;
+  font-size: min(1.1rem, 100cqi / 23);
+  letter-spacing: calc((100cqi - 22.9em) / 36);
+  white-space: pre;
+}
+
+.ticket .machine-strip {
+  grid-area: strip;
+}
+
+.id-card .machine-strip {
+  margin: 1rem -1rem -1rem;
+  padding-inline: 1rem;
 }
 
 /* The document's own title, above its numbered fields. */

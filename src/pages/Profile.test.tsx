@@ -93,6 +93,18 @@ describe('Profile', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
   })
 
+  it('keeps the machine-readable strip in step while editing, without the email', async () => {
+    renderProfile('alice')
+    const strip = () => card().querySelector('.machine-strip')!
+    expect(strip()).toHaveTextContent('P<TEST<<ALICE<')
+    expect(strip()).toHaveTextContent('<261215')
+    expect(strip()).not.toHaveTextContent(/example/i)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), ' B')
+    expect(strip()).toHaveTextContent('P<TEST<<ALICE<B<')
+  })
+
   it('throws changes away on Cancel', async () => {
     renderProfile('alice')
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))

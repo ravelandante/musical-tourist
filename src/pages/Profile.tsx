@@ -1,6 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { cleanDisplayName, defaultColour, INVITE_LIFETIME_DAYS, MAX_NAME_LENGTH } from '@/domain'
+import {
+  cleanDisplayName,
+  defaultColour,
+  INVITE_LIFETIME_DAYS,
+  MAX_NAME_LENGTH,
+  memberMrz,
+} from '@/domain'
 import { signOut } from '@/firebase/auth'
 import { createInvite, inviteUrl, updateProfile } from '@/firebase/membership'
 import { isAdmin } from '@/firebase/model'
@@ -9,6 +15,7 @@ import { useMembers, type MemberWithId } from '@/session/useMembers'
 import { ColourPicker } from './ColourPicker'
 import { FieldLabel } from './FieldLabel'
 import { initialOf } from './format'
+import { MachineStrip } from './MachineStrip'
 import type { Members } from './RoundSongs'
 import { usePageTitle } from './usePageTitle'
 
@@ -29,6 +36,7 @@ export function Profile() {
           me={members.get(user.uid)}
           fallbackName={user.displayName}
           email={user.email}
+          groupName={group.name}
           timezone={group.timezone}
         />
       )}
@@ -68,12 +76,14 @@ function IdCard({
   me,
   fallbackName,
   email,
+  groupName,
   timezone,
 }: {
   uid: string
   me: MemberWithId | undefined
   fallbackName: string | null
   email: string | null
+  groupName: string
   timezone: string
 }) {
   const savedName = me?.displayName ?? fallbackName ?? ''
@@ -189,6 +199,15 @@ function IdCard({
           </div>
         )}
       </div>
+      <MachineStrip
+        lines={memberMrz({
+          groupName,
+          name: shownName,
+          colour: shownColour,
+          joinedAt: me?.joinedAt?.toDate() ?? null,
+          tz: timezone,
+        })}
+      />
       <p role="status" className="visually-hidden">
         {status === 'saved' ? 'Saved.' : ''}
       </p>

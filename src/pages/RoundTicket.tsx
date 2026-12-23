@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react'
 import { countriesByCode } from '@/data/countries'
-import { allCardsFlipped, submissionSummary, timeLeft } from '@/domain'
+import { allCardsFlipped, roundMrz, submissionSummary, timeLeft } from '@/domain'
 import type { Round } from '@/firebase/model'
 import type { MemberWithId } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { FieldLabel } from './FieldLabel'
 import { countryLabel, formatTime } from './format'
+import { MachineStrip } from './MachineStrip'
 import { Stamp } from './Stamp'
 
 const STATE_TEXT = { 'on-time': 'in', late: 'in, late', pending: 'not yet' } as const
 
 /**
  * The round as a travel ticket, its fields numbered like a passport's: where to (the page's
- * heading), who spun it and the deadline; a stub of who's checked in; the turn order below. A stamp lands on it once every
+ * heading), who spun it and the deadline; a stub of who's checked in; the turn order below;
+ * and a machine-readable strip along the foot. A stamp lands on it once every
  * card is flipped, in place of the check-in count. A past round's ticket (in the Journal) is
  * always stamped, gives the deadline as a plain date and leaves out the turn order.
  */
@@ -145,6 +147,18 @@ export function RoundTicket({
           </ol>
         </div>
       )}
+
+      <MachineStrip
+        lines={roundMrz({
+          number: round.number,
+          countryCode: round.country,
+          countryName: country?.name ?? '',
+          spinnerName: name(round.spinnerId),
+          spunAt: round.spunAt.toDate(),
+          deadline,
+          tz,
+        })}
+      />
     </section>
   )
 }

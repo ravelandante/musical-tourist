@@ -58,6 +58,13 @@ describe('RoundTicket', () => {
     for (const n of numbers) expect(n.closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
+  it('has a machine-readable strip that screen readers skip', () => {
+    renderTicket(round())
+    const line = screen.getByText('R<PE<PERU<<ANN<<<<<<<<<<<<<<<<<<<<<<')
+    expect(line.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(screen.getByText(/^007\dPE<270103\d270110\d<+$/)).toBeInTheDocument()
+  })
+
   it("shows who's checked in on the stub, late ones included", () => {
     renderTicket(round())
     const list = screen.getByRole('list', { name: 'Checked in' })
