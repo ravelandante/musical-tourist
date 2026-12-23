@@ -232,7 +232,7 @@ The cream, burgundy, soft serif and rounded cards looked like any generated site
     - OCR-B, the typeface of a passport's machine-readable lines, everywhere, in place of Fraunces and the system font. Hosted in the repo as "Tourist Mono" (see `src/fonts/README.md`).
     - One weight: size, capitals and spacing carry the hierarchy.
 52. ✅ **Paper and ink:** pale green-blue security paper with a fine guilloche pattern, near-black ink and a navy cover, with red kept for stamps and errors. Dark mode to match.
-53. **Printed, not carded:** square corners, no shadows, thin ruled lines, form-style boxes and flat buttons. Only real objects (postcards, the luggage tag, stamps) keep some depth.
+53. ✅ **Printed, not carded:** square corners, no shadows, thin ruled lines, form-style boxes and flat buttons. Only real objects (postcards, the luggage tag, stamps) keep some depth.
 54. **Document details:**
     - Numbered field labels on the round ticket and the profile card.
     - A machine-readable strip along the foot of each, from real data and skipped by screen readers.

@@ -34,6 +34,9 @@
   --cover-ink: #e7c98a;
   --cover-ink-muted: #cdb68a;
 
+  /* Printed boxes: panels, fields and buttons share one thin rule. Shadows are for real objects. */
+  --rule: 1px solid var(--line-strong);
+
   /* One typeface in one weight: size, capitals and spacing do the work of bold. */
   --font: 'Tourist Mono', ui-monospace, Menlo, Consolas, monospace;
 
@@ -199,7 +202,8 @@ a:hover {
   background: var(--cover);
   color: var(--cover-ink);
   padding: 0 1rem;
-  box-shadow: var(--shadow);
+  /* A gold line, drawn inside so the header keeps its height. */
+  box-shadow: inset 0 -1px var(--cover-ink-muted);
 }
 
 .site-header .skip-link {
@@ -208,7 +212,6 @@ a:hover {
   left: 0.5rem;
   z-index: 20;
   padding: 0.5rem 1rem;
-  border-radius: 0.4rem;
   background: var(--cover-ink);
   color: var(--cover);
   translate: 0 -200%;
@@ -345,9 +348,7 @@ main:focus {
     inset: auto 0 0;
     z-index: 10;
     background: var(--cover);
-    box-shadow:
-      0 -1px 2px rgb(10 20 35 / 0.18),
-      0 -4px 14px rgb(10 20 35 / 0.12);
+    box-shadow: inset 0 1px var(--cover-ink-muted);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -391,6 +392,24 @@ form {
 label {
   display: grid;
   gap: 0.25rem;
+}
+
+/* A field's label, printed small above its box as on an immigration form. */
+label:where(:not(.swatch, .option, .stars label)),
+.colours legend,
+.deadline legend,
+.admin-control legend {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+label :is(input, textarea, select) {
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: -0.04em;
+  text-transform: none;
 }
 
 .song-form {
@@ -612,15 +631,9 @@ button {
   letter-spacing: inherit;
   color: inherit;
   padding: 0.45rem 0.7rem;
-  border: 1.5px solid var(--line);
-  border-radius: 0.4rem;
+  border: var(--rule);
+  border-radius: 0;
   background: var(--paper-raised);
-}
-
-input:hover,
-textarea:hover,
-select:hover {
-  border-color: var(--ink-faint);
 }
 
 input[type='radio'],
@@ -629,13 +642,16 @@ input[type='checkbox'] {
 }
 
 button {
-  border-color: var(--line-strong);
   cursor: pointer;
   min-height: 2.5rem;
 }
 
-button:hover:not(:disabled) {
-  background: var(--card-back-1);
+/* Only where there's a real pointer: on touch, the inverted look would stick after a tap. */
+@media (hover: hover) {
+  button:where(:not(.link, .card-back)):hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper-raised);
+  }
 }
 
 button[type='submit'],
@@ -648,13 +664,13 @@ button.primary {
 button[type='submit']:hover:not(:disabled),
 button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  color: var(--on-accent);
 }
 
 /* A link to a page's main action, dressed as a primary button. */
 .button-link {
   display: inline-block;
   padding: 0.6rem 1rem;
-  border-radius: 0.4rem;
   background: var(--accent);
   color: var(--on-accent);
   text-decoration: none;
@@ -756,25 +772,10 @@ button.link {
   position: relative;
   margin: 1rem 0 1.5rem;
   padding: 0.9rem 1rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border: var(--rule);
+  border-top: 3px double var(--line-strong);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   overflow: hidden;
-}
-
-.id-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--airmail-red) 0 10px,
-    transparent 10px 15px,
-    var(--airmail-blue) 15px 25px,
-    transparent 25px 30px
-  );
 }
 
 .id-card-main {
@@ -1153,7 +1154,6 @@ button.link {
 .embed iframe {
   width: 100%;
   border: 0;
-  border-radius: 0.75rem;
 }
 
 .rating-song {
@@ -1181,10 +1181,8 @@ button.link {
   max-width: 36rem;
   margin: 1rem auto 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: var(--rule);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
 }
 
 .rating-bar p {
@@ -1294,7 +1292,6 @@ button.link {
   margin: 1rem 0;
   padding: 0.6rem 0.8rem;
   border: 1.5px solid var(--danger);
-  border-radius: 0.4rem;
   background: var(--paper-raised);
 }
 
@@ -1320,7 +1317,6 @@ button.link {
   align-content: center;
   padding: 0.25rem 1rem;
   border: 3px solid var(--line-strong);
-  border-radius: 0.5rem;
   background: var(--paper);
   font-size: 1.15rem;
   text-align: center;
@@ -1352,11 +1348,12 @@ button.link {
 }
 
 .overlay > [role='dialog'] {
+  box-sizing: border-box;
   width: min(100%, 26rem);
   max-height: 100%;
   overflow: auto;
   padding: 1rem;
-  border-radius: 0.75rem;
+  border: var(--rule);
   background: var(--paper-raised);
   text-align: center;
 }
@@ -1380,7 +1377,6 @@ button.link {
   justify-items: center;
   gap: 0.5rem;
   padding: 0.5rem;
-  border-radius: 0.5rem;
   color: inherit;
   text-align: center;
   text-decoration: none;
@@ -1700,7 +1696,6 @@ button.link {
 
 .map-controls button {
   min-width: 2.5rem;
-  box-shadow: var(--shadow);
 }
 
 /* Controls floating over the map, in its top corners. */
@@ -1723,22 +1718,11 @@ button.link {
   align-items: end;
 }
 
-.map-float button,
-.map-float .segmented {
-  box-shadow: var(--shadow);
-}
-
-.map-float .segmented button {
-  box-shadow: none;
-}
-
 .map-chip {
   margin: 0;
   padding: 0.35rem 0.8rem;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
+  border: var(--rule);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   font-size: 0.85rem;
   white-space: nowrap;
 }
@@ -1750,7 +1734,6 @@ button.link {
   }
 
   .map-float-end > .map-chip {
-    border-radius: 1rem;
     text-align: right;
     text-wrap: balance;
     white-space: normal;
@@ -1759,7 +1742,6 @@ button.link {
 
 button.map-chip {
   min-height: 2.25rem;
-  border-color: var(--line-strong);
 }
 
 .map-key {
@@ -1773,10 +1755,8 @@ button.map-chip {
   width: max-content;
   max-width: calc(100vw - 1.5rem);
   padding: 0.75rem 0.9rem;
-  border: 1.5px solid var(--line);
-  border-radius: 0.6rem;
+  border: var(--rule);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   animation: map-fade-in 0.15s ease-out;
 }
 
@@ -1791,9 +1771,8 @@ button.map-chip {
   left: 0.75rem;
   margin: 0;
   padding: 0.35rem 0.8rem;
-  border-radius: 999px;
+  border: var(--rule);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   color: var(--ink-muted);
   font-size: 0.85rem;
   pointer-events: none;
@@ -1859,10 +1838,7 @@ button.map-chip {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--paper) var(--guilloche);
-  border-radius: 1rem 1rem 0 0;
-  box-shadow:
-    0 -2px 4px rgb(20 40 50 / 0.12),
-    0 -8px 24px rgb(20 40 50 / 0.14);
+  border-top: var(--rule);
   animation: sheet-up 0.25s ease-out;
 }
 
@@ -1871,10 +1847,7 @@ button.map-chip {
     inset: 0.75rem 0.75rem 0.75rem auto;
     width: min(28rem, 45%);
     height: auto;
-    border-radius: 0.75rem;
-    box-shadow:
-      var(--shadow),
-      0 8px 32px rgb(20 40 50 / 0.16);
+    border: var(--rule);
     animation-name: drawer-in;
   }
 }
@@ -1946,16 +1919,9 @@ button.map-chip {
   display: inline-flex;
 }
 
-.segmented button {
-  border-radius: 0;
-}
-
-.segmented button:first-child {
-  border-radius: 0.4rem 0 0 0.4rem;
-}
-
-.segmented button:last-child {
-  border-radius: 0 0.4rem 0.4rem 0;
+/* Neighbours share one line. */
+.segmented button + button {
+  margin-left: -1px;
 }
 
 .segmented button[aria-pressed='true'] {
@@ -1988,7 +1954,25 @@ button.map-chip {
 }
 
 .stats-bars progress {
+  appearance: none;
+  box-sizing: border-box;
   width: 100%;
+  height: 0.7rem;
+  border: var(--rule);
+  background: transparent;
+}
+
+/* Each engine styles its own bar parts, and drops a rule that names another's. */
+.stats-bars progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.stats-bars progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.stats-bars progress::-moz-progress-bar {
+  background: var(--accent);
 }
 
 .stats-tags {
@@ -2009,7 +1993,7 @@ button.map-chip {
   text-align: left;
 }
 
-/* Stats: a hero row of headline figures, then one card per section, two columns on laptops. */
+/* Stats: a ruled table of headline figures, then one card per section, two columns on laptops. */
 .page-stats {
   max-width: 64rem;
 }
@@ -2017,16 +2001,16 @@ button.map-chip {
 .stats-hero {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
   margin: 1rem 0;
+  border: var(--rule);
+  border-width: 1px 0 0 1px;
+  background: var(--paper-raised);
 }
 
 .stats-hero > div {
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--paper-raised);
-  box-shadow: var(--shadow);
+  border: var(--rule);
+  border-width: 0 1px 1px 0;
 }
 
 .stats-hero dt {
@@ -2062,10 +2046,8 @@ button.map-chip {
 .stats-card {
   min-width: 0;
   padding: 0.25rem 1rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border: var(--rule);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
 }
 
 @media (min-width: 48rem) {
@@ -2105,14 +2087,13 @@ button.map-chip {
   margin: 0 0 0.5rem;
 }
 .admin-control fieldset {
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: var(--rule);
   margin: 0 0 0.5rem;
   padding: 0.5rem 0.75rem 0.75rem;
 }
 
 /* The round as a travel ticket: the main part, a stub behind a perforated edge, and the turn
-   order along the foot. An airmail stripe runs along the top. */
+   order along the foot, with a double rule along the top. */
 .ticket {
   position: relative;
   display: grid;
@@ -2121,25 +2102,10 @@ button.map-chip {
     'main stub'
     'itinerary itinerary';
   margin: 1.25rem 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border: var(--rule);
+  border-top: 3px double var(--line-strong);
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   overflow: hidden;
-}
-
-.ticket::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--airmail-red) 0 10px,
-    transparent 10px 15px,
-    var(--airmail-blue) 15px 25px,
-    transparent 25px 30px
-  );
 }
 
 .ticket-label {
@@ -2259,7 +2225,7 @@ button.map-chip {
   }
 }
 
-/* The foot: a perforation with a notch at each end, then the turn order. */
+/* The foot: a perforation, then the turn order. */
 .itinerary {
   grid-area: itinerary;
   position: relative;
@@ -2273,26 +2239,6 @@ button.map-chip {
   list-style: none;
   font-size: 0.85rem;
   color: var(--ink-muted);
-}
-
-.itinerary::before,
-.itinerary::after {
-  content: '';
-  position: absolute;
-  top: -0.6rem;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.itinerary::before {
-  left: -0.6rem;
-}
-
-.itinerary::after {
-  right: -0.6rem;
 }
 
 .itinerary li {
@@ -2319,7 +2265,6 @@ button.map-chip {
 .itinerary-role {
   margin-left: 0.35rem;
   padding: 0 0.4rem;
-  border-radius: 1rem;
   border: 1px solid currentColor;
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -2351,10 +2296,9 @@ button.map-chip {
 .action-card {
   margin: 0 0 1.5rem;
   padding: 1rem 1.25rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border: var(--rule);
+  border-top-width: 4px;
   background: var(--paper-raised);
-  box-shadow: var(--shadow);
   animation: action-in 0.35s ease-out;
 }
 

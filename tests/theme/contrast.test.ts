@@ -48,6 +48,8 @@ const PAIRS: [string, string, number][] = [
   // Large text only (the greyed wheel label).
   ['ink-faint', 'paper', 3],
   ['line-strong', 'paper', 3],
+  // Fields and buttons: their outline is all that marks them out.
+  ['line-strong', 'paper-raised', 3],
   ['focus', 'paper', 3],
   ['focus', 'paper-raised', 3],
   ['star', 'paper-raised', 3],
