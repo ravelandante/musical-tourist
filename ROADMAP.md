@@ -222,6 +222,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - The content scrolls in its own area above the tab bar, so the browser's toolbar stays put and the bar doesn't jump.
     - The map and short pages don't scroll at all.
     - New pages open at the top; Back, Forward and reload return to where you were.
+    - Follow-up: no safe-area padding under the tabs, as Firefox for Android reports it too large and left a gap.
 50. ✅ **Momentum on the globe:** it glides on after a flick and slows to a stop. A touch stops it, and there's none under reduced motion.
 
 ## M4.6: Less template, more passport

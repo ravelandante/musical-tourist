@@ -391,6 +391,10 @@ main:focus {
    * The page scrolls inside #root, above the tab bar, rather than as a document: scrolling the
    * document slides the browser's own toolbar in and out, which makes the tab bar jump.
    * pages/useScrollMemory.ts looks after the scroll position.
+   *
+   * No env(safe-area-inset-bottom) here: without viewport-fit=cover the browser already keeps the
+   * page clear of the phone's gesture bar, and Firefox for Android reports the inset too large
+   * (bugzilla.mozilla.org/show_bug.cgi?id=2057232), leaving a gap under the tabs.
    */
   html,
   body {
@@ -405,7 +409,7 @@ main:focus {
   }
 
   #root:has(.site-nav) {
-    height: calc(100% - 4rem - env(safe-area-inset-bottom));
+    height: calc(100% - 4rem);
   }
 
   .site-nav {
@@ -414,7 +418,6 @@ main:focus {
     z-index: 10;
     background: var(--cover);
     box-shadow: inset 0 1px var(--cover-ink-muted);
-    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .site-nav ul {
@@ -1528,7 +1531,7 @@ button.link {
 
 @media (max-width: 47.99rem) {
   .page-map {
-    height: calc(100dvh - 3.25rem - 4rem - env(safe-area-inset-bottom));
+    height: calc(100dvh - 3.25rem - 4rem);
   }
 }
 
