@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router'
 import { useMember } from '@/session/MemberContext'
 import { useMembers } from '@/session/useMembers'
 import { initialOf } from './format'
+import { useTransitionClick } from './transition'
 
 /** Small line icons, drawn on a 24-unit grid in the current text colour. */
 const ICON: Record<string, ReactNode> = {
@@ -43,20 +44,21 @@ export type HeaderMe = { name: string; colour: string }
  * (which opens Profile). On phones the same nav sits in a tab bar along the bottom of the screen.
  */
 export function SiteHeader({ me }: { me?: HeaderMe }) {
+  const transition = useTransitionClick()
   return (
     <header className="site-header">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <div className="site-header-inner">
-        <Link to="/" className="site-name">
+        <Link to="/" className="site-name" onClick={transition('/')}>
           <span aria-hidden="true">✈</span> musical-tourist
         </Link>
         <nav aria-label="Main" className="site-nav">
           <ul>
             {LINKS.map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.end}>
+                <NavLink to={l.to} end={l.end} onClick={transition(l.to)}>
                   <svg
                     className="nav-icon"
                     viewBox="0 0 24 24"
@@ -71,7 +73,12 @@ export function SiteHeader({ me }: { me?: HeaderMe }) {
             ))}
           </ul>
         </nav>
-        <NavLink to="/profile" className="avatar-link" aria-label="Profile">
+        <NavLink
+          to="/profile"
+          className="avatar-link"
+          aria-label="Profile"
+          onClick={transition('/profile')}
+        >
           <span className="avatar" style={me ? { background: me.colour } : undefined}>
             {me ? initialOf(me.name) : ''}
           </span>

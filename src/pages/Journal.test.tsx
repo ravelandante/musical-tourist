@@ -7,6 +7,7 @@ import { DEFAULT_CONFIG } from '@/domain'
 import type { Group, Round } from '@/firebase/model'
 import { MemberContext } from '@/session/MemberContext'
 import { Journal } from './Journal'
+import { stampOf } from './transition'
 
 const state = vi.hoisted(() => ({ rounds: undefined as [string, Round][] | undefined }))
 vi.mock('@/firebase', () => ({ db: {}, groupId: 'test' }))
@@ -82,5 +83,15 @@ describe('Journal', () => {
     expect(
       within(screen.getByRole('region', { name: '2028' })).getByRole('link'),
     ).toHaveAccessibleName(/^Round 3 · 🇵🇪 Peru/)
+  })
+  it("lets a round's stamp be found to grow into its ticket", () => {
+    state.rounds = [
+      ['2', round(2, 2027, 'FR', '2027-12-26T16:00:00Z')],
+      ['1', round(1, 2027, 'ZA', '2027-01-03T16:00:00Z')],
+    ]
+    renderJournal()
+    const stamp = document.querySelector(stampOf(1))
+    expect(stamp?.closest('a')).toHaveAttribute('href', '/journal/1')
+    expect(document.querySelectorAll(stampOf(1))).toHaveLength(1)
   })
 })

@@ -17,7 +17,9 @@ const MapPage = lazy(() => import('@/pages/MapPage'))
 
 export default function App() {
   return (
-    <BrowserRouter>
+    // Navigations commit right away rather than in a React transition, so a view transition
+    // (pages/transition.ts) can flushSync the new page in before the browser snapshots it.
+    <BrowserRouter useTransitions={false}>
       <Gate />
     </BrowserRouter>
   )

@@ -193,7 +193,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
 41. ✅ **Profile:**
     - A passport ID card: name, colour and "member since", edited in place.
     - Settings rows: Invite someone, Turn order (with step 28), Admin (admins only), Sign out.
-42. **Page transitions:** the View Transitions API between tabs and into round pages (a stamp grows into its round's ticket), with an instant fallback and none under reduced motion.
+42. ✅ **Page transitions:** the View Transitions API between tabs and into round pages (a stamp grows into its round's ticket), with an instant fallback and none under reduced motion.
 
 ## Later (unscheduled)
 

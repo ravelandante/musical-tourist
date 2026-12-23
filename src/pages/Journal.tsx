@@ -4,6 +4,7 @@ import { useArchive } from '@/session/useArchive'
 import { useMember } from '@/session/MemberContext'
 import { countryLabel } from './format'
 import { Stamp } from './Stamp'
+import { stampOf, useTransitionClick } from './transition'
 import { usePageTitle } from './usePageTitle'
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
@@ -13,6 +14,7 @@ export function Journal() {
   usePageTitle('Journal')
   const { group } = useMember()
   const rounds = useArchive(group.state.currentRoundId)
+  const transition = useTransitionClick()
 
   return (
     <main id="main" tabIndex={-1} className="page">
@@ -28,7 +30,14 @@ export function Journal() {
             <ul className="journal-stamps">
               {rounds.map(([id, round]) => (
                 <li key={id}>
-                  <Link to={`/journal/${round.number}`} className="journal-stamp">
+                  <Link
+                    to={`/journal/${round.number}`}
+                    className="journal-stamp"
+                    data-round={round.number}
+                    onClick={transition(`/journal/${round.number}`, {
+                      morph: { from: stampOf(round.number), to: '.ticket' },
+                    })}
+                  >
                     <Stamp
                       country={round.country}
                       roundNumber={round.number}

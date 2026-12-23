@@ -9,6 +9,7 @@ import { ActivityLog } from './ActivityLog'
 import { countryLabel, listNames } from './format'
 import { Postcards } from './Postcards'
 import { RoundTicket } from './RoundTicket'
+import { stampOf, useTransitionClick } from './transition'
 import { usePageTitle } from './usePageTitle'
 
 const STATES: [MemberOutcome['state'], string][] = [
@@ -60,7 +61,7 @@ function RoundPage({ roundId, round }: { roundId: string; round: Round }) {
 
   return (
     <main id="main" tabIndex={-1} className="page">
-      <BackLink />
+      <BackLink round={round.number} />
       <RoundTicket
         round={round}
         memberIds={group.memberIds}
@@ -111,10 +112,15 @@ function Outcome({
   return <p className="journal-outcome">{parts.join(' · ')}</p>
 }
 
-function BackLink() {
+/** Back to the Journal; from a round's page, its ticket shrinks back into its stamp. */
+function BackLink({ round }: { round?: number }) {
+  const transition = useTransitionClick()
+  const morph = round === undefined ? undefined : { from: '.ticket', to: stampOf(round) }
   return (
     <p className="back-link">
-      <Link to="/journal">← Journal</Link>
+      <Link to="/journal" onClick={transition('/journal', { morph })}>
+        ← Journal
+      </Link>
     </p>
   )
 }
