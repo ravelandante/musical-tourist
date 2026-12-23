@@ -245,6 +245,7 @@ The cream, burgundy, soft serif and rounded cards looked like any generated site
 55. ✅ **Less text on This Round:**
     - "Submit your song" heads the action card, in place of "Find a song from…" and the line under it. A late song gets one note, not two.
     - No field numbers on the round ticket or the profile card.
+    - No "1 · 2 · 3" marker on the song form. Screen readers still hear "Step 1 of 3".
 56. ✅ **Less text on the map:** no counter (Stats has it), no "Tap a country" hint and no Reset button. This replaces those parts of steps 20, 39 and 48.
 
 ## Later (unscheduled)

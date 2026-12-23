@@ -316,16 +316,7 @@ function SongFormView({
         noValidate
         aria-labelledby="song-form-heading"
       >
-        <div className="song-steps-head">
-          <h2 id="song-form-heading">Submit your song</h2>
-          <ol className="song-steps" aria-hidden="true">
-            {STEP_NUMBERS.map((n) => (
-              <li key={n} data-state={n === step ? 'current' : n < step ? 'done' : undefined}>
-                {n}
-              </li>
-            ))}
-          </ol>
-        </div>
+        <h2 id="song-form-heading">Submit your song</h2>
         {pastDeadline && (
           <p className="note">
             The deadline has passed, but a late song still counts until the next spin.

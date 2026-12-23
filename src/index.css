@@ -495,44 +495,7 @@ label :is(input, textarea, select) {
   width: 100%;
 }
 
-/* A new song's three steps: a small "1 · 2 · 3" marker, and each step sliding in from the side it
-   lies on. */
-.song-steps-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-}
-
-.song-form .song-steps-head h2 {
-  margin: 0;
-}
-
-.song-steps {
-  display: flex;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink-muted);
-  font-size: 0.85rem;
-}
-
-.song-steps li + li::before {
-  content: '·';
-  margin-right: 0.35rem;
-  color: var(--ink-muted);
-}
-
-.song-steps li[data-state='done'] {
-  color: var(--ink);
-}
-
-.song-steps li[data-state='current'] {
-  color: var(--link);
-}
-
+/* A new song's three steps, each sliding in from the side it lies on. */
 .song-step {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
