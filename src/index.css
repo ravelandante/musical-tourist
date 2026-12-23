@@ -1477,21 +1477,37 @@ button.link {
 .world-map {
   position: relative;
   height: 100%;
-  background: var(--map-sea);
 }
 
-.world-map .rsm-svg {
+.world-map svg {
   display: block;
   width: 100%;
   height: 100%;
-  /* Pinch and drag move the map, not the page. */
+  /* Pinch and drag move the globe, not the page. */
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   cursor: grab;
 }
 
 .map-sea {
   fill: var(--map-sea);
-  stroke: none;
+  stroke: var(--line);
+}
+
+.map-graticule {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-opacity: 0.18;
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.map-failed {
+  position: absolute;
+  inset: 45% 1rem auto;
+  margin: 0;
+  text-align: center;
 }
 
 .map-country {
@@ -1611,6 +1627,7 @@ button.link {
 .map-leg {
   fill: none;
   stroke: var(--map-route);
+  stroke-width: 2;
   stroke-linecap: round;
   pointer-events: none;
   /* Each leg draws itself in when it's added: pathLength is 1. */
@@ -1619,7 +1636,7 @@ button.link {
 }
 
 .map-leg[data-current='true'] {
-  stroke-dasharray: 0.012 0.012;
+  stroke-dasharray: 5 6;
   animation: map-fade-in 0.5s ease-out both;
 }
 

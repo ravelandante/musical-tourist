@@ -21,7 +21,6 @@ function renderMap(
   return { ...view, onSelect }
 }
 
-// user-event's mousedown has no `view`, which d3-zoom's drag handling needs; a plain click is enough.
 const tap = (el: Element) => fireEvent.click(el)
 
 describe('WorldMap', () => {
@@ -68,28 +67,82 @@ describe('WorldMap', () => {
     expect(screen.getByRole('button', { name: 'Spain' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  const radius = (container: HTMLElement) =>
+    Number(container.querySelector('.map-sea')?.getAttribute('r'))
+  const outline = (name: string) => screen.getByRole('button', { name }).getAttribute('d')
+
   it('zooms with the buttons, within limits', async () => {
     const { container } = renderMap()
-    const scale = () =>
-      container.querySelector('.rsm-zoomable-group')?.getAttribute('transform') ?? ''
+    const whole = radius(container)
     const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
     const zoomOut = screen.getByRole('button', { name: 'Zoom out' })
 
     await userEvent.click(zoomIn)
-    expect(scale()).toMatch(/scale\(2\)/)
+    expect(radius(container)).toBe(whole * 2)
     for (let i = 0; i < 5; i++) await userEvent.click(zoomIn)
-    expect(scale()).toMatch(/scale\(8\)/)
+    expect(radius(container)).toBe(whole * 8)
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
     await userEvent.click(zoomOut)
-    expect(scale()).toMatch(/scale\(1\)/)
+    expect(radius(container)).toBe(whole)
   })
 
-  it('keeps dots the same size on screen as the map zooms', async () => {
+  it('zooms with the wheel, without scrolling the page', () => {
     const { container } = renderMap()
-    const radius = () => container.querySelector('.map-dot-mark')?.getAttribute('r')
-    expect(radius()).toBe('3')
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
-    expect(radius()).toBe('1.5')
+    const whole = radius(container)
+    const allowed = fireEvent.wheel(container.querySelector('svg')!, { deltaY: -400 })
+    expect(allowed).toBe(false)
+    expect(radius(container)).toBeCloseTo(whole * 2)
+  })
+
+  it('zooms by pinching', () => {
+    const { container } = renderMap()
+    const whole = radius(container)
+    const svg = container.querySelector('svg')!
+    fireEvent.pointerDown(svg, { pointerId: 1, clientX: 300, clientY: 300 })
+    fireEvent.pointerDown(svg, { pointerId: 2, clientX: 400, clientY: 300 })
+    fireEvent.pointerMove(svg, { pointerId: 2, clientX: 500, clientY: 300 })
+    expect(radius(container)).toBeCloseTo(whole * 2)
+  })
+
+  it('shows the near side only, keeping a button for every place', () => {
+    renderMap()
+    expect(outline('Chad')).toBeTruthy()
+    expect(outline('New Zealand')).toBeNull()
+  })
+
+  it('opens on the current place, and Reset turns back to Africa and Europe', async () => {
+    renderMap(null, { current: 'NZ' })
+    expect(outline('New Zealand, this round')).toBeTruthy()
+    expect(outline('Chad')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(outline('New Zealand, this round')).toBeNull()
+    expect(outline('Chad')).toBeTruthy()
+  })
+
+  it('spins by dragging, without selecting the place the drag ends on', () => {
+    const { container, onSelect } = renderMap()
+    const svg = container.querySelector('svg')!
+    const chad = screen.getByRole('button', { name: 'Chad' })
+    fireEvent.pointerDown(chad, { pointerId: 1, clientX: 700, clientY: 300 })
+    for (const clientX of [400, 100]) fireEvent.pointerMove(svg, { pointerId: 1, clientX })
+    fireEvent.pointerUp(svg, { pointerId: 1 })
+    fireEvent.click(chad, { detail: 1 })
+    expect(outline('New Zealand')).toBeTruthy()
+    expect(onSelect).not.toHaveBeenCalled()
+
+    // The next tap counts, even if the finger slips a little.
+    fireEvent.pointerDown(chad, { pointerId: 2, clientX: 400, clientY: 300 })
+    fireEvent.pointerMove(chad, { pointerId: 2, clientX: 402, clientY: 300 })
+    fireEvent.pointerUp(chad, { pointerId: 2 })
+    fireEvent.click(chad, { detail: 1 })
+    expect(onSelect).toHaveBeenCalledWith('TD')
+  })
+
+  it('says so when the map file cannot be loaded', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')))
+    renderMap(null, { geography: '/missing.json' })
+    expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t be loaded')
+    vi.unstubAllGlobals()
   })
 
   describe('ratings view', () => {
@@ -153,12 +206,12 @@ describe('WorldMap', () => {
       places: [
         { code: 'ZA', numbers: [1, 4], visited: true, current: false },
         { code: 'FR', numbers: [2], visited: true, current: false },
-        { code: 'JP', numbers: [3], visited: false, current: true },
+        { code: 'IN', numbers: [3], visited: false, current: true },
       ],
       legs: [
         { from: 'ZA', to: 'FR', current: false },
-        { from: 'FR', to: 'JP', current: false },
-        { from: 'JP', to: 'ZA', current: true },
+        { from: 'FR', to: 'IN', current: false },
+        { from: 'IN', to: 'ZA', current: true },
       ],
     }
     const stops = (container: HTMLElement) =>
@@ -171,10 +224,16 @@ describe('WorldMap', () => {
       const legs = container.querySelectorAll('path.map-leg')
       expect(legs).toHaveLength(3)
       expect(legs[2]).toHaveAttribute('data-current', 'true')
-      expect(container.querySelector('[data-code="JP"].map-stop')).toHaveAttribute(
+      expect(container.querySelector('[data-code="IN"].map-stop')).toHaveAttribute(
         'data-visited',
         'false',
       )
+    })
+
+    it('hides the stops on the far side', () => {
+      const { container } = renderMap(null, { route, current: 'CN' })
+      expect(stops(container)).toEqual(['2', '3'])
+      expect(container.querySelectorAll('path.map-leg')).toHaveLength(3)
     })
 
     it('draws only the legs shown so far, and the places they reach', () => {

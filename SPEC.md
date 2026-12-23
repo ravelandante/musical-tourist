@@ -128,7 +128,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 
 ## 8. Tech
 
-- **Frontend:** Vite + React + TypeScript, with `react-simple-maps` + `d3-geo` for the map.
+- **Frontend:** Vite + React + TypeScript, with `d3-geo` + `topojson-client` for the map, drawn as a globe in SVG.
 - **Backend:** Firebase on the **Spark (free) plan**:
   - Hosting
   - Auth (Google sign-in only)
