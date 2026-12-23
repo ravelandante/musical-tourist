@@ -212,7 +212,7 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - Their "You're up next" card sits below the postcards, and moves up into the action card once they've rated.
     - `/spin` holds the deadline choice and the wheel, says if you haven't rated, and leads to the new round. Anyone who can't spin right now goes back to the Round tab.
 47. ✅ **Warn before spinning past unrated songs:** right above the Spin button, `/spin` names who is still to rate (you, and anyone else who sent a song), since the app can't rate a round once the next is spun. It never blocks the spin.
-48. **The map becomes a globe:**
+48. ✅ **The map becomes a globe:**
     - Drawn with `d3-geo`'s orthographic projection in SVG, replacing the flat map. Colours, dots, labels and dark mode carry over.
     - Drag to spin (north stays up); pinch, scroll or + and − to zoom. It opens on the current round's country, and Reset faces Africa and Europe.
     - Places on the far side are hidden but still reachable by keyboard.

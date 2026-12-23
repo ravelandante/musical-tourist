@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampZoom, dragged } from './globe'
+import { clampZoom, dragged, partWay } from './globe'
 
 describe('dragged', () => {
   it('follows the pointer: right brings the west into view, down the north', () => {
@@ -20,6 +20,19 @@ describe('dragged', () => {
   it('stops at the poles', () => {
     expect(dragged([0, 80], [0, 100], 100)[1]).toBe(90)
     expect(dragged([0, -80], [0, -100], 100)[1]).toBe(-90)
+  })
+})
+
+describe('partWay', () => {
+  it('goes from one point to the other', () => {
+    expect(partWay([10, 20], [30, -20], 0)).toEqual([10, 20])
+    expect(partWay([10, 20], [30, -20], 0.5)).toEqual([20, 0])
+    expect(partWay([10, 20], [30, -20], 1)).toEqual([30, -20])
+  })
+
+  it('takes the short way over the date line', () => {
+    expect(partWay([170, 0], [-170, 0], 0.25)[0]).toBeCloseTo(172.5)
+    expect(partWay([170, 0], [-170, 0], 1)[0]).toBeCloseTo(-170)
   })
 })
 

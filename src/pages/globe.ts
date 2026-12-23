@@ -22,6 +22,16 @@ export function dragged(center: Point, [dx, dy]: [number, number], radius: numbe
   ]
 }
 
+/**
+ * The point facing the viewer part of the way (0 to 1) through a turn, starting and ending gently.
+ * Turns the short way round, straight in longitude and latitude: a great circle would swing past
+ * the poles and spin the globe on the spot there.
+ */
+export function partWay([lon, lat]: Point, to: Point, part: number): Point {
+  const eased = part < 0.5 ? 2 * part ** 2 : 1 - 2 * (1 - part) ** 2
+  return [wrap(lon + wrap(to[0] - lon) * eased), lat + (to[1] - lat) * eased]
+}
+
 /** A longitude brought back between -180 and 180. */
 function wrap(lon: number): number {
   return ((((lon + 180) % 360) + 360) % 360) - 180

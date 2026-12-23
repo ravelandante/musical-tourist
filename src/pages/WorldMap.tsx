@@ -7,10 +7,12 @@ import {
 } from 'd3-geo'
 import type { Feature } from 'geojson'
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -20,7 +22,8 @@ import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import { countries, countriesByCode, type Country } from '@/data/countries'
 import { scoreStep, type CountryScore, type Route, type RoutePlace } from '@/domain'
-import { clampZoom, dragged, MIN_ZOOM, type Point } from './globe'
+import { clampZoom, dragged, MIN_ZOOM, partWay, type Point } from './globe'
+import { reducedMotion } from './motion'
 
 /** Served from public/; built by `npm run build:countries`. */
 export const MAP_URL = '/world-50m.topo.json'
@@ -33,10 +36,19 @@ const MARGIN = 12
 const START_CENTER: Point = [12, 12]
 /** How far a pointer moves, in pixels, before it's a drag rather than a tap. */
 const DRAG_THRESHOLD = 4
+/** How long the globe takes to turn to a place, unless told. */
+const TURN_MS = 600
 
 const tinyPlaces = countries.filter((c) => c.tiny)
 const NO_SCORES: ReadonlyMap<string, CountryScore> = new Map()
 const GRATICULE = geoGraticule10()
+
+/** A place for the globe to turn to. Each new object turns it, even to the same place again. */
+export interface Facing {
+  code: string
+  /** How long the turn takes. */
+  ms?: number
+}
 
 interface Props {
   /** The map file: a URL, or the parsed TopoJSON (tests pass it directly). */
@@ -51,6 +63,7 @@ interface Props {
   route?: Route
   /** How many of the route's legs to draw, while it plays. All of them if unset. */
   legsShown?: number
+  facing?: Facing | null
 }
 
 /** Puts points and shapes on the drawing. Anything on the far side of the globe gives null. */
@@ -65,7 +78,7 @@ interface Globe {
  */
 export function WorldMap(props: Props) {
   const { geography = MAP_URL, scores = NO_SCORES, current = null, selected, onSelect } = props
-  const { route, legsShown } = props
+  const { route, legsShown, facing } = props
   const box = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const { width, height } = useSize(box)
@@ -77,6 +90,11 @@ export function WorldMap(props: Props) {
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [lon, lat] = turned ?? start
   const radius = Math.max(1, Math.min(width, height) / 2 - MARGIN) * zoom
+  const { turnTo, stopTurning } = useTurning([lon, lat], setTurned)
+  useEffect(() => {
+    const label = facing && countriesByCode.get(facing.code)?.label
+    if (label) turnTo(label, facing.ms)
+  }, [facing, turnTo])
   const zoomBy = (factor: number) => setZoom((z) => clampZoom(z * factor))
 
   const globe = useMemo<Globe>(() => {
@@ -97,7 +115,10 @@ export function WorldMap(props: Props) {
   }, [radius, width, height, lon, lat])
 
   const dragging = useDragAndPinch({
-    onDrag: (by) => setTurned((prev) => dragged(prev ?? start, by, radius)),
+    onDrag: (by) => {
+      stopTurning()
+      setTurned((prev) => dragged(prev ?? start, by, radius))
+    },
     onZoom: zoomBy,
   })
   useWheelZoom(svg, zoomBy)
@@ -142,7 +163,7 @@ export function WorldMap(props: Props) {
               // Tiny places are tapped through their dot instead.
               {...(country.tiny
                 ? { 'aria-hidden': true }
-                : pressable(country, label, selected, onSelect))}
+                : pressable(country, label, selected, onSelect, turnTo))}
             />
           )
         })}
@@ -165,7 +186,7 @@ export function WorldMap(props: Props) {
               key={c.code}
               at={globe.at(c.label)}
               attrs={attrs}
-              press={pressable(c, label, selected, onSelect)}
+              press={pressable(c, label, selected, onSelect, turnTo)}
             />
           )
         })}
@@ -188,7 +209,7 @@ export function WorldMap(props: Props) {
         <button
           type="button"
           onClick={() => {
-            setTurned(START_CENTER)
+            turnTo(START_CENTER)
             setZoom(MIN_ZOOM)
           }}
         >
@@ -197,6 +218,34 @@ export function WorldMap(props: Props) {
       </div>
     </div>
   )
+}
+
+/** Turns the globe to face a point, from wherever it is now; jumps there under reduced motion. */
+function useTurning(center: Point, setCenter: (center: Point) => void) {
+  const latest = useRef(center)
+  const frame = useRef(0)
+  useEffect(() => {
+    latest.current = center
+  })
+  const stopTurning = useCallback(() => cancelAnimationFrame(frame.current), [])
+  const turnTo = useCallback(
+    (to: Point, ms = TURN_MS) => {
+      stopTurning()
+      const from = latest.current
+      const total = reducedMotion() ? 0 : ms
+      let began: number | null = null
+      const step = (now: number) => {
+        began ??= now
+        const part = total === 0 ? 1 : Math.min(1, (now - began) / total)
+        setCenter(partWay(from, to, part))
+        if (part < 1) frame.current = requestAnimationFrame(step)
+      }
+      frame.current = requestAnimationFrame(step)
+    },
+    [setCenter, stopTurning],
+  )
+  useEffect(() => stopTurning, [stopTurning])
+  return { turnTo, stopTurning }
 }
 
 /** The size of the space the map is given, in pixels, tracked as it changes. */
@@ -447,6 +496,7 @@ function pressable(
   label: string,
   selected: string | null,
   onSelect: Props['onSelect'],
+  turnTo: (point: Point) => void,
 ) {
   return {
     role: 'button',
@@ -454,6 +504,10 @@ function pressable(
     'aria-label': label,
     'aria-pressed': country.code === selected,
     onClick: () => onSelect(country.code),
+    // Moving through the places by keyboard brings each into view. Not on a tap: that may be a drag.
+    onFocus: (e: FocusEvent) => {
+      if (e.currentTarget.matches(':focus-visible')) turnTo(country.label)
+    },
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()

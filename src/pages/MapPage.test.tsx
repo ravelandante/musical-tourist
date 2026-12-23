@@ -24,6 +24,7 @@ vi.mock('./WorldMap', () => ({
     onSelect: (code: string) => void
     route?: Route
     legsShown?: number
+    facing?: { code: string } | null
   }) => (
     <>
       <p data-testid="map">
@@ -34,6 +35,7 @@ vi.mock('./WorldMap', () => ({
           ? `legs ${props.route.legs.length}, shown ${props.legsShown ?? 'all'}`
           : 'no route'}
       </p>
+      <p data-testid="facing">{props.facing?.code ?? 'anywhere'}</p>
       <button onClick={() => props.onSelect('FR')}>France</button>
     </>
   ),
@@ -131,6 +133,7 @@ describe('MapPage', () => {
     expect(screen.getByText('Tap a country to see its songs.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
     expect(screen.getByRole('region', { name: 'Panel' })).toHaveTextContent('FR')
+    expect(screen.getByTestId('facing')).toHaveTextContent('FR')
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
     expect(screen.queryByRole('region', { name: 'Panel' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'France' }))
@@ -186,6 +189,21 @@ describe('MapPage', () => {
       act(() => vi.advanceTimersByTime(LEG_MS))
       expect(routeText()).toBe('legs 2, shown all')
       expect(screen.getByRole('button', { name: '▶ Play route' })).toBeInTheDocument()
+    })
+
+    it('turns the globe to each stop as the route plays', () => {
+      vi.useFakeTimers()
+      state.data = routeData()
+      renderPage()
+      const facing = () => screen.getByTestId('facing').textContent
+      fireEvent.click(screen.getByRole('button', { name: 'Route' }))
+      expect(facing()).toBe('anywhere')
+      fireEvent.click(screen.getByRole('button', { name: '▶ Play route' }))
+      expect(facing()).toBe('FR')
+      act(() => vi.advanceTimersByTime(LEG_MS))
+      expect(facing()).toBe('JP')
+      act(() => vi.advanceTimersByTime(LEG_MS))
+      expect(facing()).toBe('PE')
     })
 
     it('stops on request', () => {

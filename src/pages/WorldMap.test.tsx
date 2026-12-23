@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import type { Topology } from 'topojson-specification'
@@ -115,7 +115,7 @@ describe('WorldMap', () => {
     expect(outline('New Zealand, this round')).toBeTruthy()
     expect(outline('Chad')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(outline('New Zealand, this round')).toBeNull()
+    await waitFor(() => expect(outline('New Zealand, this round')).toBeNull())
     expect(outline('Chad')).toBeTruthy()
   })
 
@@ -136,6 +136,40 @@ describe('WorldMap', () => {
     fireEvent.pointerUp(chad, { pointerId: 2 })
     fireEvent.click(chad, { detail: 1 })
     expect(onSelect).toHaveBeenCalledWith('TD')
+  })
+
+  it('turns to the place it is asked to face, and again on a new request', async () => {
+    const { rerender } = renderMap(null, { facing: { code: 'NZ', ms: 0 } })
+    await waitFor(() => expect(outline('New Zealand')).toBeTruthy())
+    const again = (code: string) =>
+      rerender(
+        <WorldMap
+          geography={topology}
+          selected={null}
+          onSelect={() => {}}
+          facing={{ code, ms: 0 }}
+        />,
+      )
+    again('TD')
+    await waitFor(() => expect(outline('New Zealand')).toBeNull())
+    again('NZ')
+    await waitFor(() => expect(outline('New Zealand')).toBeTruthy())
+  })
+
+  it('jumps rather than turns when motion is reduced', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }))
+    renderMap(null, { facing: { code: 'NZ', ms: 60_000 } })
+    await waitFor(() => expect(outline('New Zealand')).toBeTruthy())
+    vi.unstubAllGlobals()
+  })
+
+  it('brings a place on the far side into view when it is focused by keyboard', async () => {
+    renderMap()
+    const place = screen.getByRole('button', { name: 'New Zealand' })
+    // jsdom doesn't tell keyboard focus apart, so say that this is.
+    vi.spyOn(place, 'matches').mockImplementation((selector) => selector === ':focus-visible')
+    act(() => place.focus())
+    await waitFor(() => expect(outline('New Zealand')).toBeTruthy(), { timeout: 2000 })
   })
 
   it('says so when the map file cannot be loaded', async () => {

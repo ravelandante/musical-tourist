@@ -1874,6 +1874,27 @@ button.map-chip {
   }
 }
 
+/* Keep the middle of the globe, and so the place just tapped, clear of the open panel. */
+.world-map svg {
+  transition: translate 0.3s ease-out;
+}
+
+.page-map:has(.country-panel) .world-map svg {
+  translate: 0 -25%;
+}
+
+@media (min-width: 48rem) {
+  .page-map:has(.country-panel) .world-map svg {
+    translate: calc(min(28rem, 45%) / -2) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-map svg {
+    transition: none;
+  }
+}
+
 @keyframes sheet-up {
   from {
     translate: 0 100%;

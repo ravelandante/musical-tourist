@@ -6,7 +6,7 @@ import { useMember } from '@/session/MemberContext'
 import { CountryPanel } from './CountryPanel'
 import { countryLabel } from './format'
 import { reducedMotion } from './motion'
-import { WorldMap } from './WorldMap'
+import { WorldMap, type Facing } from './WorldMap'
 import { usePageTitle } from './usePageTitle'
 
 /** The longest a leg of the route takes to play, and the longest the whole route takes. */
@@ -16,7 +16,7 @@ export const ROUTE_MS = 15_000
 type View = 'ratings' | 'route'
 
 /**
- * The map page: the map edge to edge, with its controls floating over it and a tapped place in a
+ * The map page: the globe, with its controls floating over it and a tapped place in a
  * sheet (phones) or a drawer (laptops). Loaded on demand, since the map and its data are the
  * heaviest part of the app.
  */
@@ -27,6 +27,8 @@ export default function MapPage() {
   const data = useMapData(currentRoundId)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<View>('ratings')
+  // Where the globe was last asked to turn; the reader can spin it away again.
+  const [facing, setFacing] = useState<Facing | null>(null)
   const [keyOpen, setKeyOpen] = useState(false)
   // The legs drawn so far while the route plays; null when it isn't playing.
   const [playing, setPlaying] = useState<number | null>(null)
@@ -43,16 +45,31 @@ export default function MapPage() {
   const current = data?.rounds.find(([id]) => id === currentRoundId)?.[1].country ?? null
   const route = data ? routeOf(data.rounds, currentRoundId) : undefined
   const legCount = route?.legs.length ?? 0
+  // Where the next leg to be drawn leads.
+  const nextStop = playing === null ? undefined : route?.legs[playing]?.to
   const legMs = Math.min(LEG_MS, ROUTE_MS / Math.max(1, legCount))
 
   useEffect(() => {
     if (playing === null) return
-    const timer = setTimeout(
-      () => setPlaying((n) => (n === null || n + 1 >= legCount ? null : n + 1)),
-      legMs,
-    )
+    const timer = setTimeout(() => {
+      // The globe turns with the leg that starts drawing now.
+      if (nextStop) setFacing({ code: nextStop, ms: legMs })
+      setPlaying(playing + 1 >= legCount ? null : playing + 1)
+    }, legMs)
     return () => clearTimeout(timer)
-  }, [playing, legCount, legMs])
+  }, [playing, nextStop, legCount, legMs])
+
+  const play = () => {
+    if (!route) return
+    setFacing({ code: route.places[0].code, ms: legMs })
+    setPlaying(0)
+  }
+
+  const select = (code: string) => {
+    if (code === selected) return setSelected(null)
+    setSelected(code)
+    setFacing({ code })
+  }
 
   const show = (next: View) => {
     setView(next)
@@ -96,9 +113,10 @@ export default function MapPage() {
           scores={scores}
           current={current}
           selected={selected}
-          onSelect={(code) => setSelected((prev) => (prev === code ? null : code))}
+          onSelect={select}
           route={view === 'route' ? route : undefined}
           legsShown={playing ?? undefined}
+          facing={facing}
         />
       </div>
 
@@ -113,7 +131,7 @@ export default function MapPage() {
         {view === 'route' &&
           !reducedMotion() &&
           (playing === null ? (
-            <button type="button" disabled={legCount === 0} onClick={() => setPlaying(0)}>
+            <button type="button" disabled={legCount === 0} onClick={play}>
               ▶ Play route
             </button>
           ) : (
