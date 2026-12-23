@@ -122,7 +122,7 @@ Rounds are not calendar weeks. The group only moves on when someone spins, so a 
 - **Later:** a one-tap "add to playlist" button using a Spotify login in the browser, with no server (Premium required under Spotify's current Personal-tier rules).
 
 ## 7. Look & feel
-- A **passport / travel-journal** look: warm paper tones, a passport's own typeface (OCR-B) throughout, a passport **stamp** for each completed country, and **postcard**-style reveal cards.
+- A **passport / travel-journal** look: pale green-blue security paper with a fine guilloche pattern, a navy cover, red kept for stamps and errors, a passport's own typeface (OCR-B) throughout, a passport **stamp** for each completed country, and **postcard**-style reveal cards.
 - A dark mode.
 - **Mobile-first**, while still working well on a laptop for presenting.
 

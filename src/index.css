@@ -1,36 +1,36 @@
 :root {
   /* Every colour lives here, so the themes (light, dark) only swap these. */
-  --paper: #f5eddc;
-  --paper-raised: #fbf6eb;
-  /* Paper grain: faint fractal noise over the page colour. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
-  --ink: #2b2420;
-  --ink-muted: #665849;
-  --ink-faint: #85776a;
-  --line: #d6c8af;
-  --line-strong: #3d322a;
-  --accent: #7a2430;
-  --accent-hover: #631c26;
-  --link: #7a2430;
-  --link-hover: #631c26;
-  --on-accent: #fbf6eb;
+  --paper: #dfeae6;
+  --paper-raised: #f0f6f3;
+  /* Security paper: a fine guilloche, braids of phase-shifted waves that tile seamlessly. */
+  --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Cdefs%3E%3Cg id='b'%3E%3Cpath id='a' d='M-96 -26c17.5 0 30.5 52 48 52s30.5 -52 48 -52s30.5 52 48 52s30.5 -52 48 -52'/%3E%3Cuse href='%23a' x='12'/%3E%3Cuse href='%23a' x='24'/%3E%3Cuse href='%23a' x='36'/%3E%3Cuse href='%23a' x='48'/%3E%3Cuse href='%23a' x='60'/%3E%3Cuse href='%23a' x='72'/%3E%3Cuse href='%23a' x='84'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%232f6f78' stroke-width='.6' opacity='0.16'%3E%3Cuse href='%23b' y='0'/%3E%3Cuse href='%23b' y='36'/%3E%3Cuse href='%23b' y='72'/%3E%3C/g%3E%3C/svg%3E");
+  --ink: #141b24;
+  --ink-muted: #45545a;
+  --ink-faint: #475659;
+  --line: #b3c5c0;
+  --line-strong: #26333c;
+  --accent: #1f3566;
+  --accent-hover: #16274d;
+  --link: #1f3f7d;
+  --link-hover: #16274d;
+  --on-accent: #f4f8f6;
   --focus: #1f6fb2;
   --danger: #a3302a;
-  --star: #a87508;
-  --star-off: #cdbfa6;
-  --backdrop: rgb(30 20 15 / 0.6);
+  --star: #774c00;
+  --star-off: #b0c0bb;
+  --backdrop: rgb(12 22 32 / 0.6);
   --airmail-red: #b8343c;
   --airmail-blue: #24497e;
   --stamp-0: #a3302a;
   --stamp-1: #24497e;
-  --stamp-2: #2f6b45;
+  --stamp-2: #28613d;
   --stamp-3: #6a3a85;
-  --card-back-1: #efe5d0;
-  --card-back-2: #e7dbc2;
-  --shadow: 0 1px 2px rgb(60 40 20 / 0.12), 0 4px 12px rgb(60 40 20 / 0.08);
+  --card-back-1: #e4eeea;
+  --card-back-2: #d7e4df;
+  --shadow: 0 1px 2px rgb(20 40 50 / 0.12), 0 4px 12px rgb(20 40 50 / 0.08);
 
   /* The passport cover: the header band. */
-  --cover: #4a1c26;
+  --cover: #1b2a4e;
   --cover-ink: #e7c98a;
   --cover-ink-muted: #cdb68a;
 
@@ -44,7 +44,7 @@
   --continent-north-america: #5a9e6f;
   --continent-south-america: #8e5ba6;
   --continent-oceania: #2fa5a0;
-  --wheel-greyed: #d9d6d0;
+  --wheel-greyed: #cfd8d5;
   --wheel-tick: #fff;
 
   /* The map's rating scale, light (1 star) to dark (5 stars). */
@@ -53,37 +53,38 @@
   --score-3: #e58448;
   --score-4: #c4543a;
   --score-5: #8f2d33;
-  --map-sea: #e3ebe8;
-  --map-land: #ddd3bf;
-  --map-border: #f8f2e6;
-  --map-dot: #9b9585;
-  --map-unrated: #f7efdc;
-  --map-current: #1f6fb2;
+  --map-sea: #c9dde2;
+  --map-land: #b2c2bc;
+  --map-border: #eef4f1;
+  --map-dot: #74867f;
+  --map-unrated: #f0f5f2;
+  --map-current: #0565b0;
   --map-selected: #000;
-  --map-visited: #efd9b4;
-  --map-route: #7a2430;
+  --map-visited: #7aa9b8;
+  --map-route: #1b2f63;
   --swatch-edge: #0002;
 }
 
-/* Dark mode: a leather-bound passport by lamplight. Only the tokens change. */
+/* Dark mode: the same passport by lamplight. Only the tokens change. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1d1916;
-    --paper-raised: #29231f;
-    --ink: #ede4d4;
-    --ink-muted: #bcae99;
-    --ink-faint: #998b77;
-    --line: #4a4036;
-    --line-strong: #d8cab1;
-    --accent: #9c3442;
-    --accent-hover: #b23e4e;
-    --link: #f0a7a7;
-    --link-hover: #f8c6c2;
-    --on-accent: #fdf6ec;
+    --paper: #101c1e;
+    --paper-raised: #1a292b;
+    --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Cdefs%3E%3Cg id='b'%3E%3Cpath id='a' d='M-96 -26c17.5 0 30.5 52 48 52s30.5 -52 48 -52s30.5 52 48 52s30.5 -52 48 -52'/%3E%3Cuse href='%23a' x='12'/%3E%3Cuse href='%23a' x='24'/%3E%3Cuse href='%23a' x='36'/%3E%3Cuse href='%23a' x='48'/%3E%3Cuse href='%23a' x='60'/%3E%3Cuse href='%23a' x='72'/%3E%3Cuse href='%23a' x='84'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%238fd0d0' stroke-width='.6' opacity='0.09'%3E%3Cuse href='%23b' y='0'/%3E%3Cuse href='%23b' y='36'/%3E%3Cuse href='%23b' y='72'/%3E%3C/g%3E%3C/svg%3E");
+    --ink: #e0ebe8;
+    --ink-muted: #a5b8b5;
+    --ink-faint: #8a9e9b;
+    --line: #33474a;
+    --line-strong: #bfd0cc;
+    --accent: #345c9c;
+    --accent-hover: #4069ab;
+    --link: #9dc1f2;
+    --link-hover: #c4dbfa;
+    --on-accent: #f4f8fc;
     --focus: #79b8f0;
     --danger: #f19a8f;
     --star: #e8bb4c;
-    --star-off: #5c5045;
+    --star-off: #465a5c;
     --backdrop: rgb(0 0 0 / 0.7);
     --airmail-red: #c4444c;
     --airmail-blue: #4f7cc0;
@@ -91,26 +92,26 @@
     --stamp-1: #8db2ea;
     --stamp-2: #85c99d;
     --stamp-3: #c3a3df;
-    --card-back-1: #3a312a;
-    --card-back-2: #322a24;
+    --card-back-1: #223437;
+    --card-back-2: #1c2c2f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
 
-    --cover: #3b141c;
+    --cover: #111c38;
     --cover-ink: #e9cc8e;
     --cover-ink-muted: #cbb488;
 
-    --wheel-greyed: #4d453d;
-    --wheel-tick: #1d1916;
+    --wheel-greyed: #3c4c4e;
+    --wheel-tick: #101c1e;
 
-    --map-sea: #17262b;
-    --map-land: #3b342d;
-    --map-border: #1d1916;
-    --map-dot: #a3957f;
-    --map-unrated: #3a2d20;
-    --map-current: #6db3f2;
+    --map-sea: #16303a;
+    --map-land: #3a4b4c;
+    --map-border: #101c1e;
+    --map-dot: #8fa3a0;
+    --map-unrated: #22363a;
+    --map-current: #38a5f5;
     --map-selected: #fff;
-    --map-visited: #5e4a33;
-    --map-route: #ee8f99;
+    --map-visited: #4a7380;
+    --map-route: #b5c9f5;
     --swatch-edge: #fff3;
   }
 
@@ -138,7 +139,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--paper);
-  background-image: var(--grain);
+  background-image: var(--guilloche);
   color: var(--ink);
 }
 
@@ -193,7 +194,7 @@ a:hover {
   padding: 0 1rem 3rem;
 }
 
-/* The header: a slim passport cover band, gold on burgundy. */
+/* The header: a slim passport cover band, gold on navy. */
 .site-header {
   background: var(--cover);
   color: var(--cover-ink);
@@ -345,8 +346,8 @@ main:focus {
     z-index: 10;
     background: var(--cover);
     box-shadow:
-      0 -1px 2px rgb(30 15 10 / 0.18),
-      0 -4px 14px rgb(30 15 10 / 0.12);
+      0 -1px 2px rgb(10 20 35 / 0.18),
+      0 -4px 14px rgb(10 20 35 / 0.12);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -442,7 +443,7 @@ label {
 }
 
 .song-steps li[data-state='current'] {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .song-step {
@@ -1857,11 +1858,11 @@ button.map-chip {
   padding: 1rem 1rem 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--paper) var(--grain);
+  background: var(--paper) var(--guilloche);
   border-radius: 1rem 1rem 0 0;
   box-shadow:
-    0 -2px 4px rgb(60 40 20 / 0.12),
-    0 -8px 24px rgb(60 40 20 / 0.14);
+    0 -2px 4px rgb(20 40 50 / 0.12),
+    0 -8px 24px rgb(20 40 50 / 0.14);
   animation: sheet-up 0.25s ease-out;
 }
 
@@ -1873,7 +1874,7 @@ button.map-chip {
     border-radius: 0.75rem;
     box-shadow:
       var(--shadow),
-      0 8px 32px rgb(60 40 20 / 0.16);
+      0 8px 32px rgb(20 40 50 / 0.16);
     animation-name: drawer-in;
   }
 }

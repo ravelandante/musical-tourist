@@ -53,6 +53,8 @@ const PAIRS: [string, string, number][] = [
   ['star', 'paper-raised', 3],
   ['map-current', 'map-land', 3],
   ['map-selected', 'map-land', 3],
+  ['map-route', 'map-land', 3],
+  ['map-route', 'map-visited', 3],
   ['stamp-0', 'paper', 3],
   ['stamp-1', 'paper', 3],
   ['stamp-2', 'paper', 3],
