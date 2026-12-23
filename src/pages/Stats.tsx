@@ -188,12 +188,6 @@ function StatsBody({
 
         <section className="stats-card" aria-labelledby="stats-coverage">
           <h2 id="stats-coverage">Coverage</h2>
-          <p>
-            <strong>
-              {cover.done} / {cover.total}
-            </strong>{' '}
-            places
-          </p>
           <ul className="stats-bars">
             {cover.continents.map((c) => (
               <Bar key={c.name} tally={c} />

@@ -25,12 +25,7 @@ export function ActionCard({
       body = <NextSpin />
       break
     case 'wait-spin':
-      body = (
-        <>
-          <h2>Waiting for {name(phase.spinner)} to spin</h2>
-          <p className="action-lead">{name(phase.spinner)} picks where we go next.</p>
-        </>
-      )
+      body = <h2>Waiting for {name(phase.spinner)} to spin</h2>
       break
     case 'submit':
       // The form brings its own heading.
@@ -62,12 +57,7 @@ export function ActionCard({
       )
       break
     case 'rate':
-      body = (
-        <>
-          <h2>Rate {phase.count === 1 ? 'the other song' : `${phase.count} songs`}</h2>
-          <p className="action-lead">The stars are on the postcards below.</p>
-        </>
-      )
+      body = <h2>Rate {phase.count === 1 ? 'the other song' : `${phase.count} songs`}</h2>
       break
   }
 

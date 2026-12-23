@@ -123,13 +123,11 @@ describe('Postcards: face down', () => {
   it('locks the postcards until the deadline, then opens them by itself', () => {
     vi.useFakeTimers()
     renderDeck(round({ deadline: Timestamp.fromMillis(Date.now() + 90_000) }))
-    expect(screen.getByText(/^Cards can be flipped from /)).toBeInTheDocument()
     expect(within(postcard('Cara')).getByText('Checked in')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(89_000))
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(1_100))
-    expect(screen.queryByText(/^Cards can be flipped from /)).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Flip/ })).toHaveLength(3)
   })
 

@@ -73,11 +73,7 @@ export function RoundTicket({
         {reroll}
         <p className="ticket-deadline">
           <span className="ticket-label">Deadline</span> <span>{formatTime(deadline, tz)}</span>
-          {!past && (
-            <span className="note">
-              {left ? `Due in ${left}` : 'Passed: late songs still count until the next spin'}
-            </span>
-          )}
+          {!past && <span className="note">{left ? `Due in ${left}` : 'Passed'}</span>}
         </p>
       </div>
 

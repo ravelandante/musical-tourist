@@ -22,7 +22,7 @@ import type { MemberWithId } from '@/session/useMembers'
 import { useNow } from '@/session/useNow'
 import { useRatings } from '@/session/useRatings'
 import { FixLink } from './FixLink'
-import { formatLocalTime, listNames } from './format'
+import { listNames } from './format'
 import { SongDetails } from './SongDetails'
 
 /** How long a face-down postcard waits for the second tap before it settles back. */
@@ -138,9 +138,6 @@ function Deck({
   return (
     <section className="postcards" aria-labelledby="postcards-heading">
       <h3 id="postcards-heading">{closed ? 'Postcards' : `Postcards · ${progress}`}</h3>
-      {locked && cards.some((c) => !c.flipped) && (
-        <p className="note">Cards can be flipped from {formatLocalTime(deadline)}.</p>
-      )}
       <ul className="cards">
         {cards.map((card) => {
           const song = songs.get(card.uid)

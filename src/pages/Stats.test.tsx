@@ -139,7 +139,6 @@ describe('Stats', () => {
   it('shows coverage by continent', () => {
     renderStats()
     const coverage = section('Coverage')
-    expect(coverage).toHaveTextContent(/^Coverage2 \/ \d+ places/)
     expect(within(coverage).getByRole('progressbar', { name: 'Europe' })).toHaveAttribute(
       'value',
       '1',

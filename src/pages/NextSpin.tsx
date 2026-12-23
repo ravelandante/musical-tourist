@@ -7,7 +7,6 @@ export function NextSpin() {
   return (
     <>
       <h2>You&apos;re up next</h2>
-      <p className="action-lead">Spin whenever everyone is ready to move on.</p>
       <p>
         <Link to="/spin" className="button-link" onClick={transition('/spin')}>
           Spin the next country

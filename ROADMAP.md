@@ -247,6 +247,9 @@ The cream, burgundy, soft serif and rounded cards looked like any generated site
     - No field numbers on the round ticket or the profile card.
     - No "1 · 2 · 3" marker on the song form. Screen readers still hear "Step 1 of 3".
 56. ✅ **Less text on the map:** no counter (Stats has it), no "Tap a country" hint and no Reset button. This replaces those parts of steps 20, 39 and 48.
+57. ✅ **Nothing said twice:**
+    - One late note (the song form's), one note on when cards can be flipped (the action card's), one email on Profile (the ID card's) and one places total in Stats (the top row's).
+    - No filler lines under "Waiting for … to spin", "You're up next" and "Rate … songs".
 
 ## Later (unscheduled)
 

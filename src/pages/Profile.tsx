@@ -70,10 +70,7 @@ export function Profile() {
           </li>
         )}
         <li className="settings-row">
-          <div>
-            <h2>Sign out</h2>
-            <p className="note">Signed in as {user.email}</p>
-          </div>
+          <h2>Sign out</h2>
           <button onClick={() => signOut()}>Sign out</button>
         </li>
       </ul>
