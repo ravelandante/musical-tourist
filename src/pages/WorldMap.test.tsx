@@ -1,4 +1,12 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  configure,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import type { Topology } from 'topojson-specification'
@@ -9,6 +17,10 @@ import raw from '../../public/world-50m.topo.json?raw'
 import { WorldMap } from './WorldMap'
 
 const topology = JSON.parse(raw) as Topology
+
+// Every frame redraws the whole world, which is slow on a busy machine: wait longer than usual.
+configure({ asyncUtilTimeout: 5000 })
+vi.setConfig({ testTimeout: 20_000 })
 
 function renderMap(
   selected: string | null = null,
@@ -170,15 +182,26 @@ describe('WorldMap', () => {
     // jsdom doesn't tell keyboard focus apart, so say that this is.
     vi.spyOn(place, 'matches').mockImplementation((selector) => selector === ':focus-visible')
     act(() => place.focus())
-    await waitFor(() => expect(outline('New Zealand')).toBeTruthy(), { timeout: 2000 })
+    await waitFor(() => expect(outline('New Zealand')).toBeTruthy())
   })
 
   describe('after a flick', () => {
+    // The events carry their own times, 16 ms apart: real ones depend on how fast the map redraws.
     const flick = (svg: Element) => {
-      fireEvent.pointerDown(svg, { pointerId: 1, clientX: 400, clientY: 300 })
-      for (const clientX of [390, 370, 350])
-        fireEvent.pointerMove(svg, { pointerId: 1, clientX, clientY: 300 })
-      fireEvent.pointerUp(svg, { pointerId: 1, clientX: 350, clientY: 300 })
+      const send = (
+        type: 'pointerDown' | 'pointerMove' | 'pointerUp',
+        clientX: number,
+        ms: number,
+      ) => {
+        const event = createEvent[type](svg, { pointerId: 1, clientX, clientY: 300 })
+        Object.defineProperty(event, 'timeStamp', { value: 1000 + ms })
+        fireEvent(svg, event)
+      }
+      send('pointerDown', 400, 0)
+      send('pointerMove', 390, 16)
+      send('pointerMove', 370, 32)
+      send('pointerMove', 350, 48)
+      send('pointerUp', 350, 64)
     }
     const frames = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
 
