@@ -2013,6 +2013,20 @@ button.map-chip {
   font-size: 0.9rem;
 }
 
+/* The spinner's re-roll (or why there isn't one), close under who spun it. */
+.reroll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: -0.4rem 0 0.9rem;
+}
+
+.reroll [role='alert'] {
+  width: 100%;
+  margin: 0;
+}
+
 .ticket-deadline {
   display: grid;
   gap: 0.05rem;

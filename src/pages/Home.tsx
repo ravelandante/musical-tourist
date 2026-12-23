@@ -67,6 +67,16 @@ export function Home() {
           members={members}
           nextSpinnerId={group.state.nextSpinnerId}
           tz={group.timezone}
+          reroll={
+            round.spinnerId === user.uid && (
+              <RerollPanel
+                uid={user.uid}
+                round={round}
+                config={group.config}
+                onRerolled={land('reroll')}
+              />
+            )
+          }
         />
       ) : (
         <h1>Ready for the first spin</h1>
@@ -82,16 +92,6 @@ export function Home() {
           showSong &&
           round &&
           roundId && <SubmitPanel uid={user.uid} roundId={roundId} round={round} />
-        }
-        reroll={
-          round?.spinnerId === user.uid && (
-            <RerollPanel
-              uid={user.uid}
-              round={round}
-              config={group.config}
-              onRerolled={land('reroll')}
-            />
-          )
         }
       />
 

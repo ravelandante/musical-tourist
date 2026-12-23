@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { countriesByCode } from '@/data/countries'
 import { allCardsFlipped, submissionSummary, timeLeft } from '@/domain'
 import type { Round } from '@/firebase/model'
@@ -21,6 +22,7 @@ export function RoundTicket({
   nextSpinnerId,
   tz,
   past = false,
+  reroll,
 }: {
   round: Round
   memberIds: string[]
@@ -28,6 +30,8 @@ export function RoundTicket({
   nextSpinnerId?: string
   tz: string
   past?: boolean
+  /** The spinner's re-roll, shown under who spun it. */
+  reroll?: ReactNode
 }) {
   const now = useNow()
   const country = countriesByCode.get(round.country)
@@ -57,6 +61,7 @@ export function RoundTicket({
           {round.rerolls.length > 0 &&
             ` · re-rolled from ${round.rerolls.map(countryLabel).join(', ')}`}
         </p>
+        {reroll}
         <p className="ticket-deadline">
           <span className="ticket-label">Deadline</span>
           <span>{formatTime(deadline, tz)}</span>

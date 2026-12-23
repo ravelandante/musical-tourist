@@ -55,7 +55,7 @@ describe('RerollPanel', () => {
     render(
       <RerollPanel uid="alice" round={round()} config={DEFAULT_CONFIG} onRerolled={onRerolled} />,
     )
-    expect(screen.getByText(/3 of 5 left this season/)).toBeInTheDocument()
+    expect(screen.getByText(/3 of 5 left/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Re-roll' }))
     expect(reroll).toHaveBeenCalledWith('alice')
     expect(onRerolled).toHaveBeenCalledWith(result)

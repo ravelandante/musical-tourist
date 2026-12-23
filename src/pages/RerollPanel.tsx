@@ -58,16 +58,16 @@ export function RerollPanel({
       'has-submissions': "Someone has already submitted, so this country can't be re-rolled.",
       'no-rerolls-left': `You've used all ${config.rerollsPerSeason} re-rolls this season.`,
     }[check.reason]
-    return why && <p className="note">{why}</p>
+    return why && <p className="reroll note">{why}</p>
   }
 
   return (
     <div className="reroll">
       <button onClick={onReroll} disabled={status === 'rerolling'}>
         {status === 'rerolling' ? 'Re-rolling…' : 'Re-roll'}
-      </button>{' '}
+      </button>
       <span className="note">
-        {left} of {config.rerollsPerSeason} left this season · until{' '}
+        {left} of {config.rerollsPerSeason} left · until{' '}
         {new Date(closesAtMs).toLocaleTimeString(undefined, TIME)}
       </span>
       {status === 'error' && <p role="alert">{error}</p>}

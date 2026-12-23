@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import type { User } from 'firebase/auth'
 import { Timestamp } from 'firebase/firestore'
 import { MemoryRouter } from 'react-router'
@@ -20,7 +20,7 @@ vi.mock('@/session/useRound', () => ({
 vi.mock('@/session/useNow', () => ({ useNow: () => state.now }))
 vi.mock('@/session/useActivity', () => ({ useActivity: () => [] }))
 vi.mock('@/session/useMySubmission', () => ({ useMySubmission: () => null }))
-vi.mock('@/session/useMemberSeason', () => ({ useMemberSeason: () => undefined }))
+vi.mock('@/session/useMemberSeason', () => ({ useMemberSeason: () => null }))
 vi.mock('@/session/useFlippedSubmissions', () => ({ useFlippedSubmissions: () => new Map() }))
 vi.mock('@/session/useRatings', () => ({ useRatings: () => ({ mine: null, all: null }) }))
 
@@ -62,7 +62,7 @@ function group(currentRoundId: string | null, nextSpinnerId = 'bob'): Group {
 }
 
 function renderHome(uid: string, g: Group) {
-  render(
+  return render(
     <MemoryRouter>
       <MemberContext value={{ user: { uid } as User, group: g }}>
         <Home />
@@ -91,6 +91,17 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { name: 'Submit your song' })).toBeInTheDocument()
     // The time left is on the ticket only.
     expect(screen.getAllByText(/Due in/)).toHaveLength(1)
+  })
+
+  it('offers the spinner the re-roll on the ticket, and nobody else', () => {
+    const spunAt = Timestamp.fromDate(new Date())
+    state.rounds = { '2': round({ spunAt }) }
+    const { unmount } = renderHome('ann', group('2'))
+    const ticket = screen.getByRole('region', { name: /Round 2/ })
+    expect(within(ticket).getByRole('button', { name: 'Re-roll' })).toBeInTheDocument()
+    unmount()
+    renderHome('bob', group('2'))
+    expect(screen.queryByRole('button', { name: 'Re-roll' })).not.toBeInTheDocument()
   })
 
   it('checks you in once your song is in, naming who is still to come', () => {

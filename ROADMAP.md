@@ -194,6 +194,10 @@ A restructure, not a new look: the passport identity stays (cover band, paper, F
     - A passport ID card: name, colour and "member since", edited in place.
     - Settings rows: Invite someone, Turn order (with step 28), Admin (admins only), Sign out.
 42. ✅ **Page transitions:** the View Transitions API between tabs and into round pages (a stamp grows into its round's ticket), with an instant fallback and none under reduced motion.
+43. ✅ **Round tab snags:**
+    - Postcards sit centred on laptops when a row isn't full.
+    - The last round link leaves the foot of the page, the time left shows only on the ticket, and the action card loses its red left edge.
+    - The re-roll moves from the action card to the ticket, under who spun it.
 
 ## Later (unscheduled)
 

@@ -4,7 +4,7 @@ import { listNames } from './format'
 
 /**
  * The one thing the page asks of you right now. The pieces that do the work (the spin, your
- * song, the re-roll) come in as slots, so the card only decides the words around them.
+ * song) come in as slots, so the card only decides the words around them.
  * Give it `key={phase.kind}` so it fades in afresh whenever the phase changes.
  */
 export function ActionCard({
@@ -13,7 +13,6 @@ export function ActionCard({
   name,
   spin,
   song,
-  reroll,
 }: {
   phase: HomePhase
   /** The current round's country, flag included. */
@@ -24,7 +23,6 @@ export function ActionCard({
    *  spin and present phases only when passed (a late song before your spin, an edit before
    *  your card is flipped). */
   song: ReactNode
-  reroll?: ReactNode
 }) {
   let body: ReactNode
   switch (phase.kind) {
@@ -94,7 +92,6 @@ export function ActionCard({
   return (
     <div className="action-card" data-phase={phase.kind}>
       {body}
-      {reroll}
     </div>
   )
 }
